@@ -115,4 +115,26 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Delivery Queues & Rate Limiting
+    |--------------------------------------------------------------------------
+    |
+    | Dedicated queues separate transactional emails from bulk user imports,
+    | while the SMTP rate limiter prevents provider throttling (such as Gmail
+    | and Google Workspace limits). Set a rate limit to 0 to disable it.
+    |
+    */
+
+    'delivery' => [
+        'queue' => env('MAIL_QUEUE', 'mail'),
+        'bulk_queue' => env('MAIL_BULK_QUEUE', 'mail-bulk'),
+        'rate_limit_per_minute' => max(0, (int) env('MAIL_RATE_LIMIT_PER_MINUTE', 15)),
+        'rate_limit_per_hour' => max(0, (int) env('MAIL_RATE_LIMIT_PER_HOUR', 0)),
+        'rate_limit_per_day' => max(0, (int) env('MAIL_RATE_LIMIT_PER_DAY', 0)),
+        'retry_until_hours' => max(1, (int) env('MAIL_RETRY_UNTIL_HOURS', 6)),
+        'max_exceptions' => max(1, (int) env('MAIL_MAX_EXCEPTIONS', 3)),
+        'backoff' => [30, 120, 300],
+    ],
+
 ];

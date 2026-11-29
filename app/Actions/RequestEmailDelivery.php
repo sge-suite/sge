@@ -147,7 +147,7 @@ class RequestEmailDelivery
         });
     }
 
-    public function accountCreated(string $recipientEmail, string $deliveryKey, Affiliation $affiliation): EmailDeliveryAttempt
+    public function accountCreated(string $recipientEmail, string $deliveryKey, Affiliation $affiliation, bool $bulk = false): EmailDeliveryAttempt
     {
         $this->validateKey($deliveryKey);
         $affiliation->loadMissing(['campus', 'course']);
@@ -168,7 +168,7 @@ class RequestEmailDelivery
         $contentHtml = (string) $markdown->render('emails.invitation', $data);
         $contentText = (string) $markdown->renderText('emails.invitation', $data);
 
-        return DB::transaction(function () use ($deliveryKey, $recipientEmail, $subject, $contentHtml, $contentText, $scopeContext): EmailDeliveryAttempt {
+        return DB::transaction(function () use ($deliveryKey, $recipientEmail, $subject, $contentHtml, $contentText, $scopeContext, $bulk): EmailDeliveryAttempt {
             $message = EmailMessage::query()->firstOrCreate(['idempotency_key' => $deliveryKey], [
                 'purpose' => EmailMessagePurpose::AccountCreated,
                 'subject' => $subject,
@@ -183,11 +183,11 @@ class RequestEmailDelivery
                 throw ValidationException::withMessages(['delivery_key' => 'Esta chave já pertence a outra mensagem.']);
             }
 
-            return $this->reserve($deliveryKey, EmailMessagePurpose::AccountCreated, $recipientEmail, $message, scopeContext: $scopeContext);
+            return $this->reserve($deliveryKey, EmailMessagePurpose::AccountCreated, $recipientEmail, $message, scopeContext: $scopeContext, queue: $this->queueName($bulk));
         });
     }
 
-    public function affiliationCreated(string $recipientEmail, Affiliation $affiliation, string $deliveryKey): EmailDeliveryAttempt
+    public function affiliationCreated(string $recipientEmail, Affiliation $affiliation, string $deliveryKey, bool $bulk = false): EmailDeliveryAttempt
     {
         $this->validateKey($deliveryKey);
         $affiliation->loadMissing('campus');
@@ -206,7 +206,7 @@ class RequestEmailDelivery
         $contentHtml = (string) $markdown->render('emails.affiliation-created', $data);
         $contentText = (string) $markdown->renderText('emails.affiliation-created', $data);
 
-        return DB::transaction(function () use ($deliveryKey, $recipientEmail, $subject, $contentHtml, $contentText, $scopeContext): EmailDeliveryAttempt {
+        return DB::transaction(function () use ($deliveryKey, $recipientEmail, $subject, $contentHtml, $contentText, $scopeContext, $bulk): EmailDeliveryAttempt {
             $message = EmailMessage::query()->firstOrCreate(
                 ['idempotency_key' => $deliveryKey],
                 [
@@ -224,7 +224,7 @@ class RequestEmailDelivery
                 throw ValidationException::withMessages(['delivery_key' => 'Esta chave já pertence a outra mensagem.']);
             }
 
-            return $this->reserve($deliveryKey, EmailMessagePurpose::NewAffiliation, $recipientEmail, $message, scopeContext: $scopeContext);
+            return $this->reserve($deliveryKey, EmailMessagePurpose::NewAffiliation, $recipientEmail, $message, scopeContext: $scopeContext, queue: $this->queueName($bulk));
         });
     }
 
@@ -349,7 +349,7 @@ class RequestEmailDelivery
     }
 
     /** @param array<string, mixed>|null $scopeContext */
-    private function reserve(string $deliveryKey, EmailMessagePurpose $purpose, string $recipientEmail, ?EmailMessage $message = null, int $number = 1, ?array $scopeContext = null): EmailDeliveryAttempt
+    private function reserve(string $deliveryKey, EmailMessagePurpose $purpose, string $recipientEmail, ?EmailMessage $message = null, int $number = 1, ?array $scopeContext = null, ?string $queue = null): EmailDeliveryAttempt
     {
         $attempt = EmailDeliveryAttempt::query()->firstOrCreate(
             ['delivery_key' => $deliveryKey, 'attempt_number' => $number],
@@ -374,10 +374,21 @@ class RequestEmailDelivery
         }
 
         if ($attempt->wasRecentlyCreated) {
-            SendEmailDelivery::dispatch($attempt->id)->afterCommit();
+            SendEmailDelivery::dispatch($attempt->id)
+                ->onQueue($queue ?? $this->queueName())
+                ->afterCommit();
         }
 
         return $attempt;
+    }
+
+    private function queueName(bool $bulk = false): string
+    {
+        $key = $bulk ? 'mail.delivery.bulk_queue' : 'mail.delivery.queue';
+        $default = $bulk ? 'mail-bulk' : 'mail';
+        $queue = trim((string) config($key, $default));
+
+        return $queue !== '' ? $queue : $default;
     }
 
     private function validateKey(string $deliveryKey): void

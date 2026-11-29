@@ -30,7 +30,7 @@ class CreateCampusAffiliation
     ) {}
 
     /** @param array{cpf?: string, name?: string|null, email: string, type: string, campus_id?: int|string|null, course_id?: int|string|null, registration_number?: string|null, job_role?: string|null, phone?: string|null, qualifications?: array<array-key, array<string, mixed>>} $data */
-    public function handle(User $actor, array $data, ?User $target = null): Affiliation
+    public function handle(User $actor, array $data, ?User $target = null, bool $bulkEmail = false): Affiliation
     {
         Gate::forUser($actor)->authorize('createOnCampus', User::class);
         if ($target !== null) {
@@ -44,7 +44,7 @@ class CreateCampusAffiliation
         }
         $data = $this->normalizeSupervisorProfessionalReference($data);
 
-        return DB::transaction(function () use ($actor, $selectedId, $data, $target): Affiliation {
+        return DB::transaction(function () use ($actor, $selectedId, $data, $target, $bulkEmail): Affiliation {
             $this->transaction->lockWrites();
             $selected = Affiliation::query()->lockForUpdate()->findOrFail($selectedId);
             $campus = Campus::query()->lockForUpdate()->findOrFail($selected->campus_id);
@@ -63,7 +63,7 @@ class CreateCampusAffiliation
             $campus->assertWritable();
             Validator::make($data, [...$this->administrativeAccountRules($user), ...$this->campusAffiliationRules($campus->id, $user)])->validate();
 
-            return $this->causerResolver->withCauser($selected, function () use ($data, $campus, $user): Affiliation {
+            return $this->causerResolver->withCauser($selected, function () use ($data, $campus, $user, $bulkEmail): Affiliation {
                 $isNewAccount = $user === null;
                 if ($isNewAccount) {
                     if (User::query()->whereRaw('LOWER(email) = ?', [$data['email']])->exists()) {
@@ -89,10 +89,10 @@ class CreateCampusAffiliation
                     $this->qualifications->handle($user, $data['qualifications']);
                 }
                 if ($isNewAccount) {
-                    $this->emailDelivery->accountCreated($user->email, (string) Str::uuid(), $affiliation);
+                    $this->emailDelivery->accountCreated($user->email, (string) Str::uuid(), $affiliation, bulk: $bulkEmail);
                 } else {
                     foreach (array_unique(array_map(fn (string $email): string => mb_strtolower(trim($email)), [$user->email, $affiliation->email])) as $recipient) {
-                        $this->emailDelivery->affiliationCreated($recipient, $affiliation, (string) Str::uuid());
+                        $this->emailDelivery->affiliationCreated($recipient, $affiliation, (string) Str::uuid(), bulk: $bulkEmail);
                     }
                 }
 

@@ -13,6 +13,7 @@ use App\Support\AuditInfrastructureModel;
 use App\Support\MeilisearchHttpClient;
 use App\Support\ProtectTemplateMedia;
 use App\Support\SearchQuery;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\DatabaseNotification;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
@@ -54,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->requirePostgreSqlForMigrations();
+        $this->configureMailRateLimiting();
         View::composer(['*::app.sidebar', '*::app.header'], function (BladeView $view): void {
             $request = request();
             $user = $request->user();
@@ -135,6 +138,33 @@ class AppServiceProvider extends ServiceProvider
             if (DB::getDriverName() !== 'pgsql') {
                 throw new RuntimeException('As migrations requerem PostgreSQL.');
             }
+        });
+    }
+
+    /**
+     * Configure outbound SMTP rate limits for queued email jobs and notifications.
+     */
+    private function configureMailRateLimiting(): void
+    {
+        RateLimiter::for('smtp-mail', function (): array|Limit {
+            $limits = [];
+
+            $perDay = (int) config('mail.delivery.rate_limit_per_day', 0);
+            if ($perDay > 0) {
+                $limits[] = Limit::perDay($perDay)->by('smtp-mail:day');
+            }
+
+            $perHour = (int) config('mail.delivery.rate_limit_per_hour', 0);
+            if ($perHour > 0) {
+                $limits[] = Limit::perHour($perHour)->by('smtp-mail:hour');
+            }
+
+            $perMinute = (int) config('mail.delivery.rate_limit_per_minute', 15);
+            if ($perMinute > 0) {
+                $limits[] = Limit::perMinute($perMinute)->by('smtp-mail:minute');
+            }
+
+            return $limits === [] ? Limit::none() : $limits;
         });
     }
 }

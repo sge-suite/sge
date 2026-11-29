@@ -228,7 +228,7 @@ class ProcessUserImport
                 continue;
             }
             try {
-                $affiliation = $this->create->handle($actor, $row['payload']);
+                $affiliation = $this->create->handle($actor, $row['payload'], bulkEmail: true);
             } catch (ValidationException $exception) {
                 $errors = [];
                 foreach ($exception->errors() as $field => $messages) {

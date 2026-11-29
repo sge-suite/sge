@@ -21,7 +21,10 @@ class RunSystemBackup implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 1200;
 
-    public function __construct(public int $actorAffiliationId) {}
+    public function __construct(public int $actorAffiliationId)
+    {
+        $this->onQueue('backups');
+    }
 
     public function uniqueId(): string
     {
