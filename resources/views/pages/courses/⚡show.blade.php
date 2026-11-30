@@ -211,38 +211,30 @@ new #[Title('Detalhes do curso')] class extends Component
                 <flux:button data-course-delete-action variant="danger" icon="trash" wire:click="$set('showDeletion', true)">Apagar curso</flux:button>
             </section>
         @endif
-        <flux:modal name="delete-course" wire:model.self="showDeletion" class="md:w-md">
-            <form wire:submit="deleteCourse" class="flex flex-col gap-6">
-                <div>
-                    <flux:heading size="lg" level="2">Apagar curso</flux:heading>
-                    <flux:text class="mt-2">Esta ação é permanente e apagará {{ $course->name }} somente se não houver vínculos ou registros associados. Confirme sua senha para continuar.</flux:text>
-                </div>
-                <flux:input wire:model="deletionPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-                <flux:error name="deletion" />
-                <div class="flex flex-wrap justify-end gap-3">
-                    <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeletionModal">Cancelar</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="deleteCourse">Apagar curso</flux:button>
-                </div>
-            </form>
-        </flux:modal>
+        <x-password-confirmation-modal
+            name="delete-course"
+            wire:model.self="showDeletion"
+            title="Apagar curso"
+            :description="'Esta ação é permanente e apagará ' . $course->name . ' somente se não houver vínculos ou registros associados. Confirme sua senha para continuar.'"
+            submit="deleteCourse"
+            password-model="deletionPassword"
+            error-name="deletion"
+            cancel-action="closeDeletionModal"
+            confirm-label="Apagar curso"
+        />
     @endcan
     @can('deactivate', $course)
-    <flux:modal name="deactivate-course" wire:model.self="showDeactivation" class="md:w-md">
-        <form wire:submit="deactivateCourse" class="flex flex-col gap-6">
-            <div>
-                <flux:heading size="lg" level="2">Desativar curso</flux:heading>
-                <flux:text class="mt-2">Confirme sua senha para desativar {{ $course->name }}. Novas atribuições serão impedidas e os vínculos existentes serão preservados.</flux:text>
-            </div>
-            <flux:input wire:model="currentPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-            @if ($errors->has('current_password') && ! $errors->has('currentPassword'))
-                <flux:error name="current_password" />
-            @endif
-            <div class="flex flex-wrap justify-end gap-3">
-                <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeactivationModal">Cancelar</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="danger" icon="no-symbol" wire:loading.attr="disabled" wire:target="deactivateCourse">Desativar curso</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+    <x-password-confirmation-modal
+        name="deactivate-course"
+        wire:model.self="showDeactivation"
+        title="Desativar curso"
+        :description="'Confirme sua senha para desativar ' . $course->name . '. Novas atribuições serão impedidas e os vínculos existentes serão preservados.'"
+        submit="deactivateCourse"
+        password-model="currentPassword"
+        cancel-action="closeDeactivationModal"
+        confirm-label="Desativar curso"
+        confirm-icon="no-symbol"
+    />
     @endcan
     @can('reactivate', $course)
     <flux:modal wire:model="showReactivation" class="md:w-96">

@@ -1019,18 +1019,17 @@ new #[Title('Solicitação de estágio')] class extends Component
         </div>
     </div>
     @can('withdraw', $request)
-        <flux:modal name="withdraw-internship-request" wire:model.self="showWithdrawal" wire:close="closeWithdrawal" class="md:w-md">
-            <form wire:submit="withdraw" class="flex flex-col gap-6">
-                <div>
-                    <flux:heading size="lg" level="2">Desistir da solicitação nº {{ $request->id }}</flux:heading>
-                    <flux:text class="mt-2">A solicitação será encerrada e preservada no histórico. Confirme sua senha para registrar a desistência.</flux:text>
-                </div>
-                <flux:input wire:model="withdrawalPassword" error:name="current_password" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-                <div class="flex flex-wrap justify-end gap-3">
-                    <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeWithdrawal">Cancelar</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="withdraw">Confirmar desistência</flux:button>
-                </div>
-            </form>
-        </flux:modal>
+        <x-password-confirmation-modal
+            name="withdraw-internship-request"
+            wire:model.self="showWithdrawal"
+            wire:close="closeWithdrawal"
+            :title="'Desistir da solicitação nº ' . $request->id"
+            description="A solicitação será encerrada e preservada no histórico. Confirme sua senha para registrar a desistência."
+            submit="withdraw"
+            password-model="withdrawalPassword"
+            password-error-name="current_password"
+            cancel-action="closeWithdrawal"
+            confirm-label="Confirmar desistência"
+        />
     @endcan
 </div>

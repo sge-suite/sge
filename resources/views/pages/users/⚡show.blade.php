@@ -232,33 +232,37 @@ new #[Title('Detalhes do usuário')] class extends Component
         </section>
     @endcan
 
-    <flux:modal wire:model.self="showConfirmation" class="max-w-lg">
-        @if ($showConfirmation)
-            <form method="POST" action="{{ $this->confirmationAction }}" class="flex flex-col gap-5" x-data="{ submitting: false }" x-on:submit="submitting = true">
-                @csrf
-                @method(in_array($operation, ['delete', 'delete_account'], true) ? 'DELETE' : 'PATCH')
-                <flux:heading size="lg">{{ match ($operation) { 'deactivate' => 'Desativar vínculo', 'reactivate' => 'Reativar vínculo', 'delete' => 'Excluir vínculo', default => 'Excluir conta' } }}</flux:heading>
-                @if ($operation === 'delete_account')
-                    <flux:text>A conta de {{ $account->name }} e seus vínculos serão removidos. A exclusão só será permitida sem registros associados. Enviaremos um aviso aos e-mails cadastrados.</flux:text>
-                @else
-                    <flux:text>{{ $this->selectedAffiliation->type->label() }}@if ($this->selectedAffiliation->registration_number !== null) · matrícula {{ $this->selectedAffiliation->registration_number }}@endif</flux:text>
-                    <flux:text>{{ match ($operation) { 'deactivate' => 'O acesso por este vínculo será encerrado, mantendo o histórico. Enviaremos um aviso à conta e ao e-mail do vínculo.', 'delete' => 'O vínculo será removido se não possuir registros associados. Enviaremos um aviso à conta e ao e-mail do vínculo.', default => 'O acesso por este vínculo será restabelecido.' } }}</flux:text>
-                @endif
-                @if ($operation !== 'reactivate')
-                    <flux:input required type="password" name="current_password" label="Sua senha atual" autocomplete="current-password" error:name="current_password" />
-                @endif
+    @if ($showConfirmation)
+        <x-password-confirmation-modal
+            wire:model.self="showConfirmation"
+            class="max-w-lg"
+            :title="match ($operation) { 'deactivate' => 'Desativar vínculo', 'reactivate' => 'Reativar vínculo', 'delete' => 'Excluir vínculo', default => 'Excluir conta' }"
+            :action="$this->confirmationAction"
+            :method="in_array($operation, ['delete', 'delete_account'], true) ? 'DELETE' : 'PATCH'"
+            password-name="current_password"
+            :show-password="$operation !== 'reactivate'"
+            cancel-action="$set('showConfirmation', false)"
+            confirm-label="Confirmar"
+            :confirm-variant="in_array($operation, ['delete', 'delete_account'], true) ? 'danger' : 'primary'"
+        >
+            @if ($operation === 'delete_account')
+                <flux:text>A conta de {{ $account->name }} e seus vínculos serão removidos. A exclusão só será permitida sem registros associados. Enviaremos um aviso aos e-mails cadastrados.</flux:text>
+            @else
+                <flux:text>{{ $this->selectedAffiliation->type->label() }}@if ($this->selectedAffiliation->registration_number !== null) · matrícula {{ $this->selectedAffiliation->registration_number }}@endif</flux:text>
+                <flux:text>{{ match ($operation) { 'deactivate' => 'O acesso por este vínculo será encerrado, mantendo o histórico. Enviaremos um aviso à conta e ao e-mail do vínculo.', 'delete' => 'O vínculo será removido se não possuir registros associados. Enviaremos um aviso à conta e ao e-mail do vínculo.', default => 'O acesso por este vínculo será restabelecido.' } }}</flux:text>
+            @endif
+
+            <x-slot:afterPassword>
                 <input type="hidden" name="confirmed" value="1" />
                 <flux:error name="confirmed" />
                 <flux:error name="type" />
                 <flux:error name="affiliation" />
                 <flux:error name="account" />
-                <div class="flex justify-end gap-3">
-                    <flux:button type="button" variant="outline" wire:click="$set('showConfirmation', false)">Cancelar</flux:button>
-                    <flux:button type="submit" :variant="in_array($operation, ['delete', 'delete_account'], true) ? 'danger' : 'primary'" x-bind:disabled="submitting">Confirmar</flux:button>
-                </div>
-            </form>
-        @endif
-    </flux:modal>
+            </x-slot:afterPassword>
+        </x-password-confirmation-modal>
+    @else
+        <flux:modal wire:model.self="showConfirmation" class="max-w-lg" />
+    @endif
 
     @can('viewAny', \Spatie\Activitylog\Models\Activity::class)
         <x-audit.activity-history :activities="$this->activityHistory" />

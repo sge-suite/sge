@@ -245,22 +245,17 @@ new #[Title('Detalhes do campus')] class extends Component
     @endif
 
     @if ($campus->deactivated_at === null)
-        <flux:modal name="deactivate-campus" wire:model.self="showDeactivation" class="md:w-md">
-            <form wire:submit="deactivateCampus" class="flex flex-col gap-6">
-                <div>
-                    <flux:heading size="lg" level="2">Desativar campus</flux:heading>
-                    <flux:text class="mt-2">Confirme sua senha para desativar {{ $campus->name }}. O campus ficará somente para leitura.</flux:text>
-                </div>
-                <flux:input wire:model="currentPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-                @if ($errors->has('current_password') && ! $errors->has('currentPassword'))
-                    <flux:error name="current_password" />
-                @endif
-                <div class="flex flex-wrap justify-end gap-3">
-                    <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeactivationModal">Cancelar</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="danger" icon="no-symbol">Desativar campus</flux:button>
-                </div>
-            </form>
-        </flux:modal>
+        <x-password-confirmation-modal
+            name="deactivate-campus"
+            wire:model.self="showDeactivation"
+            title="Desativar campus"
+            :description="'Confirme sua senha para desativar ' . $campus->name . '. O campus ficará somente para leitura.'"
+            submit="deactivateCampus"
+            password-model="currentPassword"
+            cancel-action="closeDeactivationModal"
+            confirm-label="Desativar campus"
+            confirm-icon="no-symbol"
+        />
     @else
         <flux:modal name="reactivate-campus" wire:model.self="showReactivation" class="md:w-md">
             <form method="POST" action="{{ route('campuses.reactivate', $campus) }}" class="flex flex-col gap-6" x-data="{ submitting: false }" x-on:submit="submitting = true">
@@ -278,20 +273,17 @@ new #[Title('Detalhes do campus')] class extends Component
         </flux:modal>
     @endif
 
-    <flux:modal name="delete-campus" wire:model.self="showDeletion" class="md:w-md">
-        <form wire:submit="deleteCampus" class="flex flex-col gap-6">
-            <div>
-                <flux:heading size="lg" level="2">Apagar campus</flux:heading>
-                <flux:text class="mt-2">Esta ação é permanente e também apagará o endereço de {{ $campus->name }}. Confirme sua senha para continuar.</flux:text>
-            </div>
-            <flux:input wire:model="deletionPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-            <flux:error name="deletion" />
-            <div class="flex flex-wrap justify-end gap-3">
-                <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeletionModal">Cancelar</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="deleteCampus">Apagar campus</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+    <x-password-confirmation-modal
+        name="delete-campus"
+        wire:model.self="showDeletion"
+        title="Apagar campus"
+        :description="'Esta ação é permanente e também apagará o endereço de ' . $campus->name . '. Confirme sua senha para continuar.'"
+        submit="deleteCampus"
+        password-model="deletionPassword"
+        error-name="deletion"
+        cancel-action="closeDeletionModal"
+        confirm-label="Apagar campus"
+    />
 
     @can('viewAny', \Spatie\Activitylog\Models\Activity::class)
         <x-audit.activity-history :activities="$this->activityHistory" />

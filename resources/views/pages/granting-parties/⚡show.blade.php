@@ -221,38 +221,30 @@ new #[Title('Detalhes da parte concedente')] class extends Component
                 <flux:button data-grantingParty-delete-action variant="danger" icon="trash" wire:click="$set('showDeletion', true)">Excluir parte concedente</flux:button>
             </section>
         @endif
-        <flux:modal name="delete-grantingParty" wire:model.self="showDeletion" class="md:w-md">
-            <form wire:submit="deleteGrantingParty" class="flex flex-col gap-6">
-                <div>
-                    <flux:heading size="lg" level="2">Excluir parte concedente</flux:heading>
-                    <flux:text class="mt-2">Esta ação excluirá permanentemente {{ $grantingParty->name }} e seu endereço próprio, somente se não houver vínculos ou registros associados. Confirme sua senha para continuar.</flux:text>
-                </div>
-                <flux:input wire:model="deletionPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-                <flux:error name="deletion" />
-                <div class="flex flex-wrap justify-end gap-3">
-                    <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeletionModal">Cancelar</flux:button></flux:modal.close>
-                    <flux:button type="submit" variant="danger" wire:loading.attr="disabled" wire:target="deleteGrantingParty">Excluir parte concedente</flux:button>
-                </div>
-            </form>
-        </flux:modal>
+        <x-password-confirmation-modal
+            name="delete-grantingParty"
+            wire:model.self="showDeletion"
+            title="Excluir parte concedente"
+            :description="'Esta ação excluirá permanentemente ' . $grantingParty->name . ' e seu endereço próprio, somente se não houver vínculos ou registros associados. Confirme sua senha para continuar.'"
+            submit="deleteGrantingParty"
+            password-model="deletionPassword"
+            error-name="deletion"
+            cancel-action="closeDeletionModal"
+            confirm-label="Excluir parte concedente"
+        />
     @endcan
     @can('deactivate', $grantingParty)
-    <flux:modal name="deactivate-grantingParty" wire:model.self="showDeactivation" class="md:w-md">
-        <form wire:submit="deactivateGrantingParty" class="flex flex-col gap-6">
-            <div>
-                <flux:heading size="lg" level="2">Desativar parte concedente</flux:heading>
-                <flux:text class="mt-2">Confirme sua senha para desativar {{ $grantingParty->name }}. Novas atribuições serão impedidas e os vínculos existentes serão preservados.</flux:text>
-            </div>
-            <flux:input wire:model="currentPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-            @if ($errors->has('current_password') && ! $errors->has('currentPassword'))
-                <flux:error name="current_password" />
-            @endif
-            <div class="flex flex-wrap justify-end gap-3">
-                <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeactivationModal">Cancelar</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="danger" icon="no-symbol" wire:loading.attr="disabled" wire:target="deactivateGrantingParty">Desativar parte concedente</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+    <x-password-confirmation-modal
+        name="deactivate-grantingParty"
+        wire:model.self="showDeactivation"
+        title="Desativar parte concedente"
+        :description="'Confirme sua senha para desativar ' . $grantingParty->name . '. Novas atribuições serão impedidas e os vínculos existentes serão preservados.'"
+        submit="deactivateGrantingParty"
+        password-model="currentPassword"
+        cancel-action="closeDeactivationModal"
+        confirm-label="Desativar parte concedente"
+        confirm-icon="no-symbol"
+    />
     @endcan
     @can('reactivate', $grantingParty)
     <flux:modal wire:model="showReactivation" class="md:w-96">

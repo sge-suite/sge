@@ -33,6 +33,7 @@
                 label="Senha"
                 type="password"
                 required
+                autofocus
                 autocomplete="current-password"
                 placeholder="Senha"
                 viewable

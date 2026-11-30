@@ -238,41 +238,32 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
             </div>
             <flux:button variant="danger" icon="trash" x-on:click="$wire.showDeletion = true">Excluir tipo de estágio</flux:button>
         </section>
-        <flux:modal wire:model="showDeletion" class="md:w-96">
-            <div class="flex flex-col gap-6">
-                <div>
-                    <flux:heading size="lg">Excluir tipo de estágio</flux:heading>
-                    <flux:text class="mt-2">Deseja excluir {{ $internshipType->name }}? Esta ação não pode ser desfeita.</flux:text>
-                </div>
-                <flux:error name="internship_type" />
-                <flux:input wire:model="deletionPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-                @if ($errors->has('current_password') && ! $errors->has('deletionPassword'))
-                    <flux:error name="current_password" />
-                @endif
-                <div class="flex justify-end gap-3">
-                    <flux:button type="button" variant="outline" wire:click="closeDeletionModal">Cancelar</flux:button>
-                    <flux:button variant="danger" icon="trash" wire:click="deleteInternshipType">Confirmar exclusão</flux:button>
-                </div>
-            </div>
-        </flux:modal>
+        <x-password-confirmation-modal
+            wire:model="showDeletion"
+            class="md:w-96"
+            title="Excluir tipo de estágio"
+            :description="'Deseja excluir ' . $internshipType->name . '? Esta ação não pode ser desfeita.'"
+            submit="deleteInternshipType"
+            password-model="deletionPassword"
+            cancel-action="closeDeletionModal"
+            confirm-label="Confirmar exclusão"
+            confirm-icon="trash"
+        >
+            <flux:error name="internship_type" />
+        </x-password-confirmation-modal>
     @endcan
     @can('deactivate', $internshipType)
-    <flux:modal name="deactivate-internship-type" wire:model.self="showDeactivation" class="md:w-md">
-        <form wire:submit="deactivateInternshipType" class="flex flex-col gap-6">
-            <div>
-                <flux:heading size="lg" level="2">Desativar tipo de estágio</flux:heading>
-                <flux:text class="mt-2">Confirme sua senha para desativar {{ $internshipType->name }}. Novos usos serão impedidos e os estágios existentes serão preservados.</flux:text>
-            </div>
-            <flux:input wire:model="currentPassword" label="Sua senha atual" type="password" autocomplete="current-password" required viewable />
-            @if ($errors->has('current_password') && ! $errors->has('currentPassword'))
-                <flux:error name="current_password" />
-            @endif
-            <div class="flex flex-wrap justify-end gap-3">
-                <flux:modal.close><flux:button type="button" variant="outline" wire:click="closeDeactivationModal">Cancelar</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="danger" icon="no-symbol" wire:loading.attr="disabled" wire:target="deactivateInternshipType">Desativar tipo de estágio</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+    <x-password-confirmation-modal
+        name="deactivate-internship-type"
+        wire:model.self="showDeactivation"
+        title="Desativar tipo de estágio"
+        :description="'Confirme sua senha para desativar ' . $internshipType->name . '. Novos usos serão impedidos e os estágios existentes serão preservados.'"
+        submit="deactivateInternshipType"
+        password-model="currentPassword"
+        cancel-action="closeDeactivationModal"
+        confirm-label="Desativar tipo de estágio"
+        confirm-icon="no-symbol"
+    />
     @endcan
     @can('reactivate', $internshipType)
     <flux:modal wire:model="showReactivation" class="md:w-96">
