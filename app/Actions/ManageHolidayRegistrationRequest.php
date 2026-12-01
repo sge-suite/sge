@@ -296,16 +296,5 @@ class ManageHolidayRegistrationRequest
                 'route' => 'holiday-requests.index',
             ],
         ]);
-
-        $email = trim((string) ($recipient->email ?: $recipient->user->email));
-        if ($email !== '') {
-            $this->emails->administrativeChange(
-                $email,
-                $title.': '.$request->name,
-                $message,
-                (string) Str::uuid(),
-                $recipient,
-            );
-        }
     }
 }

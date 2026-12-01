@@ -43,14 +43,18 @@ class DeliverSupervisorEvaluationNotice implements ShouldQueue
                 return;
             }
             $evaluation = SupervisorEvaluation::query()->with('internship.course')->findOrFail($this->evaluationId);
-            $notification = null;
-            if ($recipient->type === AffiliationType::InternshipOffice && $recipient->deactivated_at === null
-                && $recipient->campus_id === $evaluation->internship->course->campus_id) {
-                $notification = $recipient->notifications()->firstOrCreate(['id' => $this->noticeId], [
-                    'type' => self::class,
-                    'data' => ['title' => $this->title, 'message' => $this->message, 'route' => 'supervisor-evaluations.show', 'supervisor_evaluation_id' => $this->evaluationId],
-                ]);
+
+            if ($recipient->type === AffiliationType::InternshipOffice) {
+                if ($recipient->deactivated_at === null && $recipient->campus_id === $evaluation->internship->course->campus_id) {
+                    $recipient->notifications()->firstOrCreate(['id' => $this->noticeId], [
+                        'type' => self::class,
+                        'data' => ['title' => $this->title, 'message' => $this->message, 'route' => 'supervisor-evaluations.show', 'supervisor_evaluation_id' => $this->evaluationId],
+                    ]);
+                }
+
+                return;
             }
+
             $internshipDetails = $details->forInternship($evaluation->internship);
             $subject = $this->internshipCompleted ? 'Sua avaliação foi aceita e o estágio está concluído' : $this->title;
             $body = $this->message;
@@ -71,7 +75,7 @@ class DeliverSupervisorEvaluationNotice implements ShouldQueue
             $contentHtml = (string) app(Markdown::class)->render('emails.notification', $data);
             $contentText = (string) app(Markdown::class)->renderText('emails.notification', $data);
             $delivery->operationalNotice($recipient, $subject, $contentText, $contentHtml, $this->noticeId,
-                app(EmailDeliveryContext::class)->forInternship($evaluation->internship), $notification);
+                app(EmailDeliveryContext::class)->forInternship($evaluation->internship));
         });
     }
 
