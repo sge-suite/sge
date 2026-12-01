@@ -23,7 +23,11 @@ class RunSystemBackup implements ShouldBeUnique, ShouldQueue
 
     public function __construct(public int $actorAffiliationId)
     {
-        $this->onQueue('backups');
+        $this->onQueue((string) config('queue.connections.database_backups.queue', 'backups'));
+
+        if (config('queue.default') === 'database') {
+            $this->onConnection('database_backups');
+        }
     }
 
     public function uniqueId(): string

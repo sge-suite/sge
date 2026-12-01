@@ -521,28 +521,6 @@ class InternshipIndicators
             ->groupBy('subject_id')
             ->toBase();
 
-        $internshipEndChanges = Activity::query()
-            ->where('subject_type', (new Internship)->getMorphClass())
-            ->where('event', 'updated')
-            ->when($stageIds !== null, fn (EloquentBuilder $query) => $query->whereIn('subject_id', $stageIds))
-            ->whereRaw("NULLIF(attribute_changes->'old'->>'projected_end_date', '') IS NOT NULL")
-            ->selectRaw("subject_id as internship_id, created_at as changed_at,
-                SUBSTRING(attribute_changes->'old'->>'projected_end_date' FROM 1 FOR 10) as old_end_date")
-            ->toBase();
-
-        $referenceExpr = "COALESCE(
-            NULLIF(SUBSTRING(generated_documents.snapshot->'work_schedule_change'->>'previous_projected_end_date' FROM 1 FOR 10), ''),
-            NULLIF(SUBSTRING(ext_reg.ext_prev_end FROM 1 FOR 10), ''),
-            (SELECT iec.old_end_date FROM ({$internshipEndChanges->toSql()}) as iec
-                WHERE iec.internship_id = generated_documents.internship_id
-                AND checks.checked_at IS NOT NULL
-                AND ABS(EXTRACT(EPOCH FROM (iec.changed_at - checks.checked_at))) <= 60
-                ORDER BY ABS(EXTRACT(EPOCH FROM (iec.changed_at - checks.checked_at))) ASC
-                LIMIT 1),
-            NULLIF(SUBSTRING(generated_documents.snapshot->'work_schedule_change'->>'starts_on' FROM 1 FOR 10), ''),
-            NULLIF(SUBSTRING(ext_reg.ext_starts_on FROM 1 FOR 10), '')
-        )::date";
-
         return GeneratedDocument::query()
             ->where('generated_documents.type', GeneratedDocumentType::Addendum)
             ->where('generated_documents.status', GeneratedDocumentStatus::Signed)
@@ -556,8 +534,26 @@ class InternshipIndicators
                 MAX(checks.checked_at) as last_addendum_check,
                 COUNT(*) FILTER (
                     WHERE checks.checked_at IS NOT NULL
-                    AND checks.checked_at::date > COALESCE({$referenceExpr}, addendum_stage.projected_end_date)
-                ) as late_addenda_count", $internshipEndChanges->getBindings())
+                    AND checks.checked_at::date > COALESCE(
+                        COALESCE(
+                            NULLIF(SUBSTRING(generated_documents.snapshot->'work_schedule_change'->>'previous_projected_end_date' FROM 1 FOR 10), ''),
+                            NULLIF(SUBSTRING(ext_reg.ext_prev_end FROM 1 FOR 10), ''),
+                            (SELECT SUBSTRING(iec.attribute_changes->'old'->>'projected_end_date' FROM 1 FOR 10)
+                                FROM activity_log as iec
+                                WHERE iec.subject_type = ?
+                                AND iec.subject_id = generated_documents.internship_id
+                                AND iec.event = 'updated'
+                                AND NULLIF(iec.attribute_changes->'old'->>'projected_end_date', '') IS NOT NULL
+                                AND checks.checked_at IS NOT NULL
+                                AND ABS(EXTRACT(EPOCH FROM (iec.created_at - checks.checked_at))) <= 60
+                                ORDER BY ABS(EXTRACT(EPOCH FROM (iec.created_at - checks.checked_at))) ASC
+                                LIMIT 1),
+                            NULLIF(SUBSTRING(generated_documents.snapshot->'work_schedule_change'->>'starts_on' FROM 1 FOR 10), ''),
+                            NULLIF(SUBSTRING(ext_reg.ext_starts_on FROM 1 FOR 10), '')
+                        )::date,
+                        addendum_stage.projected_end_date
+                    )
+                ) as late_addenda_count", [(new Internship)->getMorphClass()])
             ->toBase();
     }
 
