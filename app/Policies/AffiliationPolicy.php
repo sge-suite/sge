@@ -30,8 +30,12 @@ class AffiliationPolicy
             && $current?->campus_id !== null
             && $affiliation->campus_id === $current->campus_id;
 
-        return ($this->view($user, $affiliation) || $canEditOnCampus)
-            && ($affiliation->campus_id === null || $affiliation->campus()->whereNull('deactivated_at')->exists());
+        $campusActive = $affiliation->campus_id === null
+            || ($affiliation->relationLoaded('campus')
+                ? ($affiliation->campus !== null && $affiliation->campus->deactivated_at === null)
+                : $affiliation->campus()->whereNull('deactivated_at')->exists());
+
+        return ($this->view($user, $affiliation) || $canEditOnCampus) && $campusActive;
     }
 
     public function deactivate(User $user, Affiliation $affiliation): bool

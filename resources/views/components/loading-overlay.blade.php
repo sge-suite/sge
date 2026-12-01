@@ -1,3 +1,5 @@
+@blaze(fold: true, safe: ['label'])
+
 @props([
     'label' => 'Atualizando lista…',
     'target' => null,

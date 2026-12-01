@@ -74,7 +74,7 @@ new #[Title('Detalhes do usuário')] class extends Component
     #[Computed]
     public function activityHistory(): ?LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(auth()->user(), app('session.store'), $this->account);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->account, $query);
     }
@@ -149,7 +149,7 @@ new #[Title('Detalhes do usuário')] class extends Component
         </div>
         <dl class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <div><dt class="text-sm text-zinc-500">Nome completo</dt><dd class="mt-1 font-medium">{{ $account->name }}</dd></div>
-            <div><dt class="text-sm text-zinc-500">CPF</dt><dd class="mt-1 font-medium">{{ $account->cpf }}</dd></div>
+            <div><dt class="text-sm text-zinc-500">CPF</dt><dd class="mt-1 font-medium">{{ formatCpf($account->cpf) }}</dd></div>
             <div><dt class="text-sm text-zinc-500">E-mail de login</dt><dd class="mt-1 break-all font-medium">{{ $account->email }}</dd></div>
         </dl>
     </section>
@@ -243,7 +243,7 @@ new #[Title('Detalhes do usuário')] class extends Component
             :show-password="$operation !== 'reactivate'"
             cancel-action="$set('showConfirmation', false)"
             confirm-label="Confirmar"
-            :confirm-variant="in_array($operation, ['delete', 'delete_account'], true) ? 'danger' : 'primary'"
+            :confirm-variant="in_array($operation, ['deactivate', 'delete', 'delete_account'], true) ? 'danger' : 'primary'"
         >
             @if ($operation === 'delete_account')
                 <flux:text>A conta de {{ $account->name }} e seus vínculos serão removidos. A exclusão só será permitida sem registros associados. Enviaremos um aviso aos e-mails cadastrados.</flux:text>

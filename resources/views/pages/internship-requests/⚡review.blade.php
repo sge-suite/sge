@@ -109,7 +109,7 @@ new #[Title('Análise da solicitação de estágio')] class extends Component
     public function activityHistory(): ?LengthAwarePaginator
     {
         Gate::authorize('review', $this->record);
-        $query = app(ActivityAccess::class)->forCurrentContext(Auth::user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(Auth::user(), app('session.store'), $this->record);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->record, $query);
     }

@@ -15,7 +15,7 @@ class UserPolicy
         $affiliation = $this->context->currentFor($user, app('session.store'));
 
         return $this->viewAdministration($user)
-            || ($affiliation?->type === AffiliationType::InternshipOffice && $affiliation->campus()->exists());
+            || ($affiliation?->type === AffiliationType::InternshipOffice && $affiliation->campus !== null);
     }
 
     public function viewAdministration(User $user): bool
@@ -56,7 +56,8 @@ class UserPolicy
         $affiliation = $this->context->currentFor($user, app('session.store'));
 
         return $affiliation?->type === AffiliationType::InternshipOffice
-            && $affiliation->campus()->whereNull('deactivated_at')->exists();
+            && $affiliation->campus !== null
+            && $affiliation->campus->deactivated_at === null;
     }
 
     public function import(User $user): bool

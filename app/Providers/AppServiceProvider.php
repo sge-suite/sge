@@ -13,6 +13,7 @@ use App\Support\AuditInfrastructureModel;
 use App\Support\MeilisearchHttpClient;
 use App\Support\ProtectTemplateMedia;
 use App\Support\SearchQuery;
+use App\Support\SectorCommandPaletteItems;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,7 @@ use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as BladeView;
 use Laravel\Scout\Scout;
+use Livewire\Blaze\Blaze;
 use Meilisearch\Client;
 use RuntimeException;
 use Spatie\Activitylog\Actions\LogActivityAction;
@@ -41,7 +43,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->scoped(ActiveAffiliationContext::class);
         $this->app->scoped(SearchQuery::class);
+        $this->app->scoped(SectorCommandPaletteItems::class);
         $this->app->singleton(Client::class, fn (): Client => new Client(
             config('scout.meilisearch.host'),
             config('scout.meilisearch.key'),
@@ -55,9 +59,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Blaze::optimize()->in(resource_path('views/components'));
         $this->requirePostgreSqlForMigrations();
         $this->configureMailRateLimiting();
-        View::composer(['*::app.sidebar', '*::app.header'], function (BladeView $view): void {
+        View::composer('*::app.sidebar', function (BladeView $view): void {
             $request = request();
             $user = $request->user();
             $context = app(ActiveAffiliationContext::class);

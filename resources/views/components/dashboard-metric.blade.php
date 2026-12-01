@@ -1,3 +1,5 @@
+@blaze(memo: true)
+
 @props(['label', 'value', 'icon', 'description' => null, 'href' => null])
 
 <flux:card {{ $attributes->class(['relative flex min-w-0 items-center justify-between gap-3 p-4', 'transition-colors hover:bg-zinc-50 focus-within:ring-2 focus-within:ring-brand dark:hover:bg-zinc-700' => $href !== null]) }}>

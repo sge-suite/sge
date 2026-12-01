@@ -51,7 +51,7 @@ new #[Title('Meu campus')] class extends Component
     #[Computed]
     public function activityHistory(): ?LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(auth()->user(), app('session.store'), $this->campus);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->campus, $query);
     }

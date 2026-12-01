@@ -40,7 +40,7 @@ class HolidayAccess
         $affiliation = $this->context->currentFor($user, app('session.store'));
 
         return $affiliation?->type === AffiliationType::SystemAdministrator
-            || ($affiliation?->type === AffiliationType::InternshipOffice && $affiliation->campus_id !== null && $affiliation->campus()->exists());
+            || ($affiliation?->type === AffiliationType::InternshipOffice && $affiliation->campus_id !== null && $affiliation->campus !== null);
     }
 
     public function canRequest(User $user): bool
@@ -49,7 +49,8 @@ class HolidayAccess
 
         return $affiliation?->type === AffiliationType::InternshipOffice
             && $affiliation->campus_id !== null
-            && $affiliation->campus()->whereNull('deactivated_at')->exists();
+            && $affiliation->campus !== null
+            && $affiliation->campus->deactivated_at === null;
     }
 
     /** @return Builder<City> */

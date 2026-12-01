@@ -14,35 +14,49 @@ class ActiveAffiliationContext
 
     private const NEEDS_CHOICE_KEY = 'active_affiliation_needs_choice';
 
+    /** @var array<int, Collection<int, Affiliation>> */
+    private array $availableCache = [];
+
+    /** @var array<int, Affiliation|null> */
+    private array $resolvedCache = [];
+
     public function __construct(private CauserResolver $causerResolver) {}
 
     /** @return Collection<int, Affiliation> */
     public function availableFor(User $user): Collection
     {
-        return $user->affiliations()->active()->with(['campus', 'course'])->orderByLastUsedAt()->get();
+        return $this->availableCache[$user->id] ??= $user->affiliations()
+            ->active()
+            ->with(['campus', 'course'])
+            ->orderByLastUsedAt()
+            ->get();
     }
 
     public function resolve(User $user, Session $session): ?Affiliation
     {
+        if (array_key_exists($user->id, $this->resolvedCache)) {
+            return $this->resolvedCache[$user->id];
+        }
+
         $selectedId = $session->get(self::SESSION_KEY);
 
         if ($session->get(self::NEEDS_CHOICE_KEY) === true) {
-            return null;
+            return $this->resolvedCache[$user->id] = null;
         }
 
         if ($selectedId !== null) {
             $affiliation = (is_int($selectedId) || (is_string($selectedId) && ctype_digit($selectedId)))
-                ? $user->affiliations()->active()->find((int) $selectedId)
+                ? $this->availableFor($user)->firstWhere('id', (int) $selectedId)
                 : null;
 
             if ($affiliation !== null) {
-                return $affiliation;
+                return $this->resolvedCache[$user->id] = $affiliation;
             }
 
             $session->forget(self::SESSION_KEY);
             $session->put(self::NEEDS_CHOICE_KEY, true);
 
-            return null;
+            return $this->resolvedCache[$user->id] = null;
         }
 
         $available = $this->availableFor($user);
@@ -56,10 +70,10 @@ class ActiveAffiliationContext
             $affiliation = $mostRecent;
             $session->put(self::SESSION_KEY, $affiliation->id);
 
-            return $affiliation;
+            return $this->resolvedCache[$user->id] = $affiliation;
         }
 
-        return null;
+        return $this->resolvedCache[$user->id] = null;
     }
 
     public function currentFor(User $user, Session $session): ?Affiliation
@@ -81,7 +95,9 @@ class ActiveAffiliationContext
 
     public function select(User $user, Session $session, int $affiliationId): ?Affiliation
     {
-        $affiliation = $user->affiliations()->active()->find($affiliationId);
+        unset($this->availableCache[$user->id], $this->resolvedCache[$user->id]);
+
+        $affiliation = $user->affiliations()->active()->with(['campus', 'course'])->find($affiliationId);
 
         if ($affiliation === null) {
             return null;
@@ -94,6 +110,6 @@ class ActiveAffiliationContext
         $session->put(self::SESSION_KEY, $affiliation->id);
         $session->forget(self::NEEDS_CHOICE_KEY);
 
-        return $affiliation;
+        return $this->resolvedCache[$user->id] = $affiliation;
     }
 }

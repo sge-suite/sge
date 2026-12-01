@@ -105,10 +105,33 @@ class Course extends Model
 
     public function hasLinkedRecords(): bool
     {
-        return $this->studentAffiliations()->exists()
-            || $this->internshipTypes()->exists()
-            || $this->internshipRequests()->exists()
-            || $this->internships()->exists();
+        $hasStudents = array_key_exists('student_affiliations_exists', $this->attributes)
+            ? (bool) $this->attributes['student_affiliations_exists']
+            : $this->studentAffiliations()->exists();
+
+        if ($hasStudents) {
+            return true;
+        }
+
+        $hasTypes = array_key_exists('internship_types_exists', $this->attributes)
+            ? (bool) $this->attributes['internship_types_exists']
+            : $this->internshipTypes()->exists();
+
+        if ($hasTypes) {
+            return true;
+        }
+
+        $hasRequests = array_key_exists('internship_requests_exists', $this->attributes)
+            ? (bool) $this->attributes['internship_requests_exists']
+            : $this->internshipRequests()->exists();
+
+        if ($hasRequests) {
+            return true;
+        }
+
+        return array_key_exists('internships_exists', $this->attributes)
+            ? (bool) $this->attributes['internships_exists']
+            : $this->internships()->exists();
     }
 
     /**

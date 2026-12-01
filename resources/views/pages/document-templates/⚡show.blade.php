@@ -250,7 +250,7 @@ new #[Title('Versões do template DOCX')] class extends Component
     #[Computed]
     public function activityHistory(): ?\Illuminate\Pagination\LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(auth()->user(), app('session.store'), $this->template);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->template, $query);
     }
@@ -441,7 +441,6 @@ new #[Title('Versões do template DOCX')] class extends Component
             @if ($showPreview && $previewVersionId !== null)
                 <iframe wire:key="template-preview-{{ $previewVersionId }}" src="{{ route('document-templates.preview', ['documentTemplate' => $template->id, 'templateVersion' => $previewVersionId]) }}" title="Visualização do template original" sandbox referrerpolicy="no-referrer" class="h-[72vh] w-full rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-700"></iframe>
             @endif
-            <div class="flex justify-end"><flux:modal.close><flux:button variant="outline">Fechar</flux:button></flux:modal.close></div>
         </div>
     </flux:modal>
     <flux:modal wire:model="showReport" class="w-[calc(100vw-2rem)] max-w-5xl! max-h-[calc(100dvh-2rem)]">
@@ -471,7 +470,6 @@ new #[Title('Versões do template DOCX')] class extends Component
                 <x-accordion title="Identidade do arquivo e detalhes da inspeção">
                     <div class="space-y-3 text-sm"><p class="break-all">SHA-256: {{ $reportVersion->file_sha256 }}</p><p>Entradas: {{ $report['entries'] ?? '—' }} · bytes expandidos: {{ $report['expanded_bytes'] ?? '—' }}</p><p>Revisão do catálogo: {{ $report['catalog_revision'] ?? '—' }} · inspetor: {{ $report['inspector_revision'] ?? '—' }}</p></div>
                 </x-accordion>
-                <div class="flex justify-end"><flux:modal.close><flux:button variant="outline">Fechar</flux:button></flux:modal.close></div>
             </div>
         @endif
     </flux:modal>

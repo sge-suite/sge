@@ -9,7 +9,7 @@
         @endphp
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate.hover />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
@@ -29,7 +29,7 @@
             @endif
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate.hover>
                     Painel
                 </flux:sidebar.item>
 
@@ -40,83 +40,91 @@
                 @endif
 
                 @can('viewAny', \App\Models\InternshipRequest::class)
-                    <flux:sidebar.item icon="clipboard-document-list" :href="route('internship-requests.index')" :current="request()->routeIs('internship-requests.*')" wire:navigate>Minhas solicitações</flux:sidebar.item>
+                    <flux:sidebar.item icon="clipboard-document-list" :href="route('internship-requests.index')" :current="request()->routeIs('internship-requests.*')" wire:navigate.hover>Minhas solicitações</flux:sidebar.item>
                 @endcan
 
                 @can('viewOwnAny', \App\Models\Internship::class)
-                    <flux:sidebar.item icon="briefcase" :href="route('student-internships.index')" :current="request()->routeIs('student-internships.*', 'internships.show')" wire:navigate>Meus estágios</flux:sidebar.item>
+                    <flux:sidebar.item icon="briefcase" :href="route('student-internships.index')" :current="request()->routeIs('student-internships.*', 'internships.show')" wire:navigate.hover>Meus estágios</flux:sidebar.item>
                 @endcan
 
                 @can('viewStudentLocations', \App\Models\GrantingParty::class)
-                    <flux:sidebar.item icon="map-pin" :href="route('internship-locations.index')" :current="request()->routeIs('internship-locations.*')" wire:navigate>Locais de estágio</flux:sidebar.item>
+                    <flux:sidebar.item icon="map-pin" :href="route('internship-locations.index')" :current="request()->routeIs('internship-locations.*')" wire:navigate.hover>Locais de estágio</flux:sidebar.item>
                 @endcan
 
                 @can('viewReviewList', \App\Models\InternshipRequest::class)
-                    <flux:sidebar.item icon="clipboard-document-check" :href="route('internship-review.index')" :current="request()->routeIs('internship-review.*')" wire:navigate>Solicitações de estágio</flux:sidebar.item>
+                    <flux:sidebar.item icon="clipboard-document-check" :href="route('internship-review.index')" :current="request()->routeIs('internship-review.*')" wire:navigate.hover>Solicitações de estágio</flux:sidebar.item>
                 @endcan
 
                 @can('viewAny', \App\Models\Internship::class)
-                    <flux:sidebar.item icon="briefcase" :href="route('internships.index')" :current="request()->routeIs('internships.*')" wire:navigate>Estágios</flux:sidebar.item>
+                    <flux:sidebar.item icon="briefcase" :href="route('internships.index')" :current="request()->routeIs('internships.*')" wire:navigate.hover>Estágios</flux:sidebar.item>
                 @endcan
 
                 @can('viewAny', \App\Models\SupervisorEvaluation::class)
-                    <flux:sidebar.item icon="clipboard-document-check" :href="route('supervisor-evaluations.index')" :current="request()->routeIs('supervisor-evaluations.*')" wire:navigate>Avaliações do supervisor</flux:sidebar.item>
+                    <flux:sidebar.item icon="clipboard-document-check" :href="route('supervisor-evaluations.index')" :current="request()->routeIs('supervisor-evaluations.*')" wire:navigate.hover>Avaliações do supervisor</flux:sidebar.item>
                 @endcan
 
                 @can('viewIndicators', \App\Models\Internship::class)
-                    <flux:sidebar.item icon="chart-bar" :href="route('internship-indicators.index')" :current="request()->routeIs('internship-indicators.*')" wire:navigate>Indicadores</flux:sidebar.item>
+                    <flux:sidebar.item icon="chart-bar" :href="route('internship-indicators.index')" :current="request()->routeIs('internship-indicators.*')" wire:navigate.hover>Indicadores</flux:sidebar.item>
                 @endcan
 
-                @if (auth()->user()->can('viewAdministration', \App\Models\Campus::class)
-                    || auth()->user()->can('viewOwn', \App\Models\Campus::class)
-                    || auth()->user()->can('viewAny', \App\Models\User::class)
-                    || auth()->user()->can('viewAny', \App\Models\Course::class)
-                    || auth()->user()->can('viewAny', \App\Models\InternshipType::class)
-                    || auth()->user()->can('viewAny', \App\Models\GrantingParty::class)
-                    || auth()->user()->can('viewAny', \App\Models\Holiday::class)
-                    || auth()->user()->can('manage-backups'))
+                @php
+                    $navUser = auth()->user();
+                    $canViewCampuses = $navUser->can('viewAdministration', \App\Models\Campus::class);
+                    $canViewOwnCampus = $navUser->can('viewOwn', \App\Models\Campus::class);
+                    $canViewUsers = $navUser->can('viewAny', \App\Models\User::class);
+                    $canViewCourses = $navUser->can('viewAny', \App\Models\Course::class);
+                    $canViewInternshipTypes = $navUser->can('viewAny', \App\Models\InternshipType::class);
+                    $canViewGrantingParties = $navUser->can('viewAny', \App\Models\GrantingParty::class);
+                    $canViewDocumentTemplates = $navUser->can('viewAny', \App\Models\DocumentTemplate::class);
+                    $canViewHolidays = $navUser->can('viewAny', \App\Models\Holiday::class);
+                    $canManageBackups = $navUser->can('manage-backups');
+                    $canViewAudit = $navUser->can('viewAny', \Spatie\Activitylog\Models\Activity::class);
+                    $canViewEmailLogs = $navUser->can('viewAny', \App\Models\EmailDeliveryAttempt::class);
+                @endphp
+
+                @if ($canViewCampuses || $canViewOwnCampus || $canViewUsers || $canViewCourses || $canViewInternshipTypes || $canViewGrantingParties || $canViewDocumentTemplates || $canViewHolidays || $canManageBackups)
                     <flux:sidebar.group heading="Configurações">
-                        @can('viewAdministration', \App\Models\Campus::class)
-                            <flux:sidebar.item icon="building-office-2" :href="route('campuses.index')" :current="request()->routeIs('campuses.*')" wire:navigate>
+                        @if ($canViewCampuses)
+                            <flux:sidebar.item icon="building-office-2" :href="route('campuses.index')" :current="request()->routeIs('campuses.*')" wire:navigate.hover>
                                 Campi
                             </flux:sidebar.item>
-                        @endcan
-                        @can('viewOwn', \App\Models\Campus::class)
-                            <flux:sidebar.item icon="building-office-2" :href="route('campuses.own')" :current="request()->routeIs('campuses.own*')" wire:navigate>Meu campus</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\User::class)
-                            <flux:sidebar.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>Usuários</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\Course::class)
-                            <flux:sidebar.item icon="academic-cap" :href="route('courses.index')" :current="request()->routeIs('courses.*')" wire:navigate>Cursos</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\InternshipType::class)
-                            <flux:sidebar.item icon="briefcase" :href="route('internship-types.index')" :current="request()->routeIs('internship-types.*')" wire:navigate>Tipos de estágio</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\GrantingParty::class)
-                            <flux:sidebar.item icon="building-office" :href="route('granting-parties.index')" :current="request()->routeIs('granting-parties.*')" wire:navigate>Partes concedentes</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\DocumentTemplate::class)
-                            <flux:sidebar.item icon="document-text" :href="route('document-templates.index')" :current="request()->routeIs('document-templates.*')" wire:navigate>Templates DOCX</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\Holiday::class)
-                            <flux:sidebar.item icon="tent-tree" :href="route('holidays.index')" :current="request()->routeIs('holidays.*', 'holiday-recurrences.*', 'holiday-imports.*')" wire:navigate>Feriados</flux:sidebar.item>
-                            <flux:sidebar.item icon="calendar-days" :href="route('holiday-requests.index')" :current="request()->routeIs('holiday-requests.*')" wire:navigate>Solicitações de feriado</flux:sidebar.item>
-                        @endcan
-                        @can('manage-backups')
-                            <flux:sidebar.item icon="archive-box" :href="route('backups.index')" :current="request()->routeIs('backups.*')" wire:navigate>Backups</flux:sidebar.item>
-                        @endcan
+                        @endif
+                        @if ($canViewOwnCampus)
+                            <flux:sidebar.item icon="building-office-2" :href="route('campuses.own')" :current="request()->routeIs('campuses.own*')" wire:navigate.hover>Meu campus</flux:sidebar.item>
+                        @endif
+                        @if ($canViewUsers)
+                            <flux:sidebar.item icon="users" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate.hover>Usuários</flux:sidebar.item>
+                        @endif
+                        @if ($canViewCourses)
+                            <flux:sidebar.item icon="academic-cap" :href="route('courses.index')" :current="request()->routeIs('courses.*')" wire:navigate.hover>Cursos</flux:sidebar.item>
+                        @endif
+                        @if ($canViewInternshipTypes)
+                            <flux:sidebar.item icon="briefcase" :href="route('internship-types.index')" :current="request()->routeIs('internship-types.*')" wire:navigate.hover>Tipos de estágio</flux:sidebar.item>
+                        @endif
+                        @if ($canViewGrantingParties)
+                            <flux:sidebar.item icon="building-office" :href="route('granting-parties.index')" :current="request()->routeIs('granting-parties.*')" wire:navigate.hover>Partes concedentes</flux:sidebar.item>
+                        @endif
+                        @if ($canViewDocumentTemplates)
+                            <flux:sidebar.item icon="document-text" :href="route('document-templates.index')" :current="request()->routeIs('document-templates.*')" wire:navigate.hover>Templates DOCX</flux:sidebar.item>
+                        @endif
+                        @if ($canViewHolidays)
+                            <flux:sidebar.item icon="tent-tree" :href="route('holidays.index')" :current="request()->routeIs('holidays.*', 'holiday-recurrences.*', 'holiday-imports.*')" wire:navigate.hover>Feriados</flux:sidebar.item>
+                            <flux:sidebar.item icon="calendar-days" :href="route('holiday-requests.index')" :current="request()->routeIs('holiday-requests.*')" wire:navigate.hover>Solicitações de feriado</flux:sidebar.item>
+                        @endif
+                        @if ($canManageBackups)
+                            <flux:sidebar.item icon="archive-box" :href="route('backups.index')" :current="request()->routeIs('backups.*')" wire:navigate.hover>Backups</flux:sidebar.item>
+                        @endif
                     </flux:sidebar.group>
                 @endif
 
-                @if (auth()->user()->can('viewAny', \Spatie\Activitylog\Models\Activity::class) || auth()->user()->can('viewAny', \App\Models\EmailDeliveryAttempt::class))
+                @if ($canViewAudit || $canViewEmailLogs)
                     <flux:sidebar.group heading="Logs">
-                        @can('viewAny', \Spatie\Activitylog\Models\Activity::class)
-                            <flux:sidebar.item icon="clipboard-document-list" :href="route('audit.index')" :current="request()->routeIs('audit.*')" wire:navigate>Auditoria</flux:sidebar.item>
-                        @endcan
-                        @can('viewAny', \App\Models\EmailDeliveryAttempt::class)
-                            <flux:sidebar.item icon="envelope" :href="route('email-logs.index')" :current="request()->routeIs('email-logs.*')" wire:navigate>E-mails</flux:sidebar.item>
-                        @endcan
+                        @if ($canViewAudit)
+                            <flux:sidebar.item icon="clipboard-document-list" :href="route('audit.index')" :current="request()->routeIs('audit.*')" wire:navigate.hover>Auditoria</flux:sidebar.item>
+                        @endif
+                        @if ($canViewEmailLogs)
+                            <flux:sidebar.item icon="envelope" :href="route('email-logs.index')" :current="request()->routeIs('email-logs.*')" wire:navigate.hover>E-mails</flux:sidebar.item>
+                        @endif
                     </flux:sidebar.group>
                 @endif
             </flux:sidebar.nav>
@@ -192,7 +200,9 @@
         {{ $slot }}
 
         @if ($isInternshipOffice)
-            <livewire:sector.command-palette :key="'sector-command-palette-'.$activeNavigationAffiliation->id" />
+            @persist('sector-command-palette-'.$activeNavigationAffiliation->id)
+                <livewire:sector.command-palette :key="'sector-command-palette-'.$activeNavigationAffiliation->id" />
+            @endpersist
         @endif
 
         <x-keyboard-shortcuts-modal :show-command-palette="$isInternshipOffice" />

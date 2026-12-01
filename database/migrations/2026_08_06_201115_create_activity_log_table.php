@@ -20,6 +20,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['subject_type', 'event', 'subject_id'], 'activity_log_subject_event_id_idx');
+            $table->index(['subject_type', 'subject_id', 'id'], 'activity_log_subject_id_order_idx');
+            $table->index(['created_at', 'id'], 'activity_log_created_at_id_idx');
         });
     }
 };

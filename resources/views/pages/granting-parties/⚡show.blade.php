@@ -34,7 +34,7 @@ new #[Title('Detalhes da parte concedente')] class extends Component
     {
         Gate::authorize('viewAny', GrantingParty::class);
         if (isset($this->grantingPartyId)) {
-            Gate::authorize('view', GrantingParty::findOrFail($this->grantingPartyId));
+            $this->grantingParty;
         }
     }
 
@@ -119,7 +119,9 @@ new #[Title('Detalhes da parte concedente')] class extends Component
     #[Computed]
     public function grantingParty(): GrantingParty
     {
-        $grantingParty = GrantingParty::with(['campus', 'address.city'])->findOrFail($this->grantingPartyId);
+        $grantingParty = GrantingParty::with(['campus', 'address.city'])
+            ->withExists(['internships', 'internshipRequests', 'grantingPartyRegistrationRequests'])
+            ->findOrFail($this->grantingPartyId);
         Gate::authorize('view', $grantingParty);
 
         return $grantingParty;
@@ -136,7 +138,7 @@ new #[Title('Detalhes da parte concedente')] class extends Component
     #[Computed]
     public function activityHistory(): ?LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(auth()->user(), app('session.store'), $this->grantingParty);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->grantingParty, $query);
     }

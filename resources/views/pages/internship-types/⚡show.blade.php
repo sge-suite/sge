@@ -34,7 +34,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
     {
         Gate::authorize('viewAny', InternshipType::class);
         if (isset($this->internshipTypeId)) {
-            Gate::authorize('view', InternshipType::findOrFail($this->internshipTypeId));
+            $this->internshipType;
         }
     }
 
@@ -129,7 +129,9 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
     #[Computed]
     public function internshipType(): InternshipType
     {
-        $internshipType = InternshipType::with('course.campus')->findOrFail($this->internshipTypeId);
+        $internshipType = InternshipType::with('course.campus')
+            ->withExists(['internships', 'internshipRequests'])
+            ->findOrFail($this->internshipTypeId);
         Gate::authorize('view', $internshipType);
 
         return $internshipType;
@@ -139,7 +141,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
     #[Computed]
     public function activityHistory(): ?LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(auth()->user(), app('session.store'), $this->internshipType);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->internshipType, $query);
     }

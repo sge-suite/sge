@@ -34,7 +34,7 @@ new #[Title('Detalhes do curso')] class extends Component
     {
         Gate::authorize('viewAny', Course::class);
         if (isset($this->courseId)) {
-            Gate::authorize('view', Course::findOrFail($this->courseId));
+            $this->course;
         }
     }
 
@@ -114,7 +114,9 @@ new #[Title('Detalhes do curso')] class extends Component
     #[Computed]
     public function course(): Course
     {
-        $course = Course::with(['campus', 'primaryCoordinator.user', 'secondaryCoordinator.user'])->findOrFail($this->courseId);
+        $course = Course::with(['campus', 'primaryCoordinator.user', 'secondaryCoordinator.user'])
+            ->withExists(['studentAffiliations', 'internshipTypes', 'internshipRequests', 'internships'])
+            ->findOrFail($this->courseId);
         Gate::authorize('view', $course);
 
         return $course;
@@ -124,7 +126,7 @@ new #[Title('Detalhes do curso')] class extends Component
     #[Computed]
     public function activityHistory(): ?LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
+        $query = app(ActivityAccess::class)->forSubject(auth()->user(), app('session.store'), $this->course);
 
         return $query === null ? null : app(ActivityHistory::class)->forSubject($this->course, $query);
     }

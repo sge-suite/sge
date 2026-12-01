@@ -1,3 +1,5 @@
+@blaze(memo: true)
+
 @props(['affiliation'])
 
 <div {{ $attributes->class('min-w-0 whitespace-normal text-start') }}>

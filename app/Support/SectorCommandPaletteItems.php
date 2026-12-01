@@ -18,6 +18,9 @@ use Spatie\Activitylog\Models\Activity;
 
 final class SectorCommandPaletteItems
 {
+    /** @var array<string, list<array{id: string, group: string, title: string, keywords: list<string>, href: string, icon: string, download: bool}>> */
+    private array $itemsCache = [];
+
     public function __construct(private ActiveAffiliationContext $affiliationContext) {}
 
     /**
@@ -25,6 +28,13 @@ final class SectorCommandPaletteItems
      */
     public function forUser(User $user): array
     {
+        $affiliation = $this->affiliationContext->currentFor($user, app('session.store'));
+        $cacheKey = $user->id.':'.($affiliation !== null ? $affiliation->id : 'none');
+
+        if (array_key_exists($cacheKey, $this->itemsCache)) {
+            return $this->itemsCache[$cacheKey];
+        }
+
         $items = [];
 
         $items[] = $this->item(
@@ -420,7 +430,7 @@ final class SectorCommandPaletteItems
             );
         }
 
-        return $items;
+        return $this->itemsCache[$cacheKey] = $items;
     }
 
     /**

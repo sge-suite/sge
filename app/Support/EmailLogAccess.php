@@ -30,6 +30,17 @@ class EmailLogAccess
         return collect($purposes)->mapWithKeys(fn (EmailMessagePurpose $purpose): array => [$purpose->value => $purpose->label()])->all();
     }
 
+    public function hasAccess(User $user, Store $session): bool
+    {
+        $affiliation = $this->context->currentFor($user, $session);
+
+        return match ($affiliation?->type) {
+            AffiliationType::SystemAdministrator => true,
+            AffiliationType::InternshipOffice => $affiliation->campus_id !== null && $affiliation->campus !== null,
+            default => false,
+        };
+    }
+
     /** @return Builder<EmailDeliveryAttempt>|null */
     public function forCurrentContext(User $user, Store $session): ?Builder
     {
@@ -37,7 +48,7 @@ class EmailLogAccess
 
         return match ($affiliation?->type) {
             AffiliationType::SystemAdministrator => $this->administrativeScope->apply(EmailDeliveryAttempt::query()),
-            AffiliationType::InternshipOffice => $affiliation->campus_id !== null && $affiliation->campus()->exists()
+            AffiliationType::InternshipOffice => $affiliation->campus_id !== null && $affiliation->campus !== null
                 ? $this->campusScope->apply(EmailDeliveryAttempt::query(), $affiliation->campus_id, $user)
                 : null,
             default => null,

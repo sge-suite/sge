@@ -14,7 +14,7 @@ class EmailDeliveryAttemptPolicy
 
     public function viewAny(User $user): bool
     {
-        return $this->access->forCurrentContext($user, app('session.store')) !== null;
+        return $this->access->hasAccess($user, app('session.store'));
     }
 
     public function view(User $user, EmailDeliveryAttempt $attempt): bool
@@ -28,7 +28,8 @@ class EmailDeliveryAttemptPolicy
 
         return match ($affiliation?->type) {
             AffiliationType::SystemAdministrator => $this->view($user, $attempt),
-            AffiliationType::InternshipOffice => $affiliation->campus()->whereNull('deactivated_at')->exists()
+            AffiliationType::InternshipOffice => $affiliation->campus !== null
+                && $affiliation->campus->deactivated_at === null
                 && $this->view($user, $attempt),
             default => false,
         };

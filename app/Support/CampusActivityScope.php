@@ -3,12 +3,25 @@
 namespace App\Support;
 
 use App\Enums\AffiliationType;
+use App\Models\Address;
 use App\Models\Affiliation;
 use App\Models\Campus;
 use App\Models\Course;
 use App\Models\DocumentTemplate;
+use App\Models\EmancipationEvidence;
+use App\Models\GeneratedDocument;
 use App\Models\GrantingParty;
+use App\Models\GrantingPartyRegistrationRequest;
+use App\Models\Internship;
+use App\Models\InternshipCalendarOverride;
+use App\Models\InternshipCancellationRequest;
+use App\Models\InternshipPause;
+use App\Models\InternshipRequest;
+use App\Models\InternshipRequestCorrection;
 use App\Models\InternshipType;
+use App\Models\InternshipWorkSchedule;
+use App\Models\SupervisorEvaluation;
+use App\Models\SupervisorRegistrationRequest;
 use App\Models\TemplateVersion;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,16 +36,43 @@ class CampusActivityScope
 
     /**
      * @param  Builder<Activity>  $query
+     * @param  list<string>|null  $subjectTypes
      * @return Builder<Activity>
      */
-    public function apply(Builder $query, int $campusId, User $actor): Builder
+    public function apply(Builder $query, int $campusId, User $actor, ?array $subjectTypes = null): Builder
     {
-        return $query->where(function (Builder $query) use ($campusId, $actor): void {
-            $query->where(function (Builder $query) use ($campusId): void {
+        $wants = static fn (string ...$types): bool => $subjectTypes === null || array_intersect($types, $subjectTypes) !== [];
+
+        $branches = [];
+
+        if ($wants(
+            (new InternshipRequest)->getMorphClass(),
+            (new InternshipRequestCorrection)->getMorphClass(),
+            (new EmancipationEvidence)->getMorphClass(),
+            (new GrantingPartyRegistrationRequest)->getMorphClass(),
+            (new SupervisorRegistrationRequest)->getMorphClass(),
+        )) {
+            $branches[] = static function (Builder $query) use ($campusId): void {
                 app(InternshipRequestActivityScope::class)->apply($query, $campusId);
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants(
+            (new Internship)->getMorphClass(),
+            (new InternshipPause)->getMorphClass(),
+            (new InternshipCalendarOverride)->getMorphClass(),
+            (new InternshipWorkSchedule)->getMorphClass(),
+            (new GeneratedDocument)->getMorphClass(),
+            (new SupervisorEvaluation)->getMorphClass(),
+            (new InternshipCancellationRequest)->getMorphClass(),
+        )) {
+            $branches[] = static function (Builder $query) use ($campusId): void {
                 app(InternshipActivityScope::class)->apply($query, $campusId);
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new DocumentTemplate)->getMorphClass())) {
+            $branches[] = function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new DocumentTemplate)->getMorphClass())
                     ->where(function (Builder $query) use ($campusId): void {
                         $query->where('properties->campus_id', $campusId)
@@ -41,7 +81,11 @@ class CampusActivityScope
                                 $this->recordedFieldIn($query, new DocumentTemplate, 'campus_id', [(string) $campusId]);
                             });
                     });
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new TemplateVersion)->getMorphClass())) {
+            $branches[] = static function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new TemplateVersion)->getMorphClass())
                     ->where(function (Builder $query) use ($campusId): void {
                         $query->where('properties->campus_id', $campusId)
@@ -54,15 +98,31 @@ class CampusActivityScope
                                         ->selectRaw("(properties->>'template_version_id')::bigint"));
                             });
                     });
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new Campus)->getMorphClass())) {
+            $branches[] = static function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new Campus)->getMorphClass())->where('subject_id', $campusId);
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new Course)->getMorphClass())) {
+            $branches[] = function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new Course)->getMorphClass());
                 $this->recordedFieldIn($query, new Course, 'campus_id', [(string) $campusId]);
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new GrantingParty)->getMorphClass())) {
+            $branches[] = function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new GrantingParty)->getMorphClass());
                 $this->recordedFieldIn($query, new GrantingParty, 'campus_id', [(string) $campusId]);
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new InternshipType)->getMorphClass())) {
+            $branches[] = function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new InternshipType)->getMorphClass())
                     ->where(function (Builder $query) use ($campusId): void {
                         $query->where('properties->campus_id', $campusId)
@@ -72,12 +132,24 @@ class CampusActivityScope
                                 $this->recordedFieldIn($query, new InternshipType, 'course_id', $courseIds);
                             });
                     });
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new Address)->getMorphClass())) {
+            $branches[] = function (Builder $query) use ($campusId): void {
                 $this->addresses->apply($query, $campusId);
-            })->orWhere(function (Builder $query) use ($campusId): void {
+            };
+        }
+
+        if ($wants((new Affiliation)->getMorphClass())) {
+            $branches[] = function (Builder $query) use ($campusId): void {
                 $query->where('subject_type', (new Affiliation)->getMorphClass());
                 $this->localAffiliation($query, $campusId);
-            })->orWhere(function (Builder $query) use ($campusId, $actor): void {
+            };
+        }
+
+        if ($wants((new User)->getMorphClass())) {
+            $branches[] = static function (Builder $query) use ($campusId, $actor): void {
                 $query->where('subject_type', (new User)->getMorphClass())
                     ->whereIn('subject_id', Affiliation::query()->where('campus_id', $campusId)
                         ->where('type', '!=', AffiliationType::SystemAdministrator->value)->select('user_id'))
@@ -85,7 +157,21 @@ class CampusActivityScope
                         $query->where('subject_id', $actor->id)
                             ->orWhereNotIn('subject_id', Affiliation::query()->where('type', AffiliationType::SystemAdministrator)->select('user_id'));
                     });
-            });
+            };
+        }
+
+        if ($branches === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $query) use ($branches): void {
+            foreach ($branches as $index => $branch) {
+                if ($index === 0) {
+                    $query->where($branch);
+                } else {
+                    $query->orWhere($branch);
+                }
+            }
         });
     }
 

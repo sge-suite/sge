@@ -186,8 +186,25 @@ class GrantingParty extends Model
 
     public function hasLinkedRecords(): bool
     {
-        return $this->internships()->exists() || $this->internshipRequests()->exists()
-            || $this->grantingPartyRegistrationRequests()->exists();
+        $hasInternships = array_key_exists('internships_exists', $this->attributes)
+            ? (bool) $this->attributes['internships_exists']
+            : $this->internships()->exists();
+
+        if ($hasInternships) {
+            return true;
+        }
+
+        $hasRequests = array_key_exists('internship_requests_exists', $this->attributes)
+            ? (bool) $this->attributes['internship_requests_exists']
+            : $this->internshipRequests()->exists();
+
+        if ($hasRequests) {
+            return true;
+        }
+
+        return array_key_exists('granting_party_registration_requests_exists', $this->attributes)
+            ? (bool) $this->attributes['granting_party_registration_requests_exists']
+            : $this->grantingPartyRegistrationRequests()->exists();
     }
 
     /**

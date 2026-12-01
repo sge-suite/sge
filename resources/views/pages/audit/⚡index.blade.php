@@ -80,8 +80,6 @@ new #[Title('Auditoria')] class extends Component
     #[Computed]
     public function activities(): LengthAwarePaginator
     {
-        $query = app(ActivityAccess::class)->forCurrentContext(auth()->user(), app('session.store'));
-        abort_if($query === null, 403);
         $types = ['campus' => new Campus, 'course' => new Course, 'internship_type' => new InternshipType, 'granting_party' => new GrantingParty, 'address' => new Address, 'user' => new User, 'affiliation' => new Affiliation];
         $types += ['internship_request' => new \App\Models\InternshipRequest, 'internship_request_correction' => new \App\Models\InternshipRequestCorrection,
             'supervisor_registration_request' => new \App\Models\SupervisorRegistrationRequest, 'granting_party_registration_request' => new \App\Models\GrantingPartyRegistrationRequest,
@@ -94,8 +92,19 @@ new #[Title('Auditoria')] class extends Component
             'internship_cancellation_request' => new \App\Models\InternshipCancellationRequest,
             'internship_calendar_override' => new \App\Models\InternshipCalendarOverride];
 
-        if (isset($types[$this->entity], $this->entityOptions[$this->entity])) {
-            $query->where('subject_type', $types[$this->entity]->getMorphClass());
+        $selectedType = isset($types[$this->entity], $this->entityOptions[$this->entity])
+            ? $types[$this->entity]->getMorphClass()
+            : null;
+
+        $query = app(ActivityAccess::class)->forCurrentContext(
+            auth()->user(),
+            app('session.store'),
+            $selectedType !== null ? [$selectedType] : null,
+        );
+        abort_if($query === null, 403);
+
+        if ($selectedType !== null) {
+            $query->where('subject_type', $selectedType);
         }
 
         if (array_key_exists($this->event, AdministrativeActivityPresenter::eventOptions())) {

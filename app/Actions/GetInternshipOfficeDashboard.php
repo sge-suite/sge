@@ -35,24 +35,37 @@ class GetInternshipOfficeDashboard
             ->whereIn('status', [InternshipStatus::PendingFormalization, InternshipStatus::AwaitingSignatures, InternshipStatus::PendingCorrection])
             ->whereDate('planned_start_date', '<', $today->toDateString());
 
+        $pendingRequests = (clone $requests)->count();
+        $endingCount = (clone $ending)->count();
+        $signatureCount = (clone $signatures)->count();
+        $delayedCount = (clone $delayed)->count();
+
         return [
             'campus' => $owner->campus->name,
             'readOnly' => $owner->campus->deactivated_at !== null,
-            'pendingRequests' => (clone $requests)->count(),
+            'pendingRequests' => $pendingRequests,
             'formalization' => (int) $counts->get(InternshipStatus::PendingFormalization->value, 0),
             'inProgress' => (int) $counts->get(InternshipStatus::InProgress->value, 0),
             'paused' => (int) $counts->get(InternshipStatus::Paused->value, 0),
             'completed' => (int) $counts->get(InternshipStatus::Completed->value, 0),
-            'requests' => $requests->with('course')->oldest('updated_at')->oldest('id')->limit(5)->get(),
-            'endingCount' => (clone $ending)->count(),
-            'endingInternships' => $ending->with(['course', 'advisorAffiliation.user'])->orderBy('projected_end_date')->orderBy('id')->limit(5)->get(),
+            'requests' => $pendingRequests > 0
+                ? $requests->with('course')->oldest('updated_at')->oldest('id')->limit(5)->get()
+                : collect(),
+            'endingCount' => $endingCount,
+            'endingInternships' => $endingCount > 0
+                ? $ending->with(['course', 'advisorAffiliation.user'])->orderBy('projected_end_date')->orderBy('id')->limit(5)->get()
+                : collect(),
             'endingUntil' => $endingUntil,
-            'signatureCount' => (clone $signatures)->count(),
-            'signatureInternships' => $signatures->withMin(['generatedDocuments' => $signatureDocuments], 'updated_at')
-                ->withCasts(['generated_documents_min_updated_at' => 'datetime'])
-                ->orderBy('generated_documents_min_updated_at')->oldest('id')->limit(5)->get(),
-            'delayedCount' => (clone $delayed)->count(),
-            'delayedInternships' => $delayed->oldest('planned_start_date')->oldest('id')->limit(5)->get(),
+            'signatureCount' => $signatureCount,
+            'signatureInternships' => $signatureCount > 0
+                ? $signatures->withMin(['generatedDocuments' => $signatureDocuments], 'updated_at')
+                    ->withCasts(['generated_documents_min_updated_at' => 'datetime'])
+                    ->orderBy('generated_documents_min_updated_at')->oldest('id')->limit(5)->get()
+                : collect(),
+            'delayedCount' => $delayedCount,
+            'delayedInternships' => $delayedCount > 0
+                ? $delayed->oldest('planned_start_date')->oldest('id')->limit(5)->get()
+                : collect(),
             'released' => (int) $counts->get(InternshipStatus::Released->value, 0),
         ];
     }

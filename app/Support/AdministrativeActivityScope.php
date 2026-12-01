@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\AffiliationType;
+use App\Models\Address;
 use App\Models\Affiliation;
 use App\Models\Campus;
 use App\Models\Holiday;
@@ -19,40 +20,82 @@ class AdministrativeActivityScope
 
     /**
      * @param  Builder<Activity>  $query
+     * @param  list<string>|null  $subjectTypes
      * @return Builder<Activity>
      */
-    public function apply(Builder $query): Builder
+    public function apply(Builder $query, ?array $subjectTypes = null): Builder
     {
-        return $query->where(function (Builder $query): void {
-            $query->whereIn('subject_type', [
-                (new Holiday)->getMorphClass(),
-                (new HolidayRecurrence)->getMorphClass(),
-            ])->orWhere('subject_type', (new Campus)->getMorphClass())
-                ->orWhere(function (Builder $query): void {
-                    $this->addresses->apply($query);
-                })
-                ->orWhere(function (Builder $query): void {
-                    $query->where('subject_type', (new Affiliation)->getMorphClass())
-                        ->where(function (Builder $query): void {
-                            $this->recordedAdministrativeType($query);
-                            $query->orWhere(function (Builder $query): void {
-                                $query->whereNull('attribute_changes->attributes->type')
-                                    ->whereNull('attribute_changes->old->type');
-                                $this->administrativeTypeAtEvent($query);
+        $wants = static fn (string ...$types): bool => $subjectTypes === null || array_intersect($types, $subjectTypes) !== [];
+
+        $branches = [];
+
+        if ($wants((new Holiday)->getMorphClass(), (new HolidayRecurrence)->getMorphClass())) {
+            $branches[] = static function (Builder $query): void {
+                $query->whereIn('subject_type', [
+                    (new Holiday)->getMorphClass(),
+                    (new HolidayRecurrence)->getMorphClass(),
+                ]);
+            };
+        }
+
+        if ($wants((new Campus)->getMorphClass())) {
+            $branches[] = static function (Builder $query): void {
+                $query->where('subject_type', (new Campus)->getMorphClass());
+            };
+        }
+
+        if ($wants((new Address)->getMorphClass())) {
+            $branches[] = function (Builder $query): void {
+                $this->addresses->apply($query);
+            };
+        }
+
+        if ($wants((new Affiliation)->getMorphClass())) {
+            $branches[] = function (Builder $query): void {
+                $query->where('subject_type', (new Affiliation)->getMorphClass())
+                    ->where(function (Builder $query): void {
+                        $this->recordedAdministrativeType($query);
+                        $query->orWhere(function (Builder $query): void {
+                            $query->whereNull('attribute_changes->attributes->type')
+                                ->whereNull('attribute_changes->old->type');
+                            $this->administrativeTypeAtEvent($query);
+                        });
+                    });
+            };
+        }
+
+        if ($wants((new User)->getMorphClass())) {
+            $branches[] = function (Builder $query): void {
+                $query->where('subject_type', (new User)->getMorphClass())
+                    ->where(function (Builder $query): void {
+                        $query->whereIn('subject_id', Affiliation::query()->administrative()->select('user_id'))
+                            ->orWhere(function (Builder $query): void {
+                                /** @var Builder<Activity> $query */
+                                $query->whereNotIn('subject_id', User::query()->select('id'));
+                                $this->hasDeletedAdministrativeAccountEvidence($query);
                             });
-                        });
-                })
-                ->orWhere(function (Builder $query): void {
-                    $query->where('subject_type', (new User)->getMorphClass())
-                        ->where(function (Builder $query): void {
-                            $query->whereIn('subject_id', Affiliation::query()->administrative()->select('user_id'))
-                                ->orWhere(function (Builder $query): void {
-                                    $query->whereNotIn('subject_id', User::query()->select('id'));
-                                    $this->hasDeletedAdministrativeAccountEvidence($query);
-                                });
-                        });
-                })
-                ->orWhere('log_name', 'backups');
+                    });
+            };
+        }
+
+        if ($subjectTypes === null) {
+            $branches[] = static function (Builder $query): void {
+                $query->where('log_name', 'backups');
+            };
+        }
+
+        if ($branches === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function (Builder $query) use ($branches): void {
+            foreach ($branches as $index => $branch) {
+                if ($index === 0) {
+                    $query->where($branch);
+                } else {
+                    $query->orWhere($branch);
+                }
+            }
         });
     }
 
