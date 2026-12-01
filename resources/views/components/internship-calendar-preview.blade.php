@@ -51,6 +51,5 @@
                 </flux:table>
             </div>
         @endif
-        <div class="flex justify-end"><flux:modal.close><flux:button variant="outline">Fechar</flux:button></flux:modal.close></div>
     </div>
 </flux:modal>

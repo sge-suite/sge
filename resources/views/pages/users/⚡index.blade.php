@@ -172,7 +172,7 @@ new #[Title('Usuários')] class extends Component
                     @foreach ($users as $user)
                         <flux:table.row :key="$user->id" class="group cursor-pointer transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-700" x-on:click="if (! $event.target.closest('a, button')) $el.querySelector('[data-user-link]').click()">
                             <flux:table.cell><a data-user-link href="{{ route('users.show', $user) }}" wire:navigate class="font-medium text-zinc-900 underline-offset-4 group-hover:underline dark:text-white">{{ $user->name }}</a></flux:table.cell>
-                            <flux:table.cell>{{ $user->cpf }}</flux:table.cell>
+                            <flux:table.cell>{{ formatCpf($user->cpf) }}</flux:table.cell>
                             <flux:table.cell>{{ $user->email }}</flux:table.cell>
                             <flux:table.cell>
                                 <div class="space-y-1">

@@ -445,16 +445,13 @@ new #[Title('Indicadores')] class extends Component
                 <flux:radio value="summary" label="Resumo consolidado por grupo" description="Exporta apenas a tabela agregada com os totais/médias por grupo." />
             </flux:radio.group>
 
-            <div class="flex flex-wrap justify-end gap-2">
-                <flux:modal.close>
-                    <flux:button type="button" variant="ghost">Fechar</flux:button>
-                </flux:modal.close>
-                @if ($this->filterErrors->isEmpty())
+            @if ($this->filterErrors->isEmpty())
+                <div class="flex flex-wrap justify-end gap-2">
                     <flux:button :href="$this->csvUrl" variant="primary" icon="arrow-down-tray" x-on:click="$wire.showExportModal = false">
                         Baixar CSV
                     </flux:button>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
     </flux:modal>
 
@@ -525,10 +522,6 @@ new #[Title('Indicadores')] class extends Component
                     </div>
                 </x-loading-overlay>
             @endif
-
-            <div class="flex justify-end">
-                <flux:button type="button" variant="ghost" wire:click="closeRecordsModal">Fechar</flux:button>
-            </div>
         </div>
     </flux:modal>
 
@@ -579,12 +572,6 @@ new #[Title('Indicadores')] class extends Component
                         </ul>
                     </div>
                 @endif
-            </div>
-
-            <div class="flex justify-end">
-                <flux:modal.close>
-                    <flux:button type="button" variant="ghost">Fechar</flux:button>
-                </flux:modal.close>
             </div>
         </div>
     </flux:modal>

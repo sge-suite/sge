@@ -254,7 +254,7 @@ new #[Title('Importar partes concedentes')] class extends Component
                                 </flux:table.cell>
                                 <flux:table.cell>
                                     <flux:text class="font-medium">{{ Illuminate\Support\Str::limit($row['payload']['name'] ?? '—', 120) }}</flux:text>
-                                    <flux:text size="sm">{{ Illuminate\Support\Str::limit($row['payload']['document_number'] ?? '', 40) }}</flux:text>
+                                    <flux:text size="sm">{{ filled($row['payload']['document_number'] ?? null) ? formatCpfCnpj($row['payload']['document_number']) : '' }}</flux:text>
                                     @if (isset($row['payload']['address']))
                                         <flux:text size="sm">{{ Illuminate\Support\Str::limit($row['payload']['address']['street'].', '.$row['payload']['address']['number'], 120) }}</flux:text>
                                     @endif

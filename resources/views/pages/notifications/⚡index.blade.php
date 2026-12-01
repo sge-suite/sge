@@ -123,7 +123,7 @@ new #[Title('Notificações')] class extends Component
                                 $title = is_string($data['title'] ?? null) && trim($data['title']) !== '' ? $data['title'] : 'Notificação';
                             @endphp
                             <flux:table.row :key="'notification-'.$affiliationId.'-'.$notification->id"
-                                class="group cursor-pointer transition-colors hover:bg-zinc-100 focus-within:bg-zinc-100 focus:bg-zinc-100 dark:hover:bg-zinc-700 dark:focus-within:bg-zinc-700 dark:focus:bg-zinc-700 {{ $notification->unread() ? 'bg-zinc-50 dark:bg-zinc-900/50' : '' }}"
+                                class="group cursor-pointer transition-colors hover:bg-zinc-100 focus-within:bg-zinc-100 focus:bg-zinc-100 dark:hover:bg-zinc-700 dark:focus-within:bg-zinc-700 dark:focus:bg-zinc-700"
                                 tabindex="0" :aria-label="'Abrir notificação: '.$title"
                                 x-on:click="if (! $event.target.closest('a, button')) $el.querySelector('[data-notification-link]').click()"
                                 x-on:keydown.enter.prevent="$el.querySelector('[data-notification-link]').click()"
@@ -159,7 +159,7 @@ new #[Title('Notificações')] class extends Component
                 <flux:text class="mt-2">Isso altera somente a leitura no SGE e não interfere no envio ou na leitura de e-mails.</flux:text>
             </div>
             <div class="flex flex-wrap justify-end gap-3">
-                <flux:modal.close><flux:button>Cancelar</flux:button></flux:modal.close>
+                <flux:modal.close><flux:button type="button" variant="outline">Cancelar</flux:button></flux:modal.close>
                 <flux:button variant="primary" wire:click="markAllAsRead" wire:loading.attr="disabled">Marcar todas como lidas</flux:button>
             </div>
         </div>

@@ -97,7 +97,7 @@ new class extends Component
         $this->courseId = $value('course_id');
         $professionalData = $affiliation?->type === AffiliationType::Supervisor ? $user?->personalData : null;
         $this->jobRole = $value('job_role', $professionalData?->job_role ?? '');
-        $this->phone = $value('phone', filled($professionalData?->phone) ? \App\Helpers\BrazilianContactHelper::formatPhone($professionalData->phone) : '');
+        $this->phone = $value('phone', filled($professionalData?->phone) ? unmask($professionalData->phone) : '');
         $this->loadSupervisorQualifications($user);
         if ($user !== null || (old('consulted_cpf') !== null && old('consulted_cpf') === DigitsHelper::only($this->cpf))) {
             $this->consultedCpf = DigitsHelper::only($this->cpf);
@@ -125,7 +125,7 @@ new class extends Component
         $this->type = AffiliationType::Supervisor->value;
         $this->name = $this->account?->name ?? $proposal->name;
         $this->email = $proposal->email;
-        $this->phone = \App\Helpers\BrazilianContactHelper::formatPhone($proposal->phone);
+        $this->phone = unmask($proposal->phone);
         $this->jobRole = $proposal->job_role;
         $qualification = [
             'type' => $proposal->has_academic_background ? 'academic' : 'professional',
@@ -162,7 +162,7 @@ new class extends Component
         if ($this->type === AffiliationType::Supervisor->value) {
             $this->loadSupervisorQualifications($this->account);
             $this->jobRole = $this->account?->personalData?->job_role ?? '';
-            $this->phone = filled($this->account?->personalData?->phone) ? \App\Helpers\BrazilianContactHelper::formatPhone($this->account->personalData->phone) : '';
+            $this->phone = filled($this->account?->personalData?->phone) ? unmask($this->account->personalData->phone) : '';
             $this->registrationNumber = '';
         } else {
             $this->jobRole = '';
@@ -180,7 +180,7 @@ new class extends Component
         unset($this->account);
         $this->email = $this->account?->email ?? $this->email;
         $this->jobRole = $this->account?->personalData?->job_role ?? '';
-        $this->phone = filled($this->account?->personalData?->phone) ? \App\Helpers\BrazilianContactHelper::formatPhone($this->account->personalData->phone) : '';
+        $this->phone = filled($this->account?->personalData?->phone) ? unmask($this->account->personalData->phone) : '';
         $this->loadSupervisorQualifications($this->account);
     }
 
@@ -277,7 +277,7 @@ new class extends Component
         @if ($account !== null)
             <dl class="space-y-3">
                 <div><dt class="text-sm text-zinc-500">Nome completo</dt><dd>{{ $account->name }}</dd></div>
-                <div><dt class="text-sm text-zinc-500">CPF</dt><dd>{{ $account->cpf }}</dd></div>
+                <div><dt class="text-sm text-zinc-500">CPF</dt><dd>{{ formatCpf($account->cpf) }}</dd></div>
                 <div><dt class="text-sm text-zinc-500">E-mail de login</dt><dd class="break-all">{{ $account->email }}</dd></div>
             </dl>
             @can('viewAdministration', \App\Models\User::class)

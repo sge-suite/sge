@@ -44,7 +44,7 @@ new #[Title('Dados pessoais')] class extends Component
             if (in_array($field, ['rg_issue_date', 'birth_date'], true)) {
                 $value = $value?->toDateString();
             } elseif ($field === 'phone') {
-                $value = $value === null ? '' : BrazilianContactHelper::formatPhone($value);
+                $value = $value === null ? '' : unmask((string) $value);
             } elseif ($value instanceof \BackedEnum) {
                 $value = $value->value;
             }
@@ -61,7 +61,7 @@ new #[Title('Dados pessoais')] class extends Component
             foreach (['city_id', 'street', 'number', 'neighborhood', 'zip_code'] as $field) {
                 $value = $address?->{$field};
                 if ($field === 'zip_code' && $address?->zip_code !== null) {
-                    $value = BrazilianAddressHelper::formatCep($address->zip_code);
+                    $value = unmask($address->zip_code);
                 }
                 $oldValue = old('address.'.$field, is_scalar($value) ? (string) $value : '');
                 $this->values['address'][$field] = is_scalar($oldValue) ? (string) $oldValue : '';

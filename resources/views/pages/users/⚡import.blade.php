@@ -258,7 +258,7 @@ new #[Title('Importar usuários e vínculos')] class extends Component
                                 </flux:table.cell>
                                 <flux:table.cell class="min-w-64 whitespace-normal">
                                     <flux:text class="font-medium">{{ Illuminate\Support\Str::limit($group['account']['name'] ?? $row['payload']['name'], 120) }}</flux:text>
-                                    <flux:text size="sm">{{ $group['cpf'] }}</flux:text>
+                                    <flux:text size="sm">{{ formatCpf($group['cpf']) }}</flux:text>
                                     <flux:text size="sm">Acesso: {{ $group['login_email'] }}</flux:text>
                                     <flux:text size="sm">E-mail do vínculo: {{ $row['payload']['email'] }}</flux:text>
                                     <flux:text size="sm">{{ App\Enums\AffiliationType::tryFrom($row['payload']['type'])?->label() ?? 'Tipo inválido' }} · {{ $row['payload']['registration_number'] ?? 'Sem matrícula' }}</flux:text>

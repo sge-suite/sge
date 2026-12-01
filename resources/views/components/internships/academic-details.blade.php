@@ -7,11 +7,11 @@
             'Matrícula' => $internship->student_snapshot['registration_number'] ?? 'Não informada',
             'Curso' => $internship->course->name,
             'E-mail' => $internship->student_snapshot['email'] ?? 'Não informado',
-            'Telefone' => $internship->student_snapshot['phone'] ?? 'Não informado',
+            'Telefone' => filled($internship->student_snapshot['phone'] ?? null) ? formatPhone($internship->student_snapshot['phone']) : 'Não informado',
         ],
         'Parte concedente' => [
             'Nome' => $internship->granting_party_snapshot['name'] ?? 'Não informado',
-            'Telefone' => $internship->granting_party_snapshot['phone'] ?? 'Não informado',
+            'Telefone' => filled($internship->granting_party_snapshot['phone'] ?? null) ? formatPhone($internship->granting_party_snapshot['phone']) : 'Não informado',
             'E-mail' => $internship->granting_party_snapshot['email'] ?? 'Não informado',
             'Representante' => $internship->granting_party_snapshot['representative_name'] ?? 'Não informado',
             'Área de atividade' => $internship->granting_party_snapshot['field_of_activity'] ?? 'Não informada',
@@ -19,7 +19,7 @@
         'Supervisor' => [
             'Nome' => $internship->supervisor_snapshot['name'] ?? 'Não informado',
             'E-mail' => $internship->supervisor_snapshot['email'] ?? 'Não informado',
-            'Telefone' => $internship->supervisor_snapshot['phone'] ?? 'Não informado',
+            'Telefone' => filled($internship->supervisor_snapshot['phone'] ?? null) ? formatPhone($internship->supervisor_snapshot['phone']) : 'Não informado',
             'Cargo / função' => $internship->supervisor_snapshot['job_role'] ?? 'Não informado',
         ],
         'Dados do estágio' => [

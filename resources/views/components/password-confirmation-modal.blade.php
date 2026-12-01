@@ -16,37 +16,6 @@
     'confirmIcon' => null,
 ])
 
-@php
-    $cancelAttributes = new \Illuminate\View\ComponentAttributeBag([
-        'type' => 'button',
-        'variant' => 'outline',
-    ]);
-
-    if ($cancelAction) {
-        $cancelAttributes = $cancelAttributes->merge(['wire:click' => $cancelAction]);
-    }
-
-    $confirmAttributes = new \Illuminate\View\ComponentAttributeBag([
-        'type' => 'submit',
-        'variant' => $confirmVariant,
-    ]);
-
-    if ($confirmIcon) {
-        $confirmAttributes = $confirmAttributes->merge(['icon' => $confirmIcon]);
-    }
-
-    if ($submit) {
-        $confirmAttributes = $confirmAttributes->merge([
-            'wire:loading.attr' => 'disabled',
-            'wire:target' => $submit,
-        ]);
-    }
-
-    if ($action) {
-        $confirmAttributes = $confirmAttributes->merge(['x-bind:disabled' => 'submitting']);
-    }
-@endphp
-
 <flux:modal {{ $attributes->class(['md:w-md' => ! $attributes->has('class')]) }}>
     @if ($submit)
         <form wire:submit="{{ $submit }}" class="flex flex-col gap-6">
@@ -70,22 +39,28 @@
 
             @if ($showPassword)
                 @if ($passwordModel)
-                    @php
-                        $inputAttributes = new \Illuminate\View\ComponentAttributeBag([
-                            'wire:model' => $passwordModel,
-                            'label' => 'Sua senha atual',
-                            'type' => 'password',
-                            'autocomplete' => 'current-password',
-                            'required' => true,
-                            'autofocus' => true,
-                            'viewable' => true,
-                        ]);
-
-                        if ($passwordErrorName) {
-                            $inputAttributes = $inputAttributes->merge(['error:name' => $passwordErrorName]);
-                        }
-                    @endphp
-                    <flux:input {{ $inputAttributes }} />
+                    @if ($passwordErrorName)
+                        <flux:input
+                            wire:model="{{ $passwordModel }}"
+                            label="Sua senha atual"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            autofocus
+                            viewable
+                            :error:name="$passwordErrorName"
+                        />
+                    @else
+                        <flux:input
+                            wire:model="{{ $passwordModel }}"
+                            label="Sua senha atual"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            autofocus
+                            viewable
+                        />
+                    @endif
                     @if (! $passwordErrorName && $errors->has('current_password') && ! $errors->has($passwordModel))
                         <flux:error name="current_password" />
                     @endif
@@ -111,9 +86,34 @@
 
             <div class="flex flex-wrap justify-end gap-3">
                 <flux:modal.close>
-                    <flux:button {{ $cancelAttributes }}>{{ $cancelLabel }}</flux:button>
+                    @if ($cancelAction)
+                        <flux:button type="button" variant="outline" wire:click="{{ $cancelAction }}">{{ $cancelLabel }}</flux:button>
+                    @else
+                        <flux:button type="button" variant="outline">{{ $cancelLabel }}</flux:button>
+                    @endif
                 </flux:modal.close>
-                <flux:button {{ $confirmAttributes }}>{{ $confirmLabel }}</flux:button>
+                @if ($submit)
+                    <flux:button
+                        type="submit"
+                        :variant="$confirmVariant"
+                        :icon="$confirmIcon"
+                        wire:loading.attr="disabled"
+                        wire:target="{{ $submit }}"
+                    >{{ $confirmLabel }}</flux:button>
+                @elseif ($action)
+                    <flux:button
+                        type="submit"
+                        :variant="$confirmVariant"
+                        :icon="$confirmIcon"
+                        x-bind:disabled="submitting"
+                    >{{ $confirmLabel }}</flux:button>
+                @else
+                    <flux:button
+                        type="submit"
+                        :variant="$confirmVariant"
+                        :icon="$confirmIcon"
+                    >{{ $confirmLabel }}</flux:button>
+                @endif
             </div>
     @if ($submit || $action)
         </form>

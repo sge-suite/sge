@@ -65,8 +65,8 @@
         <dl class="grid gap-5 text-base sm:grid-cols-2 2xl:grid-cols-3">
             @foreach (['Nome' => $studentData['name'] ?? null, 'CPF' => \App\Helpers\BrazilianDocumentHelper::formatCpf($studentData['cpf'] ?? null), 'E-mail' => $studentData['email'] ?? null,
                 'Matrícula' => $studentData['registration_number'] ?? null, 'RG e emissor' => ($studentData['rg'] ?? '').' / '.($studentData['rg_issuer'] ?? ''),
-                'Emissão do RG' => formatShort($studentData['rg_issue_date'] ?? null), 'Nascimento' => formatShort($studentData['birth_date'] ?? null), 'Telefone' => $studentData['phone'] ?? null,
-                'Endereço' => $studentAddress === null ? null : $studentAddress->street.', '.$studentAddress->number.' — '.$studentAddress->neighborhood.', '.$studentAddress->city?->name.'/'.$studentAddress->city?->state->value.' · CEP '.$studentAddress->zip_code] as $label => $value)
+                'Emissão do RG' => formatShort($studentData['rg_issue_date'] ?? null), 'Nascimento' => formatShort($studentData['birth_date'] ?? null), 'Telefone' => filled($studentData['phone'] ?? null) ? formatPhone($studentData['phone']) : null,
+                'Endereço' => $studentAddress === null ? null : $studentAddress->street.', '.$studentAddress->number.' — '.$studentAddress->neighborhood.', '.$studentAddress->city?->name.'/'.$studentAddress->city?->state->value.' · CEP '.formatCep($studentAddress->zip_code)] as $label => $value)
                 <div wire:key="review-student-{{ $loop->index }}"><dt class="text-sm text-zinc-500">{{ $label }}</dt><dd class="mt-1 break-words text-base font-medium">{{ filled($value) ? $value : 'Não informado' }}</dd></div>
             @endforeach
         </dl>
@@ -98,10 +98,10 @@
         @endif
         <dl class="grid gap-5 text-base sm:grid-cols-2 2xl:grid-cols-3">
             @foreach (['Nome' => $partyData['name'] ?? null, 'CPF/CNPJ' => \App\Helpers\BrazilianDocumentHelper::formatCpfCnpj($partyData['document_number'] ?? null),
-                'Representante' => $partyData['representative_name'] ?? null, 'Cargo do representante' => $partyData['representative_role'] ?? null, 'Telefone' => $partyData['phone'] ?? null,
+                'Representante' => $partyData['representative_name'] ?? null, 'Cargo do representante' => $partyData['representative_role'] ?? null, 'Telefone' => filled($partyData['phone'] ?? null) ? formatPhone($partyData['phone']) : null,
                 'E-mail' => $partyData['email'] ?? null, 'Área de atuação' => $partyData['field_of_activity'] ?? null, 'Conselho profissional' => $partyData['professional_council'] ?? null,
                 'Registro no conselho' => $partyData['council_registration_number'] ?? null, 'Processo de credenciamento' => $partyData['credentialing_process_number'] ?? null,
-                'Endereço' => $workplaceAddress === null ? (filled($request->grantingPartyRegistrationRequest?->street) ? $request->grantingPartyRegistrationRequest->street.', '.$request->grantingPartyRegistrationRequest->number.' — ' : '').($request->grantingPartyRegistrationRequest?->city ?? '').'/'.($request->grantingPartyRegistrationRequest?->uf?->value ?? '') : $workplaceAddress->street.', '.$workplaceAddress->number.' — '.$workplaceAddress->neighborhood.', '.$workplaceAddress->city->name.'/'.$workplaceAddress->city->state->value.' · CEP '.$workplaceAddress->zip_code] as $label => $value)
+                'Endereço' => $workplaceAddress === null ? (filled($request->grantingPartyRegistrationRequest?->street) ? $request->grantingPartyRegistrationRequest->street.', '.$request->grantingPartyRegistrationRequest->number.' — ' : '').($request->grantingPartyRegistrationRequest?->city ?? '').'/'.($request->grantingPartyRegistrationRequest?->uf?->value ?? '') : $workplaceAddress->street.', '.$workplaceAddress->number.' — '.$workplaceAddress->neighborhood.', '.$workplaceAddress->city->name.'/'.$workplaceAddress->city->state->value.' · CEP '.formatCep($workplaceAddress->zip_code)] as $label => $value)
                 <div wire:key="review-party-{{ $loop->index }}"><dt class="text-sm text-zinc-500">{{ $label }}</dt><dd class="mt-1 break-words text-base font-medium">{{ filled($value) ? $value : 'Não informado / não se aplica' }}</dd></div>
             @endforeach
         </dl>
@@ -113,7 +113,7 @@
         </div>
         <dl class="grid gap-5 text-base sm:grid-cols-2 2xl:grid-cols-3">
             @php
-                $supervisorFields = ['Nome' => $supervisorData['name'] ?? null, 'Telefone' => $supervisorData['phone'] ?? null,
+                $supervisorFields = ['Nome' => $supervisorData['name'] ?? null, 'Telefone' => filled($supervisorData['phone'] ?? null) ? formatPhone($supervisorData['phone']) : null,
                     'E-mail' => $supervisorData['email'] ?? null, 'Cargo/função' => $supervisorData['job_role'] ?? null];
                 if ($pendingSupervisor || isset($supervisorData['has_academic_background'])) {
                     $supervisorFields += (bool) ($supervisorData['has_academic_background'] ?? false)
