@@ -45,8 +45,24 @@ new class extends Component
 
 <div>
     @if ($placement === 'navbar')
-        <flux:navbar.item icon="bell" :href="route('notifications.index')" :current="$current" :badge="$this->unreadCount ?: null" :aria-label="'Notificações: '.$this->unreadCount.' não lidas'" wire:navigate>Notificações</flux:navbar.item>
+        <flux:navbar.item :href="route('notifications.index')" :current="$current" :badge="$this->unreadCount ?: null" :aria-label="'Notificações: '.$this->unreadCount.' não lidas'" wire:navigate.hover>
+            <x-slot:icon>
+                <flux:icon.bell variant="outline" class="size-5" />
+                @if ($this->unreadCount > 0)
+                    <span aria-hidden="true" class="absolute -top-0.5 -end-0.5 size-1.5 rounded-full bg-red-500"></span>
+                @endif
+            </x-slot:icon>
+            Notificações
+        </flux:navbar.item>
     @else
-        <flux:sidebar.item icon="bell" :href="route('notifications.index')" :current="$current" :badge="$this->unreadCount ?: null" :aria-label="'Notificações: '.$this->unreadCount.' não lidas'" wire:navigate>Notificações</flux:sidebar.item>
+        <flux:sidebar.item :href="route('notifications.index')" :current="$current" :badge="$this->unreadCount ?: null" :aria-label="'Notificações: '.$this->unreadCount.' não lidas'" wire:navigate.hover>
+            <x-slot:icon>
+                <flux:icon.bell variant="outline" class="size-4" />
+                @if ($this->unreadCount > 0)
+                    <span aria-hidden="true" class="absolute -top-0.5 -end-0.5 size-1.5 rounded-full bg-red-500"></span>
+                @endif
+            </x-slot:icon>
+            Notificações
+        </flux:sidebar.item>
     @endif
 </div>
