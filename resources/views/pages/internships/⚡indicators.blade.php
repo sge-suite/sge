@@ -343,6 +343,12 @@ new #[Title('Indicadores')] class extends Component
         </div>
     </div>
 
+    @if ($this->affiliation->type === \App\Enums\AffiliationType::Coordinator && count($this->courseOptions) <= 1)
+        <flux:callout variant="warning" icon="information-circle" heading="Nenhum curso associado ao seu vínculo de coordenação">
+            <flux:callout.text>Seu vínculo de Coordenador ainda não está associado como coordenador de nenhum curso neste campus, por isso os indicadores aparecem zerados. Solicite ao Setor de Estágios a associação do seu vínculo aos cursos correspondentes.</flux:callout.text>
+        </flux:callout>
+    @endif
+
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:items-end">
         <x-select wire:model.live="metric" label="Indicador" :value="$metric" :options="$this->metricOptions" :groups="$this->sections" searchable />
         <x-select wire:model.live="courseId" label="Curso" :value="$courseId" :options="$this->courseOptions" searchable />
@@ -418,6 +424,7 @@ new #[Title('Indicadores')] class extends Component
                     <x-internships.indicator-chart
                         :summary="$summary"
                         :metric="$metric"
+                        :empty-description="$this->affiliation->type === \App\Enums\AffiliationType::Coordinator && count($this->courseOptions) <= 1 ? 'Associe seu vínculo de Coordenador a pelo menos um curso junto ao Setor de Estágios para visualizar resultados.' : 'Ajuste o período ou os filtros selecionados para visualizar resultados.'"
                         :kind="$this->chartKind"
                         :active-group="$group"
                         :selectable-groups="$this->canUnifyCancellations"
@@ -447,7 +454,7 @@ new #[Title('Indicadores')] class extends Component
 
             @if ($this->filterErrors->isEmpty())
                 <div class="flex flex-wrap justify-end gap-2">
-                    <flux:button :href="$this->csvUrl" variant="primary" icon="arrow-down-tray" x-on:click="$wire.showExportModal = false">
+                    <flux:button :href="$this->csvUrl" variant="primary" icon="arrow-down-tray" x-on:click="$wire.showExportModal = false; $flux.toast('Download do CSV iniciado.', { variant: 'success' })">
                         Baixar CSV
                     </flux:button>
                 </div>
@@ -482,7 +489,7 @@ new #[Title('Indicadores')] class extends Component
                                     <flux:button size="sm" variant="outline" wire:click="openGroupRecords('')">Mostrar todos os grupos</flux:button>
                                 @endif
                                 @if ($this->filterErrors->isEmpty())
-                                    <flux:button size="sm" variant="primary" icon="arrow-down-tray" :href="$this->modalCsvUrl">Baixar CSV deste recorte</flux:button>
+                                    <flux:button size="sm" variant="primary" icon="arrow-down-tray" :href="$this->modalCsvUrl" x-on:click="$flux.toast('Download do CSV iniciado.', { variant: 'success' })">Baixar CSV deste recorte</flux:button>
                                 @endif
                             </div>
                         </div>

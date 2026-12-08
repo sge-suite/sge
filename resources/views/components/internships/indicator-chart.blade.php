@@ -9,6 +9,7 @@
     'deadlineSummary' => null,
     'gradeStats' => null,
     'processingStats' => null,
+    'emptyDescription' => 'Ajuste o período ou os filtros selecionados para visualizar resultados.',
 ])
 
 @php
@@ -54,7 +55,7 @@
     <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
         <flux:icon.chart-bar class="mx-auto mb-3 size-8 text-zinc-400" />
         <flux:heading size="lg">Nenhum dado para este indicador</flux:heading>
-        <flux:text class="mt-1">Ajuste o período ou os filtros selecionados para visualizar resultados.</flux:text>
+        <flux:text class="mt-1">{{ $emptyDescription }}</flux:text>
     </div>
 @else
     <div wire:key="chart-panel-{{ $metric }}-{{ $kind }}" class="space-y-6">
