@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark app-shell">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="app-shell">
     <head>
         @include('partials.head')
     </head>
@@ -18,7 +18,7 @@
                     type="button"
                     x-data="{ isMac: Boolean(window.__sgeIsMac) }"
                     x-on:click="$dispatch('sge:open-command-palette')"
-                    class="hidden w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-500 shadow-2xs transition-colors hover:border-zinc-300 hover:text-zinc-700 lg:flex dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
+                    class="hidden w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-500 shadow-2xs hover:border-zinc-300 hover:text-zinc-700 lg:flex dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
                 >
                     <span class="flex items-center gap-2">
                         <flux:icon.magnifying-glass variant="micro" />
