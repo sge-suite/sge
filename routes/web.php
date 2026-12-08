@@ -61,11 +61,11 @@ Route::middleware(['auth'])->group(function () {
         Route::livewire('internships', 'pages::internships.index')
             ->middleware('can:viewAny,'.Internship::class)->name('internships.index');
         Route::get('internships/export.csv', InternshipCsvController::class)
-            ->middleware('can:exportCsv,'.Internship::class)->name('internships.export');
+            ->middleware(['can:exportCsv,'.Internship::class, 'throttle:15,1'])->name('internships.export');
         Route::livewire('internship-indicators', 'pages::internships.indicators')
             ->middleware('can:viewIndicators,'.Internship::class)->name('internship-indicators.index');
         Route::get('internship-indicators/export.csv', InternshipIndicatorCsvController::class)
-            ->middleware('can:viewIndicators,'.Internship::class)->name('internship-indicators.export');
+            ->middleware(['can:viewIndicators,'.Internship::class, 'throttle:15,1'])->name('internship-indicators.export');
         Route::livewire('my-internships', 'pages::internships.student-index')
             ->middleware('can:viewOwnAny,'.Internship::class)->name('student-internships.index');
         Route::livewire('internship-locations', 'pages::internship-locations.index')
@@ -73,7 +73,7 @@ Route::middleware(['auth'])->group(function () {
         Route::livewire('internship-locations/{grantingParty}', 'pages::internship-locations.show')
             ->middleware('can:viewStudentLocation,grantingParty')->name('internship-locations.show');
         Route::get('internships/{internship}/documents/{generatedDocument}/download', GeneratedDocumentDownloadController::class)
-            ->scopeBindings()->middleware('can:download,generatedDocument')->name('internships.documents.download');
+            ->scopeBindings()->middleware(['can:download,generatedDocument', 'throttle:20,1'])->name('internships.documents.download');
         Route::livewire('internships/{internship}', 'pages::internships.show')
             ->middleware('can:view,internship')->name('internships.show');
         Route::livewire('internships/{internship}/edit', 'pages::internships.edit')
@@ -144,7 +144,8 @@ Route::middleware(['auth'])->group(function () {
 
         Route::middleware('can:viewAny,'.GrantingParty::class)->group(function (): void {
             Route::livewire('granting-parties', 'pages::granting-parties.index')->name('granting-parties.index');
-            Route::get('granting-parties/export.csv', GrantingPartyCsvController::class)->name('granting-parties.export');
+            Route::get('granting-parties/export.csv', GrantingPartyCsvController::class)
+                ->middleware('throttle:15,1')->name('granting-parties.export');
             Route::livewire('granting-parties/create', 'pages::granting-parties.create')->name('granting-parties.create');
             Route::livewire('granting-parties/import', 'pages::granting-parties.import')->name('granting-parties.import');
             Route::livewire('granting-parties/{grantingParty}/edit', 'pages::granting-parties.edit')->name('granting-parties.edit');

@@ -44,6 +44,8 @@ new #[Title('Segurança')] class extends Component {
             'password' => $validated['password'],
         ]);
 
+        request()->session()->regenerate();
+
         $this->reset('current_password', 'password', 'password_confirmation');
 
         Flux::toast(variant: 'success', text: 'Senha atualizada.');

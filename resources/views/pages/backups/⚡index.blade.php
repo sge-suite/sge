@@ -7,6 +7,7 @@ use App\Support\BackupManager;
 use Flux\Flux;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -14,6 +15,7 @@ new #[Title('Backups')] class extends Component
 {
     public bool $showDeleteModal = false;
 
+    #[Locked]
     public ?string $deletingFilename = null;
 
     public function boot(): void
@@ -39,6 +41,12 @@ new #[Title('Backups')] class extends Component
     public function triggerBackup(BackupManager $manager, ActiveAffiliationContext $context): void
     {
         Gate::authorize('manage-backups');
+
+        if (app()->isProduction() && ! $manager->isEncrypted()) {
+            Flux::toast('Configure BACKUP_ARCHIVE_PASSWORD no .env antes de gerar backups em produção.', variant: 'danger');
+
+            return;
+        }
 
         if ($manager->isRunning()) {
             Flux::toast('Já existe um backup em andamento. Aguarde a conclusão.', variant: 'warning');

@@ -3,6 +3,7 @@
 use App\Actions\ManageDocumentTemplate;
 use App\Actions\ManageTemplateVersion;
 use App\Models\DocumentTemplate;
+use App\Rules\ThrottledCurrentPassword;
 use App\Models\GeneratedDocument;
 use App\Models\TemplateVersion;
 use App\Support\ActivityAccess;
@@ -165,9 +166,8 @@ new #[Title('Versões do template DOCX')] class extends Component
     {
         Gate::authorize('update', $this->template);
         abort_if($this->selectedVersionId === null, 404);
-        $this->validate(['versionDeletionPassword' => ['required', 'string', 'current_password']], [
+        $this->validate(['versionDeletionPassword' => ['required', 'string', new ThrottledCurrentPassword]], [
             'versionDeletionPassword.required' => 'Informe sua senha atual.',
-            'versionDeletionPassword.current_password' => 'A senha informada está incorreta.',
         ]);
         $action->delete(auth()->user(), $this->affiliationId, $this->template, $this->selectedVersionId, $this->versionDeletionPassword);
         $this->closeVersionDeletion();
@@ -210,9 +210,8 @@ new #[Title('Versões do template DOCX')] class extends Component
     public function deleteTemplate(ManageDocumentTemplate $action): void
     {
         Gate::authorize('delete', $this->template);
-        $this->validate(['deletionPassword' => ['required', 'string', 'current_password']], [
+        $this->validate(['deletionPassword' => ['required', 'string', new ThrottledCurrentPassword]], [
             'deletionPassword.required' => 'Informe sua senha atual.',
-            'deletionPassword.current_password' => 'A senha informada está incorreta.',
         ]);
         $action->handle(auth()->user(), $this->affiliationId, $this->template, 'delete', ['current_password' => $this->deletionPassword]);
         $this->closeTemplateDeletion();
@@ -222,6 +221,12 @@ new #[Title('Versões do template DOCX')] class extends Component
 
     public function toggleAvailability(ManageDocumentTemplate $action): void
     {
+        if ($this->template->deactivated_at === null) {
+            $this->validate(['currentPassword' => ['required', 'string', new ThrottledCurrentPassword]], [
+                'currentPassword.required' => 'Informe sua senha atual.',
+            ]);
+        }
+
         $action->handle(auth()->user(), $this->affiliationId, $this->template, $this->template->deactivated_at === null ? 'deactivate' : 'reactivate', ['current_password' => $this->currentPassword]);
         $this->reset('currentPassword', 'showAvailability');
         unset($this->template);

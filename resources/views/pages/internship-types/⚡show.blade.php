@@ -2,6 +2,7 @@
 
 use App\Actions\ManageInternshipType;
 use App\Models\InternshipType;
+use App\Rules\ThrottledCurrentPassword;
 use App\Support\ActivityAccess;
 use App\Support\ActivityHistory;
 use Flux\Flux;
@@ -91,10 +92,9 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
     {
         Gate::authorize('deactivate', $this->internshipType);
         $this->validate([
-            'currentPassword' => ['required', 'string', 'current_password'],
+            'currentPassword' => ['required', 'string', new ThrottledCurrentPassword],
         ], [
             'currentPassword.required' => 'Informe sua senha atual.',
-            'currentPassword.current_password' => 'A senha informada está incorreta.',
         ]);
 
         $manageInternshipType->handle(auth()->user(), $this->internshipType, 'deactivate', ['current_password' => $this->currentPassword]);
@@ -116,10 +116,9 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
     {
         Gate::authorize('delete', $this->internshipType);
         $this->validate([
-            'deletionPassword' => ['required', 'string', 'current_password'],
+            'deletionPassword' => ['required', 'string', new ThrottledCurrentPassword],
         ], [
             'deletionPassword.required' => 'Informe sua senha atual.',
-            'deletionPassword.current_password' => 'A senha informada está incorreta.',
         ]);
 
         $manageInternshipType->handle(auth()->user(), $this->internshipType, 'delete', ['current_password' => $this->deletionPassword]);

@@ -2,6 +2,7 @@
 
 use App\Actions\ManageCourse;
 use App\Models\Course;
+use App\Rules\ThrottledCurrentPassword;
 use App\Support\ActivityAccess;
 use App\Support\ActivityHistory;
 use Flux\Flux;
@@ -66,10 +67,9 @@ new #[Title('Detalhes do curso')] class extends Component
     {
         Gate::authorize('deactivate', $this->course);
         $this->validate([
-            'currentPassword' => ['required', 'string', 'current_password'],
+            'currentPassword' => ['required', 'string', new ThrottledCurrentPassword],
         ], [
             'currentPassword.required' => 'Informe sua senha atual.',
-            'currentPassword.current_password' => 'A senha informada está incorreta.',
         ]);
 
         $manageCourse->handle(auth()->user(), $this->course, 'deactivate', ['current_password' => $this->currentPassword]);
@@ -100,10 +100,9 @@ new #[Title('Detalhes do curso')] class extends Component
         Gate::authorize('delete', $this->course);
         $this->resetValidation('deletion');
         $this->validate([
-            'deletionPassword' => ['required', 'string', 'current_password'],
+            'deletionPassword' => ['required', 'string', new ThrottledCurrentPassword],
         ], [
             'deletionPassword.required' => 'Informe sua senha atual.',
-            'deletionPassword.current_password' => 'A senha informada está incorreta.',
         ]);
 
         $manageCourse->handle(auth()->user(), $this->course, 'delete', ['current_password' => $this->deletionPassword]);
