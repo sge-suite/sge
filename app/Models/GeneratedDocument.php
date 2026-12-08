@@ -8,6 +8,7 @@ use App\Enums\GeneratedDocumentType;
 use Carbon\CarbonImmutable;
 use Database\Factories\GeneratedDocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,7 @@ use Spatie\Activitylog\Support\LogOptions;
     'output_filename', 'template_sha256', 'generated_at', 'cancelled_at',
     'cancellation_reason',
 ])]
+#[Hidden(['snapshot', 'generation_token'])]
 class GeneratedDocument extends Model
 {
     /** @var list<string> */

@@ -63,8 +63,9 @@ class CreateCampusAffiliation
             $campus->assertWritable();
             Validator::make($data, [...$this->administrativeAccountRules($user), ...$this->campusAffiliationRules($campus->id, $user)])->validate();
 
-            return $this->causerResolver->withCauser($selected, function () use ($data, $campus, $user, $bulkEmail): Affiliation {
+            return $this->causerResolver->withCauser($selected, function () use ($actor, $data, $campus, $user, $bulkEmail): Affiliation {
                 $isNewAccount = $user === null;
+                $canManageExistingProfile = $isNewAccount || Gate::forUser($actor)->allows('update', $user);
                 if ($isNewAccount) {
                     if (User::query()->whereRaw('LOWER(email) = ?', [$data['email']])->exists()) {
                         throw ValidationException::withMessages(['email' => 'Este e-mail de login já está cadastrado.']);
@@ -83,10 +84,21 @@ class CreateCampusAffiliation
                 ]);
                 $professionalData = collect($data)->only(['job_role', 'phone'])->filter(fn (mixed $value): bool => filled($value))->all();
                 if ($type === AffiliationType::Supervisor && $professionalData !== []) {
-                    $user->personalData()->updateOrCreate([], $professionalData);
+                    if (! $canManageExistingProfile) {
+                        $existingPersonalData = $user->personalData()->first();
+                        if (filled($existingPersonalData?->job_role)) {
+                            unset($professionalData['job_role']);
+                        }
+                        if (filled($existingPersonalData?->phone)) {
+                            unset($professionalData['phone']);
+                        }
+                    }
+                    if ($professionalData !== []) {
+                        $user->personalData()->updateOrCreate([], $professionalData);
+                    }
                 }
                 if ($type === AffiliationType::Supervisor && array_key_exists('qualifications', $data)) {
-                    $this->qualifications->handle($user, $data['qualifications']);
+                    $this->qualifications->handle($user, $data['qualifications'], allowDestructiveSync: $canManageExistingProfile);
                 }
                 if ($isNewAccount) {
                     $this->emailDelivery->accountCreated($user->email, (string) Str::uuid(), $affiliation, bulk: $bulkEmail);

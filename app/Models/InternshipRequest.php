@@ -77,6 +77,11 @@ class InternshipRequest extends Model
     use LogsActivity;
     use Searchable;
 
+    public function shouldBeSearchable(): bool
+    {
+        return ! in_array($this->status, [InternshipRequestStatus::Draft, InternshipRequestStatus::Withdrawn], true);
+    }
+
     /** @return array{id: int, student_name: string, registration_number: string, campus_id: int, course_id: int, status: string, updated_at: int} */
     public function toSearchableArray(): array
     {

@@ -11,6 +11,7 @@ use App\Support\InternshipPlannedPauses;
 use Carbon\CarbonImmutable;
 use Database\Factories\InternshipFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -60,6 +61,7 @@ use Spatie\Activitylog\Support\LogOptions;
     'evaluation_released_at', 'evaluation_released_by_affiliation_id',
     'current_supervisor_evaluation_id',
 ])]
+#[Hidden(['student_snapshot', 'supervisor_snapshot'])]
 class Internship extends Model
 {
     /** @use HasFactory<InternshipFactory> */

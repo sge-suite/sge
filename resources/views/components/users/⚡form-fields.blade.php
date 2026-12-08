@@ -9,6 +9,8 @@ use App\Support\SelectOptionSource;
 use App\Enums\AffiliationType;
 use App\Helpers\DigitsHelper;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -123,7 +125,7 @@ new class extends Component
         $this->cpf = $proposal->cpf;
         $this->lookupCpf();
         $this->type = AffiliationType::Supervisor->value;
-        $this->name = $this->account?->name ?? $proposal->name;
+        $this->name = ($this->canViewAccountDetails ? $this->account?->name : null) ?? $proposal->name;
         $this->email = $proposal->email;
         $this->phone = unmask($proposal->phone);
         $this->jobRole = $proposal->job_role;
@@ -152,7 +154,7 @@ new class extends Component
         $this->phone = '';
         $this->qualifications = [];
         $this->resetValidation();
-        unset($this->account);
+        unset($this->account, $this->canViewAccountDetails);
     }
 
     public function updatedType(): void
@@ -160,9 +162,15 @@ new class extends Component
         $this->campusId = '';
         $this->courseId = '';
         if ($this->type === AffiliationType::Supervisor->value) {
-            $this->loadSupervisorQualifications($this->account);
-            $this->jobRole = $this->account?->personalData?->job_role ?? '';
-            $this->phone = filled($this->account?->personalData?->phone) ? unmask($this->account->personalData->phone) : '';
+            if ($this->canViewAccountDetails) {
+                $this->loadSupervisorQualifications($this->account);
+                $this->jobRole = $this->account?->personalData?->job_role ?? '';
+                $this->phone = filled($this->account?->personalData?->phone) ? unmask($this->account->personalData->phone) : '';
+            } else {
+                $this->jobRole = '';
+                $this->phone = '';
+                $this->qualifications = [];
+            }
             $this->registrationNumber = '';
         } else {
             $this->jobRole = '';
@@ -174,14 +182,42 @@ new class extends Component
     public function lookupCpf(): void
     {
         Gate::authorize($this->campusRegistration ? 'createOnCampus' : 'create', User::class);
+        $throttleKey = 'cpf-lookup:'.auth()->id().':'.$this->activeAffiliation->id;
+        if (RateLimiter::tooManyAttempts($throttleKey, 20)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'cpf' => "Muitas consultas de CPF. Tente novamente em {$seconds} segundos.",
+            ]);
+        }
+        RateLimiter::hit($throttleKey, 60);
         $this->cpf = DigitsHelper::only($this->cpf);
         $this->validate(['cpf' => ['required', 'string', new Cpf]]);
         $this->consultedCpf = $this->cpf;
-        unset($this->account);
-        $this->email = $this->account?->email ?? $this->email;
-        $this->jobRole = $this->account?->personalData?->job_role ?? '';
-        $this->phone = filled($this->account?->personalData?->phone) ? unmask($this->account->personalData->phone) : '';
-        $this->loadSupervisorQualifications($this->account);
+        unset($this->account, $this->canViewAccountDetails);
+        if ($this->canViewAccountDetails) {
+            $this->email = $this->account?->email ?? $this->email;
+            if ($this->type === AffiliationType::Supervisor->value) {
+                $this->jobRole = $this->account?->personalData?->job_role ?? '';
+                $this->phone = filled($this->account?->personalData?->phone) ? unmask($this->account->personalData->phone) : '';
+                $this->loadSupervisorQualifications($this->account);
+            } else {
+                $this->jobRole = '';
+                $this->phone = '';
+                $this->qualifications = [];
+            }
+        } else {
+            $this->email = '';
+            $this->jobRole = '';
+            $this->phone = '';
+            $this->qualifications = [];
+        }
+    }
+
+    #[Computed]
+    public function canViewAccountDetails(): bool
+    {
+        return $this->account !== null && Gate::allows('view', $this->account);
     }
 
     #[Computed]
@@ -217,6 +253,10 @@ new class extends Component
     #[Computed]
     public function registrationOptions(): array
     {
+        if (! $this->canViewAccountDetails) {
+            return [];
+        }
+
         return $this->account?->affiliations()->whereNotNull('registration_number')
             ->when($this->campusRegistration, fn ($query) => $query->where('campus_id', $this->activeAffiliation->campus_id))
             ->orderBy('registration_number')->pluck('registration_number')
@@ -275,16 +315,23 @@ new class extends Component
             <flux:error name="consulted_cpf" />
         @endif
         @if ($account !== null)
-            <dl class="space-y-3">
-                <div><dt class="text-sm text-zinc-500">Nome completo</dt><dd>{{ $account->name }}</dd></div>
-                <div><dt class="text-sm text-zinc-500">CPF</dt><dd>{{ formatCpf($account->cpf) }}</dd></div>
-                <div><dt class="text-sm text-zinc-500">E-mail de login</dt><dd class="break-all">{{ $account->email }}</dd></div>
-            </dl>
-            @can('viewAdministration', \App\Models\User::class)
-                @can('view', $account)
-                <flux:button :href="route('users.show', $account)" wire:navigate>Consultar vínculos administrativos</flux:button>
+            @if ($this->canViewAccountDetails)
+                <dl class="space-y-3">
+                    <div><dt class="text-sm text-zinc-500">Nome completo</dt><dd>{{ $account->name }}</dd></div>
+                    <div><dt class="text-sm text-zinc-500">CPF</dt><dd>{{ formatCpf($account->cpf) }}</dd></div>
+                    <div><dt class="text-sm text-zinc-500">E-mail de login</dt><dd class="break-all">{{ $account->email }}</dd></div>
+                </dl>
+                @can('viewAdministration', \App\Models\User::class)
+                    @can('view', $account)
+                    <flux:button :href="route('users.show', $account)" wire:navigate>Consultar vínculos administrativos</flux:button>
+                    @endcan
                 @endcan
-            @endcan
+            @else
+                <dl class="space-y-3">
+                    <div><dt class="text-sm text-zinc-500">CPF</dt><dd>{{ formatCpf($account->cpf) }}</dd></div>
+                </dl>
+                <flux:text>Conta já existente para o CPF informado. Por segurança, os dados de acesso de outros campi não são exibidos aqui.</flux:text>
+            @endif
             <flux:text size="sm">{{ $this->campusRegistration && $affiliation === null ? 'A conta existente será preservada. Este cadastro adiciona um vínculo ao seu campus.' : 'Este formulário altera somente o vínculo. Para corrigir nome, CPF ou e-mail de login, use a edição dos dados de acesso.' }}</flux:text>
         @elseif ($consultedCpf !== '')
             <flux:text>{{ $this->campusRegistration ? 'Nenhuma conta encontrada. Cadastre a conta e seu primeiro vínculo.' : 'Nenhuma conta encontrada. Cadastre a conta e seu primeiro vínculo administrativo.' }}</flux:text>

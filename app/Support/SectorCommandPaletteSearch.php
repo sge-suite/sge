@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\AffiliationType;
+use App\Enums\InternshipRequestStatus;
 use App\Helpers\BrazilianDocumentHelper;
 use App\Models\Course;
 use App\Models\DocumentTemplate;
@@ -11,6 +12,7 @@ use App\Models\Internship;
 use App\Models\InternshipRequest;
 use App\Models\InternshipType;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Meilisearch\Client;
 use Meilisearch\Contracts\SearchQuery as MeilisearchQuery;
 
@@ -77,7 +79,10 @@ final class SectorCommandPaletteSearch
                 ->setIndexUid((new InternshipRequest)->searchableAs())
                 ->setQuery($trimmed)
                 ->setLimit(5)
-                ->setFilter(['campus_id = '.$campusId])
+                ->setFilter([
+                    'campus_id = '.$campusId,
+                    sprintf('status NOT IN ["%s", "%s"]', InternshipRequestStatus::Draft->value, InternshipRequestStatus::Withdrawn->value),
+                ])
                 ->setAttributesToRetrieve(['id']);
         }
 
@@ -159,49 +164,49 @@ final class SectorCommandPaletteSearch
         $groups = [];
 
         if (($idsByKey['internships'] ?? []) !== []) {
-            $items = $this->hydrateInternships($idsByKey['internships']);
+            $items = $this->hydrateInternships($actor, $idsByKey['internships']);
             if ($items !== []) {
                 $groups[] = ['key' => 'internships', 'label' => 'Estágios', 'items' => $items];
             }
         }
 
         if (($idsByKey['requests'] ?? []) !== []) {
-            $items = $this->hydrateRequests($idsByKey['requests']);
+            $items = $this->hydrateRequests($actor, $idsByKey['requests']);
             if ($items !== []) {
                 $groups[] = ['key' => 'requests', 'label' => 'Solicitações de estágio', 'items' => $items];
             }
         }
 
         if (($idsByKey['users'] ?? []) !== []) {
-            $items = $this->hydrateUsers($idsByKey['users']);
+            $items = $this->hydrateUsers($actor, $idsByKey['users']);
             if ($items !== []) {
                 $groups[] = ['key' => 'users', 'label' => 'Usuários', 'items' => $items];
             }
         }
 
         if (($idsByKey['granting_parties'] ?? []) !== []) {
-            $items = $this->hydrateGrantingParties($idsByKey['granting_parties']);
+            $items = $this->hydrateGrantingParties($actor, $idsByKey['granting_parties']);
             if ($items !== []) {
                 $groups[] = ['key' => 'granting_parties', 'label' => 'Partes concedentes', 'items' => $items];
             }
         }
 
         if (($idsByKey['courses'] ?? []) !== []) {
-            $items = $this->hydrateCourses($idsByKey['courses']);
+            $items = $this->hydrateCourses($actor, $idsByKey['courses']);
             if ($items !== []) {
                 $groups[] = ['key' => 'courses', 'label' => 'Cursos', 'items' => $items];
             }
         }
 
         if (($idsByKey['internship_types'] ?? []) !== []) {
-            $items = $this->hydrateInternshipTypes($idsByKey['internship_types']);
+            $items = $this->hydrateInternshipTypes($actor, $idsByKey['internship_types']);
             if ($items !== []) {
                 $groups[] = ['key' => 'internship_types', 'label' => 'Tipos de estágio', 'items' => $items];
             }
         }
 
         if (($idsByKey['document_templates'] ?? []) !== []) {
-            $items = $this->hydrateDocumentTemplates($idsByKey['document_templates']);
+            $items = $this->hydrateDocumentTemplates($actor, $idsByKey['document_templates']);
             if ($items !== []) {
                 $groups[] = ['key' => 'document_templates', 'label' => 'Templates DOCX', 'items' => $items];
             }
@@ -214,7 +219,7 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateInternships(array $ids): array
+    private function hydrateInternships(User $actor, array $ids): array
     {
         $models = Internship::with(['course', 'grantingParty'])
             ->whereIn('id', $ids)
@@ -224,7 +229,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $internship = $models->get($id);
-            if (! $internship instanceof Internship) {
+            if (! $internship instanceof Internship || ! Gate::forUser($actor)->allows('view', $internship)) {
                 continue;
             }
 
@@ -254,9 +259,9 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateRequests(array $ids): array
+    private function hydrateRequests(User $actor, array $ids): array
     {
-        $models = InternshipRequest::with(['course'])
+        $models = InternshipRequest::with(['course', 'affiliation'])
             ->whereIn('id', $ids)
             ->get()
             ->keyBy('id');
@@ -264,7 +269,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $request = $models->get($id);
-            if (! $request instanceof InternshipRequest) {
+            if (! $request instanceof InternshipRequest || ! Gate::forUser($actor)->allows('review', $request)) {
                 continue;
             }
 
@@ -298,7 +303,7 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateUsers(array $ids): array
+    private function hydrateUsers(User $actor, array $ids): array
     {
         $models = User::whereIn('id', $ids)
             ->get()
@@ -307,7 +312,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $user = $models->get($id);
-            if (! $user instanceof User) {
+            if (! $user instanceof User || ! Gate::forUser($actor)->allows('view', $user)) {
                 continue;
             }
 
@@ -328,7 +333,7 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateGrantingParties(array $ids): array
+    private function hydrateGrantingParties(User $actor, array $ids): array
     {
         $models = GrantingParty::whereIn('id', $ids)
             ->get()
@@ -337,7 +342,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $party = $models->get($id);
-            if (! $party instanceof GrantingParty) {
+            if (! $party instanceof GrantingParty || ! Gate::forUser($actor)->allows('view', $party)) {
                 continue;
             }
 
@@ -358,7 +363,7 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateCourses(array $ids): array
+    private function hydrateCourses(User $actor, array $ids): array
     {
         $models = Course::whereIn('id', $ids)
             ->get()
@@ -367,7 +372,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $course = $models->get($id);
-            if (! $course instanceof Course) {
+            if (! $course instanceof Course || ! Gate::forUser($actor)->allows('view', $course)) {
                 continue;
             }
 
@@ -388,7 +393,7 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateInternshipTypes(array $ids): array
+    private function hydrateInternshipTypes(User $actor, array $ids): array
     {
         $models = InternshipType::with('course')
             ->whereIn('id', $ids)
@@ -398,7 +403,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $type = $models->get($id);
-            if (! $type instanceof InternshipType) {
+            if (! $type instanceof InternshipType || ! Gate::forUser($actor)->allows('view', $type)) {
                 continue;
             }
 
@@ -419,7 +424,7 @@ final class SectorCommandPaletteSearch
      * @param  list<int>  $ids
      * @return list<array{id: string, title: string, subtitle: string, badge: ?string, href: string, icon: string}>
      */
-    private function hydrateDocumentTemplates(array $ids): array
+    private function hydrateDocumentTemplates(User $actor, array $ids): array
     {
         $models = DocumentTemplate::whereIn('id', $ids)
             ->get()
@@ -428,7 +433,7 @@ final class SectorCommandPaletteSearch
         $items = [];
         foreach ($ids as $id) {
             $template = $models->get($id);
-            if (! $template instanceof DocumentTemplate) {
+            if (! $template instanceof DocumentTemplate || ! Gate::forUser($actor)->allows('view', $template)) {
                 continue;
             }
 
