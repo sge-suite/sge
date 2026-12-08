@@ -926,7 +926,7 @@ new #[Title('Solicitação de estágio')] class extends Component
             <flux:badge>{{ $request->status->label() }}</flux:badge>
             <flux:button variant="outline" icon="arrow-left" :href="route('internship-requests.index')" wire:navigate>Voltar</flux:button>
             @can('withdraw', $request)
-                <flux:button variant="danger" wire:click="openWithdrawal">Desistir da solicitação</flux:button>
+                <flux:button variant="danger" wire:click="openWithdrawal">Desistir</flux:button>
             @endcan
         </div>
     </div>
