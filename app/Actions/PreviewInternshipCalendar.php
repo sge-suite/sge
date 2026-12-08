@@ -86,7 +86,8 @@ class PreviewInternshipCalendar
 
             return ['completion_date' => $result['completion_date']->toDateString(), 'projected_end_date' => $result['projected_end_date']->toDateString(),
                 'saved_projected_end_date' => $internship->projected_end_date->toDateString(), 'credited_hours' => $result['credited_hours'],
-                'margin_days' => (int) $candidate->internship_type_snapshot['rules']['safety_margin_days'], 'location' => $city->name.' / '.$city->state->value,
+                'margin_days' => (int) ($candidate->internship_type_snapshot['rules']['safety_margin_days'] ?? $candidate->internshipType()->value('safety_margin_days') ?? 0),
+                'location' => $city->name.' / '.$city->state->value,
                 'calendar' => $result['calendar']];
         });
     }

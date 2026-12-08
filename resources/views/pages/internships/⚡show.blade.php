@@ -80,7 +80,7 @@ new #[Title('Detalhes do estágio')] class extends Component
     #[Computed]
     public function record(): Internship
     {
-        $relations = ['course.campus', 'advisorAffiliation.user', 'supervisorAffiliation', 'workplaceAddress.city'];
+        $relations = ['course.campus', 'internshipType', 'advisorAffiliation.user', 'supervisorAffiliation', 'workplaceAddress.city'];
         if ($this->isOffice || $this->isStudent) {
             $relations = [...$relations, 'internshipRequest', 'pauses' => fn ($query) => $query->orderBy('starts_at')->orderBy('id'),
                 'calendarOverrides' => fn ($query) => $query->orderBy('date')->orderBy('id'),
@@ -176,8 +176,14 @@ new #[Title('Detalhes do estágio')] class extends Component
         abort_unless($this->isOffice, 403);
         $this->calendarResult = null;
         $this->resetValidation(['projected_end_date', 'city_id']);
-        $this->calendarResult = $preview->handle(Auth::user(), $this->record);
-        $this->showCalendar = true;
+
+        try {
+            $this->calendarResult = $preview->handle(Auth::user(), $this->record);
+            $this->showCalendar = true;
+        } catch (ValidationException $exception) {
+            $this->setErrorBag($exception->errors());
+            Flux::toast($exception->validator->errors()->first() ?: 'Não foi possível abrir o calendário do estágio.', duration: 4000, variant: 'danger');
+        }
     }
 
     private function saved(string $message): void
@@ -253,7 +259,7 @@ new #[Title('Detalhes do estágio')] class extends Component
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Setor de atuação</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $record->internship_sector ?? 'Não informado' }}</dd></div>
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Início planejado</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ formatShort($record->planned_start_date) }}</dd></div>
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Término previsto</dt><dd class="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">{{ formatShort($record->projected_end_date) }}</dd></div>
-            <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Carga exigida / Margem</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $record->internship_type_snapshot['rules']['required_hours'] ?? '—' }} h / {{ $record->internship_type_snapshot['rules']['safety_margin_days'] ?? '—' }} dias corridos</dd></div>
+            <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Carga exigida / Margem</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $record->internship_type_snapshot['rules']['required_hours'] ?? $record->internshipType?->required_hours ?? '—' }} h / {{ $record->internship_type_snapshot['rules']['safety_margin_days'] ?? $record->internshipType?->safety_margin_days ?? '—' }} dias corridos</dd></div>
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Bolsa</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $record->is_remunerated ? formatCurrency((float) $record->grant_value) : 'Não remunerado' }}</dd></div>
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Auxílio transporte</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $record->transportation_allowance === null ? 'Não informado' : formatCurrency((float) $record->transportation_allowance) }}</dd></div>
         </dl>

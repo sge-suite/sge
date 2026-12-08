@@ -34,7 +34,14 @@ class ProjectInternshipEndDate
      */
     public function details(Internship $internship, ?City $city = null, bool $includeCalendar = true, ?array $overrides = null, ?array $workSchedules = null, bool $validateStartDate = false): array
     {
-        $rules = $internship->internship_type_snapshot['rules'] ?? [];
+        $snapshotRules = $internship->internship_type_snapshot['rules'] ?? [];
+        $type = (! isset($snapshotRules['required_hours']) || ! isset($snapshotRules['safety_margin_days']))
+            ? $internship->internshipType()->first()
+            : null;
+        $rules = [
+            'required_hours' => $snapshotRules['required_hours'] ?? $type?->required_hours,
+            'safety_margin_days' => $snapshotRules['safety_margin_days'] ?? $type?->safety_margin_days,
+        ];
         $validator = Validator::make($rules, ['required_hours' => ['required', 'integer', 'min:1'], 'safety_margin_days' => ['required', 'integer', 'min:0']]);
         if ($validator->fails()) {
             throw ValidationException::withMessages(['projected_end_date' => 'As regras históricas do tipo precisam informar a carga exigida e a margem para o cálculo.']);

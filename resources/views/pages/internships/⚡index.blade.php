@@ -240,7 +240,7 @@ new #[Title('Estágios')] class extends Component
             </div>
             @can('exportCsv', Internship::class)
                 @if ($this->csvUrl !== null)
-                    <flux:button :href="$this->csvUrl" variant="outline" icon="arrow-down-tray" wire:loading.remove wire:target="search,courseId,advisorId,grantingPartyId,status,projectedEndFrom,projectedEndTo,sort,clearFilters">
+                    <flux:button :href="$this->csvUrl" variant="outline" icon="arrow-down-tray" wire:loading.remove wire:target="search,courseId,advisorId,grantingPartyId,status,projectedEndFrom,projectedEndTo,sort,clearFilters" x-on:click="$flux.toast('Download do CSV iniciado.', { variant: 'success' })">
                         Exportar CSV
                     </flux:button>
                 @endif
