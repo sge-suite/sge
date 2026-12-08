@@ -41,6 +41,8 @@ class RunSystemBackup implements ShouldBeUnique, ShouldQueue
         $manager->markRunning('full');
 
         try {
+            $manager->assertProductionEncryptionConfigured();
+
             $exitCode = Artisan::call('backup:run');
 
             if ($exitCode === 0) {

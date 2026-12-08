@@ -8,6 +8,19 @@ services:
     environment:
       API_TIMEOUT: 90s
       API_BODY_LIMIT: 25MB
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m
+    mem_limit: 1g
+    pids_limit: 256
+    # Desabilita resolução DNS externa dentro do container (defesa contra SSRF via DOCX).
+    # Para bloqueio total de saída por IP, restrinja o egress deste container no firewall do host.
+    dns:
+      - 127.0.0.1
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health"]
       interval: 30s

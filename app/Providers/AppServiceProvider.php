@@ -10,10 +10,12 @@ use App\Policies\ActivityPolicy;
 use App\Policies\CampusPolicy;
 use App\Support\ActiveAffiliationContext;
 use App\Support\AuditInfrastructureModel;
+use App\Support\BackupManager;
 use App\Support\MeilisearchHttpClient;
 use App\Support\ProtectTemplateMedia;
 use App\Support\SearchQuery;
 use App\Support\SectorCommandPaletteItems;
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +31,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as BladeView;
 use Laravel\Scout\Scout;
 use Livewire\Blaze\Blaze;
+use Livewire\Livewire;
 use Meilisearch\Client;
 use RuntimeException;
 use Spatie\Activitylog\Actions\LogActivityAction;
@@ -60,6 +63,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Blaze::optimize()->in(resource_path('views/components'));
+        Livewire::addPersistentMiddleware([
+            RequirePassword::class,
+        ]);
         $this->requirePostgreSqlForMigrations();
         $this->configureMailRateLimiting();
         View::composer('*::app.sidebar', function (BladeView $view): void {
@@ -127,6 +133,10 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(CommandStarting::class, function (CommandStarting $event): void {
             if ($event->command === 'activitylog:clean') {
                 throw new RuntimeException('A limpeza do histórico de atividades está desabilitada.');
+            }
+
+            if ($event->command === 'backup:run') {
+                app(BackupManager::class)->assertProductionEncryptionConfigured();
             }
 
             if (! in_array($event->command, [

@@ -316,6 +316,10 @@ class DeploymentRunner
             $warnings[] = 'MEILISEARCH_KEY não está definido em produção.';
         }
 
+        if (! app(BackupManager::class)->isEncrypted()) {
+            $warnings[] = 'BACKUP_ARCHIVE_PASSWORD não está configurado em produção. Os backups exigem criptografia AES-256 ativa.';
+        }
+
         $envPath = base_path('.env');
         if (is_file($envPath)) {
             $perms = @fileperms($envPath);

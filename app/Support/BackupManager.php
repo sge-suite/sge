@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Affiliation;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Cache;
+use RuntimeException;
 use Spatie\Backup\BackupDestination\Backup;
 use Spatie\Backup\BackupDestination\BackupDestination;
 
@@ -50,6 +51,13 @@ final class BackupManager
         $encryption = config('backup.backup.encryption', 'default');
 
         return is_string($password) && $password !== '' && $encryption !== 'none';
+    }
+
+    public function assertProductionEncryptionConfigured(): void
+    {
+        if (app()->isProduction() && ! $this->isEncrypted()) {
+            throw new RuntimeException('A criptografia de backup (BACKUP_ARCHIVE_PASSWORD) é obrigatória em produção.');
+        }
     }
 
     public function isRunning(): bool
