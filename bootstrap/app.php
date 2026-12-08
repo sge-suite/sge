@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RejectEmojiInput;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetAuditActor;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', [
             SecurityHeaders::class,
+            RejectEmojiInput::class,
             SetAuditActor::class,
         ]);
     })
