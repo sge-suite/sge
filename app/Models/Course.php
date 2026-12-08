@@ -177,7 +177,7 @@ class Course extends Model
 
         return [
             'campus_id' => ['bail', 'required', 'integer', $campusExists],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:150'],
             'coordination_email' => ['required', 'string', 'email', 'max:254'],
             'primary_coordinator_affiliation_id' => $coordinatorRules('primary_coordinator_affiliation_id'),
             'secondary_coordinator_affiliation_id' => [

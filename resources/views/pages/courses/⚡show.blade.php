@@ -107,7 +107,7 @@ new #[Title('Detalhes do curso')] class extends Component
 
         $manageCourse->handle(auth()->user(), $this->course, 'delete', ['current_password' => $this->deletionPassword]);
         session()->flash('status', 'Curso apagado com sucesso.');
-        $this->redirectRoute('courses.index', navigate: true);
+        $this->redirectRoute('courses.index');
     }
 
     #[Computed]

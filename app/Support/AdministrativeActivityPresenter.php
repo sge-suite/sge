@@ -108,6 +108,8 @@ class AdministrativeActivityPresenter
             'uploaded_by_affiliation_id' => 'Versão enviada por', 'released_by_affiliation_id' => 'Estágio liberado por'];
         $recorded = $activity->attribute_changes?->get('attributes', []) ?? [];
         $subject = $activity->subject;
+        $resolvedEntries = [];
+        $referenceLookupValues = [];
         foreach ($fields as $field => $label) {
             $property = in_array($field, ['user_id', 'affiliation_id'], true) ? null : $activity->properties?->get($field);
             $isRecorded = array_key_exists($field, $recorded) || $property !== null;
@@ -116,11 +118,26 @@ class AdministrativeActivityPresenter
             if ($field === 'document_template_id' && $value === null && $subject instanceof GeneratedDocument) {
                 $value = data_get($subject->snapshot, 'template_id');
             }
-            if ($this->referenceId($value) === null) {
+            $referenceId = $this->referenceId($value);
+            if ($referenceId === null) {
                 continue;
             }
+            $resolvedEntries[$field] = ['label' => $label, 'id' => $referenceId, 'is_recorded' => $isRecorded];
+            $referenceLookupValues[$field] = $referenceId;
+        }
+        $referenceFields = $this->referenceFields();
+        $references = $this->referenceValues(array_keys($referenceLookupValues), [], $referenceLookupValues);
+        foreach ($resolvedEntries as $field => $entry) {
+            $label = $entry['label'];
+            $value = $entry['id'];
+            $isRecorded = $entry['is_recorded'];
             $url = $this->navigation->forReference($field, $value);
-            $details[$label] = ['value' => $details[$label]['value'] ?? '#'.$value.($isRecorded ? '' : ' (referência atual)'), 'url' => $url];
+            $displayValue = $details[$label]['value'] ?? null;
+            if ($displayValue === null) {
+                $resolvedName = isset($referenceFields[$field]) ? ($references[$referenceFields[$field]['model']][$value] ?? null) : null;
+                $displayValue = ($resolvedName !== null ? $resolvedName.' (#'.$value.')' : '#'.$value).($isRecorded ? '' : ' (referência atual)');
+            }
+            $details[$label] = ['value' => $displayValue, 'url' => $url];
             if ($field === 'document_template_id' && isset($details['Nome do modelo'])) {
                 $details['Nome do modelo']['url'] = $url;
             }
@@ -501,8 +518,12 @@ class AdministrativeActivityPresenter
             'internship_type_id' => ['model' => InternshipType::class, 'label' => 'Tipo de estágio'],
             'granting_party_id' => ['model' => GrantingParty::class, 'label' => 'Concedente'],
             'affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
+            'student_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
             'advisor_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
             'supervisor_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
+            'evaluation_released_by_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
+            'uploaded_by_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
+            'released_by_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],
             'address_id' => ['model' => Address::class, 'label' => 'Endereço'],
             'city_id' => ['model' => City::class, 'label' => 'Cidade'],
             'primary_coordinator_affiliation_id' => ['model' => Affiliation::class, 'label' => 'Vínculo'],

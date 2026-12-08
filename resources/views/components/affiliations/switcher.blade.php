@@ -8,8 +8,8 @@
 @if ($affiliationCount === 2 && $destination !== null)
     <form method="POST" action="{{ route('affiliations.switch') }}" class="w-full" x-data="{ submitting: false }" x-on:submit="submitting = true" x-on:pageshow.window="submitting = false">
         @csrf
-        <flux:menu.item as="button" type="submit" icon="link" class="h-auto! w-full whitespace-normal! py-2!" x-bind:disabled="submitting" x-bind:aria-busy="submitting">
-            <span class="block min-w-0 max-w-xs text-start">
+        <flux:menu.item as="button" type="submit" icon="link" class="h-auto! w-full items-start! whitespace-normal! py-2!" x-bind:disabled="submitting" x-bind:aria-busy="submitting">
+            <span class="block min-w-0 flex-1 text-start" title="{{ $destination->contextLabel() }}">
                 <span class="block font-medium">Trocar para {{ $destination->type->label() }}</span>
                 <span class="mt-1 block text-xs leading-relaxed wrap-anywhere opacity-75">{{ $destination->contextLabel() }}</span>
             </span>

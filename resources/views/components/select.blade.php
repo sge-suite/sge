@@ -31,6 +31,7 @@
         upwards: false,
         activeValue: '',
         missing: false,
+        errorCleared: false,
         labelOverflows: false,
         labelScrollDistance: '0px',
         labelResizeObserver: null,
@@ -41,6 +42,7 @@
             if (this.searchSource) this.$watch('query', () => this.queueRemoteSearch());
             this.$watch('value', () => {
                 this.missing = false;
+                this.errorCleared = true;
                 if (!this.open) this.close(false);
                 this.measureLabel();
                 this.syncNativeValue();
@@ -318,10 +320,15 @@
                 {{ $attributes->whereStartsWith('wire:')->except(['wire:key'])->whereDoesntStartWith('wire:model') }}
                 @disabled($disabled) aria-haspopup="listbox" aria-expanded="false" x-bind:aria-expanded="open"
                 x-bind:aria-label="label()"
-                aria-controls="{{ $selectId }}-list" @if($invalid) aria-invalid="true" @endif
-                x-bind:aria-invalid="missing || @js((bool) $invalid)" @if($error !== '') aria-describedby="{{ $selectId }}-error" @endif
-                class="select-trigger flex h-10 w-full min-w-0 items-center justify-between gap-3 rounded-lg border bg-white px-3 text-start text-sm shadow-xs outline-hidden transition disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/10 dark:text-white {{ $invalid ? 'border-red-500 dark:border-red-400' : 'border-zinc-200 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20' }}"
-                x-bind:class="{ 'text-zinc-400 dark:text-zinc-400': !value, 'border-red-500 ring-2 ring-red-500': missing }"
+                aria-controls="{{ $selectId }}-list"
+                x-bind:aria-invalid="missing || (!errorCleared && @js((bool) $invalid))" @if($error !== '') aria-describedby="{{ $selectId }}-error" @endif
+                class="select-trigger flex h-10 w-full min-w-0 items-center justify-between gap-3 rounded-lg border bg-white px-3 text-start text-sm shadow-xs outline-hidden transition disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/10 dark:text-white"
+                x-bind:class="{
+                    'text-zinc-400 dark:text-zinc-400': !value,
+                    'border-red-500 ring-2 ring-red-500': missing,
+                    'border-red-500 dark:border-red-400': !missing && !errorCleared && @js((bool) $invalid),
+                    'border-zinc-200 hover:border-zinc-300 dark:border-white/10 dark:hover:border-white/20': !missing && (errorCleared || !@js((bool) $invalid)),
+                }"
                 x-on:click="open ? close() : show()"
             >
                 <span class="flex min-w-0 flex-1 items-center gap-2">
@@ -474,6 +481,8 @@
         <x-search-unavailable :retry="$searchRetry" />
     @endif
     @if ($error !== '')
-        <flux:error id="{{ $selectId }}-error" :message="$error" />
+        <div x-show="!errorCleared">
+            <flux:error id="{{ $selectId }}-error" :message="$error" />
+        </div>
     @endif
 </flux:field>

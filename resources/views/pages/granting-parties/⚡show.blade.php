@@ -112,7 +112,7 @@ new #[Title('Detalhes da parte concedente')] class extends Component
 
         $manageGrantingParty->handle(auth()->user(), $this->grantingParty, 'delete', ['current_password' => $this->deletionPassword]);
         session()->flash('status', 'Parte concedente excluída com sucesso.');
-        $this->redirectRoute('granting-parties.index', navigate: true);
+        $this->redirectRoute('granting-parties.index');
     }
 
     #[Computed]

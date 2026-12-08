@@ -94,21 +94,37 @@ trait InternshipTypeValidationRules
             $validator->errors()->add('max_daily_hours', 'O limite diário não pode ser maior que o limite semanal.');
         }
 
-        if ($validator->errors()->isNotEmpty()) {
+        $weightFields = ['supervisor_evaluation_weight', 'report_weight', 'presentation_weight'];
+        $hasValidWeights = ! $validator->errors()->hasAny($weightFields)
+            && collect($weightFields)->every(fn (string $field): bool => is_numeric($attributes[$field] ?? null));
+
+        $conceptFields = ['supervisor_evaluation_weight', 'very_good_value', 'good_value', 'satisfactory_value', 'unsatisfactory_value'];
+        $hasValidConcepts = ! $validator->errors()->hasAny($conceptFields)
+            && collect($conceptFields)->every(fn (string $field): bool => is_numeric($attributes[$field] ?? null));
+
+        if ($hasValidWeights) {
+            $weights = [
+                (int) $attributes['supervisor_evaluation_weight'],
+                (int) $attributes['report_weight'],
+                (int) $attributes['presentation_weight'],
+            ];
+
+            if (array_sum($weights) !== 10) {
+                $validator->errors()->add('supervisor_evaluation_weight', 'A soma dos pesos deve ser exatamente 10.');
+            }
+        }
+
+        if (! $hasValidConcepts) {
             return;
         }
 
-        $weights = [
-            (int) $attributes['supervisor_evaluation_weight'],
-            (int) $attributes['report_weight'],
-            (int) $attributes['presentation_weight'],
-        ];
+        $supervisorWeight = (int) $attributes['supervisor_evaluation_weight'];
         /** @var array<string, float> $conceptValues */
         $conceptValues = [];
 
         foreach (EvaluationConcept::cases() as $concept) {
             if ($concept === EvaluationConcept::Excellent) {
-                $conceptValues[$concept->value] = (float) $weights[0];
+                $conceptValues[$concept->value] = (float) $supervisorWeight;
 
                 continue;
             }
@@ -120,17 +136,13 @@ trait InternshipTypeValidationRules
             }
         }
 
-        if (array_sum($weights) !== 10) {
-            $validator->errors()->add('supervisor_evaluation_weight', 'A soma dos pesos deve ser exatamente 10.');
-        }
-
         $previousValue = null;
 
         foreach (EvaluationConcept::cases() as $concept) {
             $value = $conceptValues[$concept->value];
             $attribute = $concept->internshipTypeValueAttribute();
 
-            if ($attribute !== null && $value > $weights[0]) {
+            if ($attribute !== null && $value > $supervisorWeight) {
                 $validator->errors()->add($attribute, "O valor do conceito {$concept->label()} não pode ultrapassar o peso da avaliação do supervisor.");
             }
 

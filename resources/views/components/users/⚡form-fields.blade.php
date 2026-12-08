@@ -63,6 +63,9 @@ new class extends Component
     public string $jobRole = '';
     public string $phone = '';
 
+    /** @var array<string, bool> */
+    public array $clearedErrorFields = [];
+
     public function boot(): void
     {
         $current = app(ActiveAffiliationContext::class)->currentFor(auth()->user(), app('session.store'));
@@ -159,6 +162,8 @@ new class extends Component
 
     public function updatedType(): void
     {
+        $this->clearedErrorFields['type'] = true;
+        $this->resetValidation('type');
         $this->campusId = '';
         $this->courseId = '';
         if ($this->type === AffiliationType::Supervisor->value) {
@@ -177,6 +182,12 @@ new class extends Component
             $this->phone = '';
             $this->qualifications = [];
         }
+    }
+
+    public function updatedRegistrationNumber(): void
+    {
+        $this->clearedErrorFields['registration_number'] = true;
+        $this->resetValidation('registration_number');
     }
 
     public function lookupCpf(): void
@@ -349,7 +360,7 @@ new class extends Component
                 <flux:text>{{ $affiliation->type->label() }} · {{ $affiliation->campus?->name ?? 'Todos os campi' }}</flux:text>
                 <flux:text size="sm">Para mudar a função, o campus ou o curso, cadastre outro vínculo. A desativação deve ser feita por outra pessoa autorizada quando o vínculo pertencer à sua conta.</flux:text>
             @else
-                <x-select name="type" required label="Tipo de vínculo" wire:model.live="type" :value="$type" :options="$this->typeOptions" :error="$errors->first('type')" />
+                <x-select name="type" required label="Tipo de vínculo" wire:model.live="type" :value="$type" :options="$this->typeOptions" :error="isset($clearedErrorFields['type']) ? '' : $errors->first('type')" />
                 @if ($this->campusRegistration)
                     <flux:text>Campus: {{ $this->campusName }}</flux:text>
                     <flux:error name="campus_id" />
@@ -362,7 +373,7 @@ new class extends Component
             @endif
             @if ($type !== AffiliationType::Supervisor->value)
                 @if ($affiliation === null && $account !== null)
-                    <x-select-create name="registration_number" required label="Matrícula" wire:model="registrationNumber" :value="$registrationNumber" :options="$this->registrationOptions" :error="$errors->first('registration_number')" :max-length="255" placeholder="Escolha uma matrícula existente ou digite uma nova" />
+                    <x-select-create name="registration_number" required label="Matrícula" wire:model="registrationNumber" :value="$registrationNumber" :options="$this->registrationOptions" :error="isset($clearedErrorFields['registration_number']) ? '' : $errors->first('registration_number')" :max-length="255" placeholder="Escolha uma matrícula existente ou digite uma nova" />
                     <flux:text size="sm">Escolha uma matrícula de outro vínculo desta conta ou use uma nova. A gravação ocorre ao salvar o vínculo.</flux:text>
                 @else
                     <flux:input name="registration_number" required label="Matrícula" wire:model="registrationNumber" :value="$registrationNumber" maxlength="255" error:name="registration_number" />

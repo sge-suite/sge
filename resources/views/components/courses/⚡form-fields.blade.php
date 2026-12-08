@@ -95,7 +95,10 @@ new class extends Component
 
 <div class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700">
     <flux:heading size="lg" level="2">Dados do curso</flux:heading>
-    <flux:input name="name" :value="$values['name']" wire:model="values.name" label="Nome" required maxlength="255" :invalid="$errors->has('name')" />
+    <div x-data="{ count: @js(mb_strlen((string) ($values['name'] ?? ''))) }">
+        <flux:input name="name" :value="$values['name']" wire:model="values.name" label="Nome" required maxlength="150" :invalid="$errors->has('name')" x-on:input="count = $event.target.value.length" />
+        <flux:text size="xs" class="mt-1 text-end text-zinc-500"><span x-text="count"></span>/150 caracteres</flux:text>
+    </div>
     <flux:input name="coordination_email" error:name="coordination_email" :value="$values['coordination_email']" wire:model="values.coordination_email" label="E-mail institucional da Coordenação" type="email" required maxlength="254" />
     <div class="grid items-start gap-6 md:grid-cols-2">
         <x-select search-source="coordinators" name="primary_coordinator_affiliation_id" wire:model="values.primary_coordinator_affiliation_id" label="Coordenador principal (opcional)"

@@ -102,8 +102,26 @@ abstract class AdministrativeAffiliationRequest extends FormRequest
     }
 
     /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'consulted_cpf.required' => 'Consulte o CPF antes de salvar o cadastro.',
+            'consulted_cpf.same' => 'O CPF foi alterado após a consulta. Consulte o CPF novamente antes de salvar.',
+            'course_id.required_if' => 'Selecione o curso para o vínculo de Discente.',
+            'course_id.prohibited_unless' => 'O curso só pode ser informado para o vínculo de Discente.',
+            'registration_number.required_unless' => 'Informe a matrícula para este tipo de vínculo.',
+            'registration_number.prohibited_if' => 'O vínculo de Supervisor não utiliza matrícula.',
+            'campus_id.required_if' => 'Selecione o campus para o vínculo de Setor de Estágios.',
+            'campus_id.prohibited_if' => 'O vínculo de Administrador do Sistema não pertence a um campus específico.',
+            'phone.prohibited_unless' => 'O telefone profissional só pode ser informado para vínculos de Supervisor.',
+            'job_role.prohibited_unless' => 'O cargo profissional só pode ser informado para vínculos de Supervisor.',
+            'qualifications.prohibited_unless' => 'As qualificações só podem ser informadas para vínculos de Supervisor.',
+        ];
+    }
+
+    /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['name' => 'nome completo', 'cpf' => 'CPF', 'email' => 'e-mail', 'type' => 'tipo de vínculo', 'campus_id' => 'campus', 'registration_number' => 'matrícula', 'course_id' => 'curso', 'job_role' => 'cargo', 'phone' => 'telefone', 'training_course' => 'curso de formação', 'education_level' => 'nível', 'experience_time' => 'tempo de experiência na função', 'current_password' => 'senha atual', 'confirmed' => 'confirmação'] + $this->supervisorQualificationAttributes();
+        return ['name' => 'nome completo', 'cpf' => 'CPF', 'consulted_cpf' => 'CPF consultado', 'email' => 'e-mail', 'type' => 'tipo de vínculo', 'campus_id' => 'campus', 'registration_number' => 'matrícula', 'course_id' => 'curso', 'job_role' => 'cargo', 'phone' => 'telefone', 'training_course' => 'curso de formação', 'education_level' => 'nível', 'experience_time' => 'tempo de experiência na função', 'current_password' => 'senha atual', 'confirmed' => 'confirmação'] + $this->supervisorQualificationAttributes();
     }
 }

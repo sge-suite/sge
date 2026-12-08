@@ -158,7 +158,7 @@ new #[Title('Detalhes do usuário')] class extends Component
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <flux:heading id="administrative-affiliations-heading" size="lg" level="2">{{ auth()->user()->can('viewAdministration', \App\Models\User::class) ? 'Vínculos administrativos' : 'Vínculos no campus' }}</flux:heading>
-                <flux:text class="mt-1">{{ auth()->user()->can('viewAdministration', \App\Models\User::class) ? 'Gerencie função, campus, matrícula e contato institucional.' : 'Consulte função, curso, matrícula e contato institucional no seu campus.' }}</flux:text>
+                <flux:text class="mt-1">{{ auth()->user()->can('viewAdministration', \App\Models\User::class) ? 'Gerencie função, campus, matrícula e contato institucional.' : 'Exibindo apenas os vínculos deste campus. Vínculos globais (como Administrador do Sistema) ou de outros campi não aparecem neste perfil.' }}</flux:text>
             </div>
             @can('create', [\App\Models\Affiliation::class, $account])
                 <flux:button icon="plus" variant="primary" :href="route('users.affiliations.create', $account)" wire:navigate>Adicionar vínculo</flux:button>

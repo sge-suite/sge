@@ -66,7 +66,7 @@
             <div class="flex items-center gap-3">
                 <progress max="100" x-bind:value="progress" aria-label="Progresso do envio" class="h-1.5 min-w-0 flex-1 accent-zinc-700 dark:accent-zinc-200"></progress>
                 <span class="text-sm text-zinc-500 dark:text-zinc-400" x-text="`${progress}%`"></span>
-                <flux:button type="button" size="sm" variant="ghost" x-on:click="$wire.$cancelUpload(@js($model))">Cancelar envio</flux:button>
+                <flux:button type="button" size="sm" variant="ghost" :x-on:click="'$wire.$cancelUpload('.\Illuminate\Support\Js::from($model).')'">Cancelar envio</flux:button>
             </div>
         </div>
 
@@ -84,8 +84,8 @@
                     <p class="text-xs text-zinc-500 dark:text-zinc-400" x-text="formatSize(@js($file->getSize()))"></p>
                 </div>
                 <flux:button type="button" variant="ghost" size="sm" icon="x-mark" :disabled="$disabled"
-                    x-bind:disabled="uploading || @js((bool) $disabled)"
-                    wire:click="$removeUpload(@js($model), @js($file->getFilename()))"
+                    :x-bind:disabled="'uploading || '.($disabled ? 'true' : 'false')"
+                    :wire:click="'$removeUpload('.\Illuminate\Support\Js::from($model).', '.\Illuminate\Support\Js::from($file->getFilename()).')'"
                     wire:loading.attr="disabled" wire:target="_removeUpload"
                     :aria-label="'Remover arquivo '.$file->getClientOriginalName()" />
             </div>
