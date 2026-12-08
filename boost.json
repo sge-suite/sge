@@ -15,12 +15,13 @@
         "infer-conventions",
         "fortify-development",
         "laravel-best-practices",
+        "testing-best-practices",
         "scout-development",
         "fluxui-development",
         "livewire-development",
-        "pest-testing",
         "tailwindcss-development",
         "blaze-optimize",
+        "activitylog-development",
         "laravel-backup",
         "medialibrary-development"
     ]
