@@ -44,7 +44,7 @@ new #[Title('Segurança')] class extends Component {
             'password' => $validated['password'],
         ]);
 
-        request()->session()->regenerate();
+        session()->regenerate();
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
