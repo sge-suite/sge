@@ -197,11 +197,15 @@ new class extends Component
     public function conceptOptions(): array
     {
         $rules = $this->record->internship->internship_type_snapshot['rules'] ?? [];
+        $type = $this->record->internship->internshipType;
 
-        return collect(EvaluationConcept::cases())->mapWithKeys(fn (EvaluationConcept $concept): array => [
-            $concept->value => $concept->label().' ('.($concept === EvaluationConcept::Excellent
-                ? ($rules['supervisor_evaluation_weight'] ?? '—') : ($rules[$concept->internshipTypeValueAttribute()] ?? '—')).')',
-        ])->all();
+        return collect(EvaluationConcept::cases())->mapWithKeys(function (EvaluationConcept $concept) use ($rules, $type): array {
+            $key = $concept === EvaluationConcept::Excellent ? 'supervisor_evaluation_weight' : $concept->internshipTypeValueAttribute();
+            $raw = $rules[$key] ?? $type?->{$key};
+            $formatted = is_numeric($raw) ? number_format((float) $raw, 1, ',', '.') : '—';
+
+            return [$concept->value => $concept->label().' ('.$formatted.')'];
+        })->all();
     }
 
     public function updatedNavigationStep(int $step): void
@@ -394,12 +398,13 @@ new class extends Component
     @if ($evaluation->cancellation_reason)
         <flux:callout heading="Motivo do cancelamento"><flux:callout.text class="whitespace-pre-line">{{ $evaluation->cancellation_reason }}</flux:callout.text></flux:callout>
     @endif
-    @if ($internship->current_supervisor_evaluation_id === $evaluation->id && app(StudentInternshipContext::class)->selected(Auth::user())?->type === AffiliationType::InternshipOffice)
+    @if ($evaluation->status === \App\Enums\EvaluationStatus::Approved && $internship->current_supervisor_evaluation_id === $evaluation->id && app(StudentInternshipContext::class)->selected(Auth::user())?->type === AffiliationType::InternshipOffice)
         <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700">
             <flux:heading size="lg" level="2">Avaliação aprovada vigente</flux:heading>
             <dl class="grid gap-5 sm:grid-cols-2">
-                <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Nota do supervisor (máx. {{ $rules['supervisor_evaluation_weight'] ?? '—' }})</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $internship->supervisor_grade ?? 'Pendente' }}</dd></div>
-                <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Nota consolidada (máx. 10)</dt><dd class="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">{{ $internship->consolidated_grade ?? 'Pendente' }}</dd></div>
+                @php($maxSupervisorWeight = $rules['supervisor_evaluation_weight'] ?? $internship->internshipType?->supervisor_evaluation_weight)
+                <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Nota do supervisor (máx. {{ is_numeric($maxSupervisorWeight) ? number_format((float) $maxSupervisorWeight, 1, ',', '.') : '—' }})</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $internship->supervisor_grade !== null ? number_format((float) $internship->supervisor_grade, 1, ',', '.') : 'Pendente' }}</dd></div>
+                <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Nota consolidada (máx. 10,0)</dt><dd class="mt-1 text-sm font-semibold text-zinc-900 dark:text-white">{{ $internship->consolidated_grade !== null ? number_format((float) $internship->consolidated_grade, 1, ',', '.') : 'Pendente' }}</dd></div>
             </dl>
         </section>
     @endif
@@ -463,6 +468,12 @@ new class extends Component
             <div class="flex flex-wrap gap-3"><flux:button wire:click="returnEvaluation" wire:loading.attr="disabled">Devolver com justificativa</flux:button>@if ($evaluation->hours_requirement_met === true)<flux:button variant="primary" wire:click="approve" wire:loading.attr="disabled">Aprovar avaliação</flux:button>@endif</div>
             <flux:text size="sm" wire:loading wire:target="approve,returnEvaluation">Registrando revisão…</flux:text>
         </section>
+        @endif
+    @else
+        @if ($officeView && $evaluation->status === \App\Enums\EvaluationStatus::Submitted)
+            <flux:callout variant="secondary" icon="information-circle" heading="Análise indisponível no momento">
+                <flux:callout.text>Não é possível registrar análise porque o estágio está na situação "{{ $internship->status->label() }}" ou o campus/curso está desativado.</flux:callout.text>
+            </flux:callout>
         @endif
     @endcan
     @if ($officeView)<x-audit.activity-history :activities="$this->activityHistory" description="Solicitação, preenchimento, envio e decisões registradas nesta avaliação." />@endif

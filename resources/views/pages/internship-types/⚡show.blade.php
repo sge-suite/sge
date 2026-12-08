@@ -122,7 +122,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
         ]);
 
         $manageInternshipType->handle(auth()->user(), $this->internshipType, 'delete', ['current_password' => $this->deletionPassword]);
-        $this->redirectRoute('internship-types.index', navigate: true);
+        $this->redirectRoute('internship-types.index');
     }
 
     #[Computed]
@@ -209,9 +209,10 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
         <flux:heading id="type-concepts-heading" size="lg" level="2">Conceitos da avaliação</flux:heading>
         <dl class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             @foreach (\App\Enums\EvaluationConcept::cases() as $concept)
+                @php($conceptValue = $concept->internshipTypeValueAttribute() === null ? $internshipType->supervisor_evaluation_weight : $internshipType->{$concept->internshipTypeValueAttribute()})
                 <div wire:key="concept-{{ $concept->value }}">
                     <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ $concept->label() }}</dt>
-                    <dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $concept->internshipTypeValueAttribute() === null ? $internshipType->supervisor_evaluation_weight : $internshipType->{$concept->internshipTypeValueAttribute()} }}</dd>
+                    <dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ number_format((float) $conceptValue, 1, ',', '.') }}</dd>
                 </div>
             @endforeach
         </dl>
