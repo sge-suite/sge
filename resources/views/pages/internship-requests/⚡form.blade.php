@@ -922,12 +922,12 @@ new #[Title('Solicitação de estágio')] class extends Component
             <flux:avatar icon="clipboard-document-list" icon-variant="outline" class="shrink-0 bg-brand/10 text-brand [&>svg]:opacity-100" />
             <div><flux:heading level="1" size="xl">{{ $canUpdateRequest ? 'Vamos preparar seu estágio' : 'Minha solicitação de estágio' }}</flux:heading><flux:text class="mt-2">{{ $canUpdateRequest ? 'Preencha por etapas. Você pode salvar e continuar depois.' : 'Confira os dados enviados e acompanhe a situação da solicitação.' }}</flux:text></div>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="ms-auto flex flex-wrap items-center justify-end gap-3">
             <flux:badge>{{ $request->status->label() }}</flux:badge>
-            <flux:button variant="outline" icon="arrow-left" :href="route('internship-requests.index')" wire:navigate>Voltar</flux:button>
             @can('withdraw', $request)
                 <flux:button variant="danger" wire:click="openWithdrawal">Desistir</flux:button>
             @endcan
+            <flux:button variant="outline" icon="arrow-left" :href="route('internship-requests.index')" wire:navigate>Voltar</flux:button>
         </div>
     </div>
     @if (filled($officeEmail))
