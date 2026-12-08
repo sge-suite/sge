@@ -43,7 +43,7 @@ class ManageHolidayRegistrationRequest
             'kind' => ['required', Rule::in(['holiday', 'recurrence'])],
             'name' => ['required', 'string', 'max:255'],
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
-            'date' => [Rule::requiredIf($kind === 'holiday'), 'nullable', 'date_format:Y-m-d', 'date', 'after_or_equal:1900-01-01', 'before_or_equal:2199-12-31'],
+            'date' => [Rule::requiredIf($kind === 'holiday'), 'nullable', 'date_format:Y-m-d', 'date', 'after_or_equal:today', 'before_or_equal:2199-12-31'],
             'month' => [Rule::requiredIf($kind === 'recurrence'), 'nullable', 'integer', 'between:1,12'],
             'day' => [Rule::requiredIf($kind === 'recurrence'), 'nullable', 'integer', 'between:1,31'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -54,6 +54,7 @@ class ManageHolidayRegistrationRequest
             'date.required' => 'Informe a data do feriado.',
             'date.date_format' => 'Informe uma data válida.',
             'date.date' => 'Informe uma data válida.',
+            'date.after_or_equal' => 'A data do feriado não pode estar no passado.',
             'month.required' => 'Informe o mês da recorrência.',
             'day.required' => 'Informe o dia da recorrência.',
         ])->after(function ($validator) use ($kind, $data): void {

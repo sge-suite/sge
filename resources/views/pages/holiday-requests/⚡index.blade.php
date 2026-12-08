@@ -308,7 +308,11 @@ new #[Title('Solicitações de feriado')] class extends Component
                                     <flux:text size="sm" class="mt-1">Observações: {{ $req->notes }}</flux:text>
                                 @endif
                                 @if ($req->decision_notes)
-                                    <flux:text size="sm" class="mt-1 text-red-600 dark:text-red-400">Motivo da recusa: {{ $req->decision_notes }}</flux:text>
+                                    <flux:text size="sm" @class([
+                                        'mt-1',
+                                        'text-red-600 dark:text-red-400' => $req->status === RegistrationRequestStatus::Rejected,
+                                        'text-zinc-600 dark:text-zinc-300' => $req->status !== RegistrationRequestStatus::Rejected,
+                                    ])>{{ $req->status === RegistrationRequestStatus::Rejected ? 'Motivo da recusa' : 'Motivo da decisão' }}: {{ $req->decision_notes }}</flux:text>
                                 @endif
                                 @if ($this->isAdmin)
                                     <flux:text size="sm" class="mt-1 lg:hidden">{{ $req->campus->name }} · {{ $req->requestedByAffiliation?->user?->name ?? 'Setor de Estágio' }}</flux:text>
@@ -364,7 +368,7 @@ new #[Title('Solicitações de feriado')] class extends Component
 
     @can('requestRegistration', Holiday::class)
         <flux:modal name="request-holiday" wire:model.self="showRequestModal" class="w-full max-w-xl">
-            <form wire:submit="submitHolidayRequest" class="flex flex-col gap-5">
+            <form wire:submit="submitHolidayRequest" class="flex flex-col gap-5" novalidate>
                 <div class="pr-10">
                     <flux:heading size="lg" level="2">Solicitar cadastro de feriado municipal</flux:heading>
                     <flux:text class="mt-1">Envie os dados do feriado municipal ao Administrador do Sistema para inclusão no calendário.</flux:text>
@@ -390,7 +394,7 @@ new #[Title('Solicitações de feriado')] class extends Component
                             searchable required wire:key="req-holiday-city-{{ $requestState }}">
                             <x-slot:search>
                                 <flux:input name="" wire:model.live.debounce.500ms="requestCitySearch" wire:ignore.self placeholder="Buscar cidade…" aria-label="Buscar cidade" icon="magnifying-glass" size="sm" maxlength="255"
-                                    role="combobox" aria-autocomplete="list" x-bind:aria-expanded="open" x-bind:aria-controls="$refs.list.id" x-bind:aria-activedescendant="activeId()" />
+                                    role="combobox" aria-autocomplete="list" x-bind:aria-expanded="open" x-bind:aria-controls="$refs.list?.id" x-bind:aria-activedescendant="activeId()" />
                                 <span wire:loading wire:target="requestCitySearch" class="block px-2 py-1 text-xs text-zinc-500" role="status">Buscando cidades…</span>
                             </x-slot:search>
                         </x-select>
@@ -400,7 +404,7 @@ new #[Title('Solicitações de feriado')] class extends Component
                 @if ($requestKind === 'holiday')
                     <flux:field>
                         <flux:label required>Data do feriado</flux:label>
-                        <flux:input type="date" wire:model="requestDate" required />
+                        <flux:input type="date" wire:model="requestDate" :min="now()->toDateString()" required />
                         <flux:error name="date" />
                     </flux:field>
                 @else
@@ -438,7 +442,7 @@ new #[Title('Solicitações de feriado')] class extends Component
 
     @if ($this->isAdmin)
         <flux:modal name="reject-holiday-request" wire:model.self="showRejectModal" class="md:w-lg">
-            <form wire:submit="rejectHolidayRequest" class="flex flex-col gap-5">
+            <form wire:submit="rejectHolidayRequest" class="flex flex-col gap-5" novalidate>
                 <div class="pr-10">
                     <flux:heading size="lg" level="2">Recusar solicitação de feriado</flux:heading>
                     <flux:text class="mt-1">Informe o motivo da recusa para orientar o Setor de Estágio solicitante.</flux:text>

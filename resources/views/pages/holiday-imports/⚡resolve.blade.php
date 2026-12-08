@@ -101,7 +101,7 @@ new #[Title('Revisar feriado importado')] class extends Component
                     :empty="mb_strlen(trim($holidaySearch)) < 2 ? 'Digite pelo menos 2 caracteres ou selecione uma sugestão.' : 'Nenhum feriado encontrado.'" searchable required>
                     <x-slot:search>
                         <flux:input name="" wire:model.live.debounce.500ms="holidaySearch" wire:ignore.self placeholder="Buscar feriado…" aria-label="Buscar feriado" icon="magnifying-glass" size="sm" maxlength="255"
-                            role="combobox" aria-autocomplete="list" x-bind:aria-expanded="open" x-bind:aria-controls="$refs.list.id" x-bind:aria-activedescendant="activeId()" />
+                            role="combobox" aria-autocomplete="list" x-bind:aria-expanded="open" x-bind:aria-controls="$refs.list?.id" x-bind:aria-activedescendant="activeId()" />
                         <p class="px-2 py-1 text-xs text-zinc-500 dark:text-zinc-400" role="status">
                             {{ mb_strlen(trim($holidaySearch)) >= 2 && ! $this->searchFailed('candidates')
                                 ? 'Resultados da pesquisa: até 20 feriados. A seleção atual é mantida mesmo fora da busca. Refine o termo para encontrar outros.'
