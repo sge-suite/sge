@@ -322,7 +322,7 @@
                 x-bind:aria-label="label()"
                 aria-controls="{{ $selectId }}-list"
                 x-bind:aria-invalid="missing || (!errorCleared && @js((bool) $invalid))" @if($error !== '') aria-describedby="{{ $selectId }}-error" @endif
-                class="select-trigger flex h-10 w-full min-w-0 items-center justify-between gap-3 rounded-lg border bg-white px-3 text-start text-sm shadow-xs outline-hidden transition disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/10 dark:text-white"
+                class="select-trigger flex h-10 w-full min-w-0 items-center justify-between gap-3 rounded-lg border bg-white px-3 text-start text-sm shadow-xs outline-hidden disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/10 dark:text-white"
                 x-bind:class="{
                     'text-zinc-400 dark:text-zinc-400': !value,
                     'border-red-500 ring-2 ring-red-500': missing,
