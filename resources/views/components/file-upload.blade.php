@@ -26,7 +26,7 @@
         class="flex min-w-0 flex-col gap-3">
         <div
             @class([
-                'relative flex gap-3 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-6 transition-colors focus-within:ring-2 focus-within:ring-zinc-500 focus-within:ring-offset-2 dark:border-zinc-600 dark:bg-white/5 dark:focus-within:ring-zinc-300 dark:focus-within:ring-offset-zinc-800',
+                'relative flex gap-3 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-6 focus-within:ring-2 focus-within:ring-zinc-500 focus-within:ring-offset-2 dark:border-zinc-600 dark:bg-white/5 dark:focus-within:ring-zinc-300 dark:focus-within:ring-offset-zinc-800',
                 'flex-col items-center py-8 text-center' => ! $inline,
                 'items-center text-start' => $inline,
                 'opacity-50' => $disabled,

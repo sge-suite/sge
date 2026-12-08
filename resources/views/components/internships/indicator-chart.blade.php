@@ -571,7 +571,7 @@
 
                 <div class="grid gap-3 sm:grid-cols-3">
                     <div x-on:mouseenter="hovered = 'on_time'" x-on:mouseleave="hovered = null">
-                        <flux:card class="h-full p-4 transition-colors" x-bind:class="hovered === 'on_time' ? 'ring-1 ring-emerald-500/60' : ''">
+                        <flux:card class="h-full p-4" x-bind:class="hovered === 'on_time' ? 'ring-1 ring-emerald-500/60' : ''">
                             <div class="flex items-center gap-2">
                                 <span class="size-2.5 rounded-full bg-emerald-500"></span>
                                 <flux:text size="sm">No prazo</flux:text>
@@ -581,7 +581,7 @@
                         </flux:card>
                     </div>
                     <div x-on:mouseenter="hovered = 'late'" x-on:mouseleave="hovered = null">
-                        <flux:card class="h-full p-4 transition-colors" x-bind:class="hovered === 'late' ? 'ring-1 ring-amber-500/60' : ''">
+                        <flux:card class="h-full p-4" x-bind:class="hovered === 'late' ? 'ring-1 ring-amber-500/60' : ''">
                             <div class="flex items-center gap-2">
                                 <span class="size-2.5 rounded-full bg-amber-500"></span>
                                 <flux:text size="sm">Fora do prazo</flux:text>
@@ -591,7 +591,7 @@
                         </flux:card>
                     </div>
                     <div x-on:mouseenter="hovered = 'unknown'" x-on:mouseleave="hovered = null">
-                        <flux:card class="h-full p-4 transition-colors" x-bind:class="hovered === 'unknown' ? 'ring-1 ring-zinc-400/60' : ''">
+                        <flux:card class="h-full p-4" x-bind:class="hovered === 'unknown' ? 'ring-1 ring-zinc-400/60' : ''">
                             <div class="flex items-center gap-2">
                                 <span class="size-2.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
                                 <flux:text size="sm">Sem dados</flux:text>
