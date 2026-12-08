@@ -13,31 +13,31 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #595959;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --color-zinc-50: #faf8f5;
+    --color-zinc-100: #f3f0ea;
+    --color-zinc-200: #e5e0d8;
+    --color-zinc-300: #d4cdc3;
+    --color-zinc-400: #a1998f;
+    --color-zinc-500: #5c564f;
+    --color-zinc-600: #4c4741;
+    --color-zinc-700: #393530;
+    --color-zinc-800: #23201d;
+    --color-zinc-900: #181614;
+    --color-zinc-950: #100e0d;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    --color-accent: var(--color-zinc-800);
+    --color-accent-content: var(--color-zinc-800);
     --color-accent-foreground: var(--color-white);
     --color-brand: #004a45;
 }
 
 @layer theme {
     .dark {
-        --color-zinc-400: #bfbfbf;
-        --color-zinc-500: #a3a3a3;
+        --color-zinc-400: #c2bbb2;
+        --color-zinc-500: #a39c93;
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent-foreground: var(--color-zinc-800);
         --color-brand: #34d399;
     }
 }
@@ -85,7 +85,7 @@
 }
 
 .app-shell {
-    --scrollbar-track: var(--color-white);
+    --scrollbar-track: var(--color-zinc-50);
 }
 
 .app-shell.dark {
@@ -280,4 +280,28 @@ ui-radio {
 [data-flux-table] tbody tr a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+/* Global protection against unbroken long tokens (e.g. 150-char names without spaces) */
+#main-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#main-content :where(h1, h2, h3, h4, p, dd, dt, li, [data-flux-heading], [data-flux-subheading], [data-flux-text], [data-flux-description]) {
+    overflow-wrap: anywhere;
+}
+
+#main-content [data-flux-breadcrumbs] {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+#main-content [data-flux-breadcrumbs-item] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#main-content [data-flux-table] [data-flux-cell] {
+    overflow-wrap: anywhere;
 }
