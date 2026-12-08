@@ -9,10 +9,23 @@
     $sent = $request->terms_accepted_at !== null;
     $editingCorrection = $request->status->value === 'pending_correction' && auth()->user()->can('update', $request);
     $editableSections = $editingCorrection ? $this->editableSections : [];
-    $studentData = $sent && !in_array('personal_data', $editableSections, true) ? ($request->student_snapshot ?? []) : [
-        'name' => $personal['user']->name, 'cpf' => $personal['user']->cpf, 'email' => $personal['owner']->email,
-        'registration_number' => $personal['owner']->registration_number,
-    ] + ($values['personal_data'] ?? []);
+    $fallbackStudentData = [
+        'name' => $personal['user']?->name ?? $request->affiliation?->user?->name,
+        'cpf' => $personal['user']?->cpf ?? $request->affiliation?->user?->cpf,
+        'email' => $personal['owner']?->email ?? $request->affiliation?->email,
+        'registration_number' => $personal['owner']?->registration_number ?? $request->affiliation?->registration_number,
+        'rg' => $request->affiliation?->user?->personalData?->rg,
+        'rg_issuer' => $request->affiliation?->user?->personalData?->rg_issuer,
+        'rg_issue_date' => $request->affiliation?->user?->personalData?->rg_issue_date?->toDateString(),
+        'birth_date' => $request->affiliation?->user?->personalData?->birth_date?->toDateString(),
+        'phone' => $request->affiliation?->user?->personalData?->phone,
+    ];
+    $studentData = $sent && !in_array('personal_data', $editableSections, true)
+        ? array_replace($fallbackStudentData, array_filter($request->student_snapshot ?? [], static fn (mixed $value): bool => filled($value)))
+        : [
+            'name' => $personal['user']->name, 'cpf' => $personal['user']->cpf, 'email' => $personal['owner']->email,
+            'registration_number' => $personal['owner']->registration_number,
+        ] + ($values['personal_data'] ?? []);
     $partyData = $sent && !in_array('granting_party', $editableSections, true) ? ($request->granting_party_snapshot ?? []) : ($pendingParty ? ($values['granting_party_proposal'] ?? []) : ($choices['selectedParty']?->only(['name', 'document_number', 'phone', 'email', 'representative_name', 'representative_role', 'field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number']) ?? []));
     $supervisorData = $sent && !in_array('supervisor', $editableSections, true) ? ($request->supervisor_snapshot ?? []) : ($pendingSupervisor ? array_replace($values['supervisor_proposal'] ?? [], ['job_role' => $values['supervisor_professional']['job_role'] ?? null]) : (['name' => $choices['selectedSupervisor']?->user?->name, 'email' => $choices['selectedSupervisor']?->email, 'phone' => $choices['selectedSupervisor']?->user?->personalData?->phone] + ($values['supervisor_professional'] ?? [])));
     $studentAddress = $sent && !in_array('personal_data', $editableSections, true) ? $request->studentAddress : new \App\Models\Address($values['personal_data']['address'] ?? []);

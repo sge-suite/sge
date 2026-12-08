@@ -84,6 +84,21 @@ class InternshipRequestFactory extends Factory
             'planned_start_date' => now()->addMonth()->toDateString(),
             'projected_end_date' => now()->addMonths(6)->toDateString(),
             'is_remunerated' => false,
+            'student_snapshot' => function (array $attributes): array {
+                $owner = Affiliation::query()->with('user.personalData')->whereKey($attributes['affiliation_id'])->firstOrFail();
+
+                return [
+                    'name' => $owner->user->name,
+                    'cpf' => $owner->user->cpf,
+                    'email' => $owner->email,
+                    'registration_number' => $owner->registration_number,
+                    'rg' => $owner->user->personalData?->rg,
+                    'rg_issuer' => $owner->user->personalData?->rg_issuer,
+                    'rg_issue_date' => $owner->user->personalData?->rg_issue_date?->toDateString(),
+                    'birth_date' => $owner->user->personalData?->birth_date?->toDateString(),
+                    'phone' => $owner->user->personalData?->phone,
+                ];
+            },
             'status' => InternshipRequestStatus::Submitted,
             'terms_accepted_at' => now(),
         ]);

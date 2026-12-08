@@ -209,7 +209,16 @@ new #[Title('Análise da solicitação de estágio')] class extends Component
                 return;
             }
         } else {
-            $result = $action->handle(Auth::user(), $this->record, $operation, $this->message, $this->sections, $this->advisorId, $this->supervisorQualificationId, $this->sectionMessages);
+            try {
+                $result = $action->handle(Auth::user(), $this->record, $operation, $this->message, $this->sections, $this->advisorId, $this->supervisorQualificationId, $this->sectionMessages);
+            } catch (ValidationException $exception) {
+                $this->setErrorBag($exception->errors());
+                $this->refreshAcceptanceData();
+                \Flux\Flux::toast($exception->validator->errors()->first() ?: 'Não foi possível concluir a ação. Revise os avisos.', variant: 'danger');
+                $this->dispatch('acceptance-blocked', target: 'review-errors');
+
+                return;
+            }
         }
         unset($this->record, $this->choices, $this->activityHistory, $this->canDecide, $this->canStartReview, $this->acceptanceRequirements);
         $this->resetValidation();

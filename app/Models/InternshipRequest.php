@@ -272,7 +272,14 @@ class InternshipRequest extends Model
             }
             $status = InternshipRequestStatus::tryFrom($attributes['status'] ?? '');
             $declaration = LegalCapacityDeclaration::tryFrom($attributes['legal_capacity_declaration'] ?? '');
-            $isIncomplete = in_array($status, [InternshipRequestStatus::Draft, InternshipRequestStatus::Withdrawn], true);
+            $isReviewTriageTransition = $request->exists
+                && array_diff(array_keys($request->getDirty()), ['status', 'updated_at']) === []
+                && in_array($status, [
+                    InternshipRequestStatus::UnderReview,
+                    InternshipRequestStatus::PendingCorrection,
+                    InternshipRequestStatus::Rejected,
+                ], true);
+            $isIncomplete = in_array($status, [InternshipRequestStatus::Draft, InternshipRequestStatus::Withdrawn], true) || $isReviewTriageTransition;
             $required = $isIncomplete ? 'nullable' : 'required';
             $isAccepted = $status === InternshipRequestStatus::Accepted;
             $isMinor = $declaration === LegalCapacityDeclaration::Minor && ! $isIncomplete;
