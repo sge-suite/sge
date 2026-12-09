@@ -45,14 +45,4 @@ enum InternshipStatus: string
 
         return $options;
     }
-
-    /**
-     * Retornar todos os valores disponíveis do enum.
-     *
-     * @return array<int, string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
 }

@@ -354,7 +354,7 @@ new class extends Component
     @if ($consultedCpf !== '')
         <section class="min-w-0 space-y-5">
             <flux:heading size="lg" level="2">{{ $this->campusRegistration ? 'Vínculo institucional' : 'Vínculo administrativo' }}</flux:heading>
-            <flux:input type="email" name="email" required label="E-mail" wire:model="email" :value="$email" error:name="email" maxlength="255" />
+            <flux:input type="email" name="email" required label="E-mail" wire:model="email" :value="$email" error:name="email" maxlength="254" />
             <flux:text size="sm">{{ $account === null ? 'Este endereço será usado para o login e o primeiro vínculo. O convite permitirá solicitar a definição de senha.' : 'Este endereço será usado somente no vínculo.' }}</flux:text>
             @if ($affiliation !== null)
                 <flux:text>{{ $affiliation->type->label() }} · {{ $affiliation->campus?->name ?? 'Todos os campi' }}</flux:text>

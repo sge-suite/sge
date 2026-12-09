@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\DeactivateCampusRequest;
 use App\Http\Requests\ReactivateCampusRequest;
 use App\Http\Requests\StoreCampusRequest;
 use App\Http\Requests\UpdateCampusRequest;
@@ -65,17 +64,6 @@ class CampusController extends Controller
             : route('campuses.own');
 
         return redirect($destination)->with('status', 'Campus atualizado com sucesso.');
-    }
-
-    public function deactivate(DeactivateCampusRequest $request, Campus $campus): RedirectResponse
-    {
-        DB::transaction(function () use ($campus): void {
-            $campus = Campus::query()->lockForUpdate()->whereKey($campus->getKey())->firstOrFail();
-            Gate::authorize('deactivate', $campus);
-            $campus->deactivate();
-        });
-
-        return redirect()->route('campuses.show', $campus)->with('status', 'Campus desativado com sucesso.');
     }
 
     public function reactivate(ReactivateCampusRequest $request, Campus $campus): RedirectResponse

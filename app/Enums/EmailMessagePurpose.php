@@ -27,30 +27,4 @@ enum EmailMessagePurpose: string
             self::AdministrativeChange => 'Alteração administrativa',
         };
     }
-
-    /**
-     * Retornar opções no formato [valor => rótulo].
-     *
-     * @return array<string, string>
-     */
-    public static function options(): array
-    {
-        $options = [];
-
-        foreach (self::cases() as $case) {
-            $options[$case->value] = $case->label();
-        }
-
-        return $options;
-    }
-
-    /**
-     * Retornar todos os valores persistidos do enum.
-     *
-     * @return array<int, string>
-     */
-    public static function values(): array
-    {
-        return array_column(self::cases(), 'value');
-    }
 }

@@ -16,7 +16,7 @@ trait CampusValidationRules
         return [
             'name' => ['required', 'string', 'max:255'],
             'cnpj' => ['required', 'string', 'size:14'],
-            'phone' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
             'internship_office_email' => ['required', 'string', 'email', 'max:254'],
             'address_id' => ['bail', 'required', 'integer', Rule::exists(Address::class, 'id')],
             'legal_representative_name' => ['required', 'string', 'max:255'],

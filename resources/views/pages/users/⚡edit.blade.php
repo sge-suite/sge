@@ -61,7 +61,7 @@ new #[Title('Editar dados de acesso')] class extends Component
             </section>
             <section class="space-y-5">
                 <flux:heading size="lg" level="2">Login</flux:heading>
-                <flux:input name="email" label="E-mail de login" type="email" :value="is_string(old('email', $account->email)) ? old('email', $account->email) : ''" maxlength="255" error:name="email" />
+                <flux:input name="email" label="E-mail de login" type="email" :value="is_string(old('email', $account->email)) ? old('email', $account->email) : ''" maxlength="254" error:name="email" />
                 <flux:text size="sm">Ao alterar o e-mail, enviaremos avisos aos endereços antigo e novo. Os e-mails dos vínculos e a senha continuam iguais.</flux:text>
             </section>
         </div>

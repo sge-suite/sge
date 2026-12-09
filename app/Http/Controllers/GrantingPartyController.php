@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ManageGrantingParty;
-use App\Http\Requests\DeactivateGrantingPartyRequest;
-use App\Http\Requests\ReactivateGrantingPartyRequest;
 use App\Http\Requests\StoreGrantingPartyRequest;
 use App\Http\Requests\UpdateGrantingPartyRequest;
 use App\Models\GrantingParty;
@@ -26,19 +24,5 @@ class GrantingPartyController extends Controller
         $this->manageGrantingParty->handle($request->user(), $grantingParty, 'update', $request->validated());
 
         return redirect()->route('granting-parties.show', $grantingParty)->with('status', 'Parte concedente atualizado com sucesso.');
-    }
-
-    public function deactivate(DeactivateGrantingPartyRequest $request, GrantingParty $grantingParty): RedirectResponse
-    {
-        $this->manageGrantingParty->handle($request->user(), $grantingParty, 'deactivate', $request->validated());
-
-        return redirect()->route('granting-parties.show', $grantingParty)->with('status', 'Parte concedente desativado com sucesso.');
-    }
-
-    public function reactivate(ReactivateGrantingPartyRequest $request, GrantingParty $grantingParty): RedirectResponse
-    {
-        $this->manageGrantingParty->handle($request->user(), $grantingParty, 'reactivate');
-
-        return redirect()->route('granting-parties.show', $grantingParty)->with('status', 'Parte concedente reativado com sucesso.');
     }
 }

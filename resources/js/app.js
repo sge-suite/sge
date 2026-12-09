@@ -1,4 +1,5 @@
 import { normalizeDecimalInput } from './decimal-input';
+import './char-counter';
 import './csv-import';
 import './file-upload';
 import './fragment-navigation';

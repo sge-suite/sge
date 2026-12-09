@@ -102,8 +102,11 @@ class UpdateInternshipData
         foreach (self::PARTY_FIELDS as $field) {
             $rules['party.'.$field] = [$field === 'name' ? 'required' : 'nullable', 'string', 'max:255'];
         }
-        $rules['party.phone'] = ['nullable', 'string', 'celular_com_ddd'];
+        $rules['party.phone'] = ['nullable', 'string', 'max:20', 'celular_com_ddd'];
         $rules['party.email'] = ['nullable', 'email', 'max:254'];
+        $rules['party.professional_council'] = ['nullable', 'string', 'max:120'];
+        $rules['party.council_registration_number'] = ['nullable', 'string', 'max:64'];
+        $rules['party.credentialing_process_number'] = ['nullable', 'string', 'max:100'];
         foreach (array_diff(array_keys($data), array_keys($rules)) as $field) {
             $rules[$field] = ['prohibited'];
         }

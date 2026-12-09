@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -43,12 +42,6 @@ class EmailMessage extends Model
     public function notification(): BelongsTo
     {
         return $this->belongsTo(DatabaseNotification::class);
-    }
-
-    /** @return HasMany<EmailDeliveryAttempt, $this> */
-    public function deliveryAttempts(): HasMany
-    {
-        return $this->hasMany(EmailDeliveryAttempt::class);
     }
 
     protected static function booted(): void

@@ -110,7 +110,7 @@ trait InternshipRequestValidationRules
         $rules['supervisor_proposal.has_academic_background'] = ['sometimes', 'nullable', 'boolean'];
         $rules['supervisor_proposal.education_level'] = ['sometimes', 'nullable', Rule::enum(EducationLevel::class)];
         foreach (['granting_party_proposal', 'supervisor_proposal'] as $prefix) {
-            $rules[$prefix.'.email'] = ['sometimes', 'nullable', 'email', 'max:255'];
+            $rules[$prefix.'.email'] = ['sometimes', 'nullable', 'email', 'max:254'];
             $rules[$prefix.'.phone'] = ['sometimes', 'nullable', 'celular_com_ddd'];
         }
 

@@ -479,14 +479,14 @@ new #[Title('Editar estágio')] class extends Component
                 <div class="sm:col-span-2"><x-select search-source="parties" wire:model.live="values.granting_party_id" :value="$values['granting_party_id']" label="Concedente" :options="$choices['parties']" :error="$errors->first('granting_party_id')" searchable required /></div>
                 <flux:input label="CPF/CNPJ" :value="\App\Helpers\BrazilianDocumentHelper::formatCpfCnpj($partyDocument)" readonly />
                 <flux:input wire:model="values.party.name" error:name="party.name" label="Nome ou razão social no estágio" maxlength="255" required />
-                <flux:input wire:model="values.party.phone" error:name="party.phone" label="Telefone" type="tel" />
+                <flux:input wire:model="values.party.phone" error:name="party.phone" label="Telefone" type="tel" maxlength="20" />
                 <flux:input wire:model="values.party.email" error:name="party.email" label="E-mail" type="email" maxlength="254" />
                 <flux:input wire:model="values.party.representative_name" error:name="party.representative_name" label="Representante legal" maxlength="255" />
                 <flux:input wire:model="values.party.representative_role" error:name="party.representative_role" label="Cargo do representante" maxlength="255" />
                 <flux:input wire:model="values.party.field_of_activity" error:name="party.field_of_activity" label="Área de atuação da concedente" maxlength="255" />
-                <flux:input wire:model="values.party.professional_council" error:name="party.professional_council" label="Conselho profissional" maxlength="255" />
-                <flux:input wire:model="values.party.council_registration_number" error:name="party.council_registration_number" label="Registro no conselho" maxlength="255" />
-                <flux:input wire:model="values.party.credentialing_process_number" error:name="party.credentialing_process_number" label="Processo de credenciamento" maxlength="255" />
+                <flux:input wire:model="values.party.professional_council" error:name="party.professional_council" label="Conselho profissional" maxlength="120" />
+                <flux:input wire:model="values.party.council_registration_number" error:name="party.council_registration_number" label="Registro no conselho" maxlength="64" />
+                <flux:input wire:model="values.party.credentialing_process_number" error:name="party.credentialing_process_number" label="Processo de credenciamento" maxlength="100" />
             </div>
         </section>
         <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-workplace-heading">

@@ -135,7 +135,7 @@ class DeploymentRunner
     /**
      * Verifica se a tag representa uma release SemVer estável (sem sufixo pre-release).
      */
-    public function isStableSemverTag(string $tag): bool
+    private function isStableSemverTag(string $tag): bool
     {
         return preg_match('/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/', $tag) === 1;
     }
@@ -368,7 +368,7 @@ class DeploymentRunner
      *
      * @param  list<string>  $command
      */
-    public function runCommand(array $command, int $timeout = 600): ProcessResult
+    private function runCommand(array $command, int $timeout = 600): ProcessResult
     {
         return Process::path(base_path())
             ->timeout($timeout)

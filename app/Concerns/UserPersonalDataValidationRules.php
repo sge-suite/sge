@@ -21,7 +21,7 @@ trait UserPersonalDataValidationRules
             'rg_issuer' => ['nullable', 'string', 'max:255', 'required_with:rg,rg_issue_date'],
             'rg_issue_date' => ['nullable', 'date', 'before_or_equal:today', 'required_with:rg,rg_issuer'],
             'birth_date' => ['nullable', 'date', 'before_or_equal:today'],
-            'phone' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'job_role' => ['nullable', 'string', 'max:255'],
             'address_id' => ['nullable', 'integer', Rule::exists(Address::class, 'id')],
         ];

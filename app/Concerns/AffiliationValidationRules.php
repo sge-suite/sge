@@ -81,7 +81,7 @@ trait AffiliationValidationRules
             ],
             'type' => ['required', Rule::enum(AffiliationType::class)],
             'registration_number' => $registrationNumberRules,
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:254'],
             'deactivated_at' => ['nullable', 'date'],
             'last_used_at' => ['nullable', 'date'],
         ];

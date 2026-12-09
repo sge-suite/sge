@@ -32,7 +32,7 @@ class HolidayCalendar
     }
 
     /** @return Builder<Holiday> */
-    public function query(City $city, string $startsOn, string $endsOn): Builder
+    private function query(City $city, string $startsOn, string $endsOn): Builder
     {
         Validator::make(['starts_on' => $startsOn, 'ends_on' => $endsOn], ['starts_on' => ['required', 'date_format:Y-m-d'], 'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on']])->validate();
 

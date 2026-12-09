@@ -343,12 +343,6 @@ class Internship extends Model
         return $this->belongsTo(SupervisorEvaluation::class, 'current_supervisor_evaluation_id');
     }
 
-    /** @return BelongsTo<Affiliation, $this> */
-    public function evaluationReleasedByAffiliation(): BelongsTo
-    {
-        return $this->belongsTo(Affiliation::class, 'evaluation_released_by_affiliation_id');
-    }
-
     /** @return BelongsTo<Address, $this> */
     public function studentAddress(): BelongsTo
     {
@@ -377,24 +371,6 @@ class Internship extends Model
     public function workplaceAddress(): BelongsTo
     {
         return $this->belongsTo(Address::class, 'workplace_address_id');
-    }
-
-    /** @return BelongsTo<Affiliation, $this> */
-    public function releasedByAffiliation(): BelongsTo
-    {
-        return $this->belongsTo(Affiliation::class, 'released_by_affiliation_id');
-    }
-
-    /** @return BelongsTo<Affiliation, $this> */
-    public function reportGradedByAffiliation(): BelongsTo
-    {
-        return $this->belongsTo(Affiliation::class, 'report_graded_by_affiliation_id');
-    }
-
-    /** @return BelongsTo<Affiliation, $this> */
-    public function presentationGradedByAffiliation(): BelongsTo
-    {
-        return $this->belongsTo(Affiliation::class, 'presentation_graded_by_affiliation_id');
     }
 
     public function getActivitylogOptions(): LogOptions

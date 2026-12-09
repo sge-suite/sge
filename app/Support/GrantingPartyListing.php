@@ -30,39 +30,6 @@ class GrantingPartyListing
      * @param  array<string, mixed>  $filters
      * @return Builder<GrantingParty>
      */
-    public function baseQuery(Affiliation $affiliation, array $filters): Builder
-    {
-        $status = $filters['status'] ?? 'all';
-        $stateValue = $filters['state'] ?? 'all';
-        $state = $stateValue === 'all' ? null : BrazilianState::tryFrom((string) $stateValue);
-        $cityId = filter_var($filters['city'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $selectedCity = $cityId === false ? null : City::query()
-            ->when($state !== null, fn (Builder $query) => $query->forState($state))
-            ->find($cityId);
-        $courseId = filter_var($filters['course'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return GrantingParty::query()->where('campus_id', $affiliation->campus_id)
-            ->with('address.city')
-            ->when($courseId !== false, fn (Builder $query) => $query->withStartedInternshipsForCourse((int) $courseId))
-            ->when($status === 'active', fn (Builder $query) => $query->whereNull('deactivated_at'))
-            ->when($status === 'inactive', fn (Builder $query) => $query->whereNotNull('deactivated_at'))
-            ->when($state !== null || $selectedCity !== null, function (Builder $query) use ($state, $selectedCity): void {
-                $query->whereHas('address.city', function (Builder $query) use ($state, $selectedCity): void {
-                    if ($state !== null) {
-                        $query->where('state', $state->value);
-                    }
-
-                    if ($selectedCity !== null) {
-                        $query->whereKey($selectedCity->getKey());
-                    }
-                });
-            });
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     * @return Builder<GrantingParty>
-     */
     public function exportQuery(Affiliation $affiliation, array $filters): Builder
     {
         $status = $filters['status'] ?? 'all';

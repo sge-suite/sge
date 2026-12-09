@@ -141,9 +141,9 @@ class SupervisorEvaluation extends Model
                 'estimated_hours_remaining' => [Rule::requiredIf(! $isPartial && $evaluation->hours_requirement_met === false), Rule::prohibitedIf($hasCompletedHours), 'nullable', 'integer', 'min:1', 'max:'.min(65535, (int) ($internship?->internship_type_snapshot['rules']['required_hours'] ?? 0))],
                 'submitted_at' => [$isDraft || ($status === EvaluationStatus::Cancelled && $evaluation->submitted_at === null) ? 'nullable' : 'required', 'date'],
                 'reviewed_at' => [$needsReview ? 'required' : 'nullable', 'date'],
-                'review_notes' => [$status === EvaluationStatus::Returned ? 'required' : 'nullable', 'string'],
+                'review_notes' => [$status === EvaluationStatus::Returned ? 'required' : 'nullable', 'string', 'max:5000'],
                 'cancelled_at' => [$status === EvaluationStatus::Cancelled ? 'required' : 'nullable', 'date'],
-                'cancellation_reason' => [$status === EvaluationStatus::Cancelled ? 'required' : 'nullable', 'string'],
+                'cancellation_reason' => [$status === EvaluationStatus::Cancelled ? 'required' : 'nullable', 'string', 'max:5000'],
             ];
 
             foreach (self::CRITERIA as $criterion) {

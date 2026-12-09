@@ -750,7 +750,7 @@ class InternshipIndicators
         };
     }
 
-    public function deadlineLabel(string $status): string
+    private function deadlineLabel(string $status): string
     {
         return match ($status) {
             'on_time' => 'No prazo',

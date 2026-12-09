@@ -165,7 +165,7 @@
             </div>
             <div class="sm:col-span-2"><flux:input wire:model="values.supervisor_proposal.name" label="Nome completo do supervisor" error:name="supervisor_proposal.name" maxlength="255" required /></div>
             <flux:input wire:model="values.supervisor_proposal.phone" label="Telefone do supervisor com DDD" type="tel" error:name="supervisor_proposal.phone" placeholder="(00) 00000-0000" maxlength="20" required />
-            <div class="sm:col-span-2"><flux:input wire:model="values.supervisor_proposal.email" label="E-mail do supervisor" type="email" error:name="supervisor_proposal.email" maxlength="255" required /></div>
+            <div class="sm:col-span-2"><flux:input wire:model="values.supervisor_proposal.email" label="E-mail do supervisor" type="email" error:name="supervisor_proposal.email" maxlength="254" required /></div>
         </div>
     @else
         <x-select :search-unavailable="$this->searchFailed('supervisors')" search-retry="retrySearch('supervisors')" search-target="supervisorSearch,retrySearch" wire:model.live="values.supervisor_affiliation_id" :value="$values['supervisor_affiliation_id'] ?? ''" label="Supervisor do seu campus" placeholder="Buscar por nome ou CPF" :empty="mb_strlen(trim($supervisorSearch)) < 2 ? 'Digite pelo menos dois caracteres para buscar.' : 'Não encontramos um vínculo de supervisor disponível para seu campus com esses dados.'" :options="collect([$choices['selectedSupervisor']])->merge($choices['supervisors'])->filter()->unique('id')->mapWithKeys(fn ($supervisor) => [$supervisor->id => $supervisor->user->name.' · '.$supervisor->email])->all()" :invalid="$errors->has('supervisor_affiliation_id')" :error="$errors->first('supervisor_affiliation_id')" required>
@@ -232,7 +232,7 @@
             <div class="sm:col-span-2"><flux:input wire:model="values.legal_guardian_name" label="Nome completo do responsável legal" error:name="legal_guardian_name" maxlength="255" required /></div>
             <flux:input wire:model="values.legal_guardian_cpf" label="CPF do responsável legal" error:name="legal_guardian_cpf" maxlength="14" placeholder="000.000.000-00" required />
             <flux:input wire:model="values.legal_guardian_kinship" label="Grau de parentesco" error:name="legal_guardian_kinship" maxlength="80" placeholder="Ex.: Mãe, pai ou outro responsável" required />
-            <div class="sm:col-span-2"><flux:input wire:model="values.legal_guardian_email" label="E-mail do responsável legal" type="email" error:name="legal_guardian_email" maxlength="255" required /></div>
+            <div class="sm:col-span-2"><flux:input wire:model="values.legal_guardian_email" label="E-mail do responsável legal" type="email" error:name="legal_guardian_email" maxlength="254" required /></div>
         </div>
     @elseif ($this->isAdult === false && ($values['legal_capacity_declaration'] ?? '') === 'emancipated_minor')
         <flux:text>Envie o comprovante pelo SGE. Somente você e o Setor autorizado poderão acessá-lo. O envio aguarda análise e não comprova aprovação.</flux:text>

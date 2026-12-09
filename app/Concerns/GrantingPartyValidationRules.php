@@ -21,7 +21,7 @@ trait GrantingPartyValidationRules
     {
         return [
             'document_type' => ['required', Rule::in(PartyDocumentType::values())],
-            'document_number' => ['required', 'string'],
+            'document_number' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'representative_name' => ['required', 'string', 'max:255'],
             'representative_role' => ['required', 'string', 'max:255'],

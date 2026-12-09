@@ -86,9 +86,6 @@ Route::middleware(['auth'])->group(function () {
             Route::livewire('internship-requests', 'pages::internship-requests.index')->name('internship-requests.index');
             Route::livewire('internship-requests/{internshipRequest}', 'pages::internship-requests.form')
                 ->middleware('can:view,internshipRequest')->name('internship-requests.show');
-            Route::put('internship-requests/{internshipRequest}', [InternshipRequestController::class, 'update'])->name('internship-requests.update');
-            Route::post('internship-requests/{internshipRequest}/submit', [InternshipRequestController::class, 'update'])->name('internship-requests.submit');
-            Route::post('internship-requests/{internshipRequest}/withdraw', [InternshipRequestController::class, 'update'])->name('internship-requests.withdraw');
         });
         Route::get('internship-evidences/{evidence}', [InternshipRequestController::class, 'evidence'])
             ->middleware('can:view,evidence')->name('internship-requests.evidence');
@@ -138,8 +135,6 @@ Route::middleware(['auth'])->group(function () {
             Route::livewire('courses/{course}', 'pages::courses.show')->name('courses.show');
             Route::post('courses', [CourseController::class, 'store'])->name('courses.store');
             Route::put('courses/{course}', [CourseController::class, 'update'])->name('courses.update');
-            Route::patch('courses/{course}/deactivate', [CourseController::class, 'deactivate'])->name('courses.deactivate');
-            Route::patch('courses/{course}/reactivate', [CourseController::class, 'reactivate'])->name('courses.reactivate');
         });
 
         Route::middleware('can:viewAny,'.GrantingParty::class)->group(function (): void {
@@ -152,8 +147,6 @@ Route::middleware(['auth'])->group(function () {
             Route::livewire('granting-parties/{grantingParty}', 'pages::granting-parties.show')->name('granting-parties.show');
             Route::post('granting-parties', [GrantingPartyController::class, 'store'])->name('granting-parties.store');
             Route::put('granting-parties/{grantingParty}', [GrantingPartyController::class, 'update'])->name('granting-parties.update');
-            Route::patch('granting-parties/{grantingParty}/deactivate', [GrantingPartyController::class, 'deactivate'])->name('granting-parties.deactivate');
-            Route::patch('granting-parties/{grantingParty}/reactivate', [GrantingPartyController::class, 'reactivate'])->name('granting-parties.reactivate');
         });
 
         Route::middleware('can:viewAny,'.InternshipType::class)->group(function (): void {
@@ -163,8 +156,6 @@ Route::middleware(['auth'])->group(function () {
             Route::livewire('internship-types/{internshipType}', 'pages::internship-types.show')->name('internship-types.show');
             Route::post('internship-types', [InternshipTypeController::class, 'store'])->name('internship-types.store');
             Route::put('internship-types/{internshipType}', [InternshipTypeController::class, 'update'])->name('internship-types.update');
-            Route::patch('internship-types/{internshipType}/deactivate', [InternshipTypeController::class, 'deactivate'])->name('internship-types.deactivate');
-            Route::patch('internship-types/{internshipType}/reactivate', [InternshipTypeController::class, 'reactivate'])->name('internship-types.reactivate');
         });
 
         Route::livewire('email-logs', 'pages::email-logs.index')
@@ -214,8 +205,6 @@ Route::middleware(['auth'])->group(function () {
             ->middleware('can:create,'.Campus::class)->name('campuses.store');
         Route::put('campuses/{campus}', [CampusController::class, 'update'])
             ->middleware('can:update,campus')->name('campuses.update');
-        Route::patch('campuses/{campus}/deactivate', [CampusController::class, 'deactivate'])
-            ->middleware('can:deactivate,campus')->name('campuses.deactivate');
         Route::patch('campuses/{campus}/reactivate', [CampusController::class, 'reactivate'])
             ->middleware('can:reactivate,campus')->name('campuses.reactivate');
     });

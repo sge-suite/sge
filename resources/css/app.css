@@ -305,3 +305,12 @@ ui-radio {
 #main-content [data-flux-table] [data-flux-cell] {
     overflow-wrap: anywhere;
 }
+
+.sge-dot-grid {
+    background-image: radial-gradient(circle, rgb(212 212 216 / 0.65) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+.dark .sge-dot-grid {
+    background-image: radial-gradient(circle, rgb(63 63 70 / 0.45) 1px, transparent 1px);
+}

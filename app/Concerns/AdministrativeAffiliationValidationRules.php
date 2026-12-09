@@ -25,7 +25,7 @@ trait AdministrativeAffiliationValidationRules
     public function administrativeAffiliationEditableRules(?User $user = null): array
     {
         return [
-            'email' => ['required', 'string', 'email:rfc', 'regex:/^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc', 'regex:/^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+$/', 'max:254'],
             'registration_number' => ['bail', 'required', 'string', 'max:255', new RegistrationNumberBelongsToUser($user?->id)],
         ];
     }

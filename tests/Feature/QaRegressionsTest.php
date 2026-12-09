@@ -6,6 +6,7 @@ use App\Actions\ReviewInternshipRequest;
 use App\Concerns\InternshipTypeValidationRules;
 use App\Enums\AffiliationType;
 use App\Enums\InternshipRequestStatus;
+use App\Enums\InternshipStatus;
 use App\Models\Affiliation;
 use App\Models\Campus;
 use App\Models\City;
@@ -74,16 +75,16 @@ it('reports internship type weight sum and concept order errors in a single vali
         ->and($validator->errors()->has('good_value'))->toBeTrue();
 });
 
-it('enforces a 150-character maximum length on course names', function () {
+it('enforces a 255-character maximum length on course names', function () {
     $campus = Campus::factory()->create();
     $course = new Course(['campus_id' => $campus->id]);
 
     $tooLong = Validator::make(
-        ['campus_id' => $campus->id, 'name' => str_repeat('A', 151), 'coordination_email' => 'coord@example.edu.br'],
+        ['campus_id' => $campus->id, 'name' => str_repeat('A', 256), 'coordination_email' => 'coord@example.edu.br'],
         $course->validationRules(),
     );
     $atLimit = Validator::make(
-        ['campus_id' => $campus->id, 'name' => str_repeat('A', 150), 'coordination_email' => 'coord@example.edu.br'],
+        ['campus_id' => $campus->id, 'name' => str_repeat('A', 255), 'coordination_email' => 'coord@example.edu.br'],
         $course->validationRules(),
     );
 
@@ -196,4 +197,21 @@ it('previews the internship calendar even when the snapshot omits the rules key 
 
     expect($preview['calendar'])->not->toBeEmpty()
         ->and($preview['margin_days'])->toBe($internship->internshipType->safety_margin_days);
+});
+
+it('allows the internship office to update completed internships but not cancel them or update cancelled ones', function () {
+    $campus = Campus::factory()->create();
+    $course = Course::factory()->for($campus)->create();
+    $officeUser = User::factory()->create();
+    $officeAffiliation = Affiliation::factory()->for($officeUser)->for($campus)->server()->create();
+
+    $completed = Internship::factory()->create(['course_id' => $course->id, 'status' => InternshipStatus::Completed]);
+    $cancelled = Internship::factory()->create(['course_id' => $course->id, 'status' => InternshipStatus::Cancelled]);
+
+    $this->actingAs($officeUser);
+    session(['active_affiliation_id' => $officeAffiliation->id]);
+
+    expect($officeUser->can('update', $completed))->toBeTrue()
+        ->and($officeUser->can('cancel', $completed))->toBeFalse()
+        ->and($officeUser->can('update', $cancelled))->toBeFalse();
 });

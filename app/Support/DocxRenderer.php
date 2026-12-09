@@ -26,7 +26,7 @@ class DocxRenderer
 
     public function __construct(private TemplateInspector $inspector) {}
 
-    public function original(TemplateVersion $version): string
+    private function original(TemplateVersion $version): string
     {
         $media = $version->getFirstMedia('template_file');
         $path = $media?->disk === 'local' ? $media->getPath() : null;
@@ -190,7 +190,7 @@ class DocxRenderer
     }
 
     /** @param array<string, list<array{text: string, italic?: bool}>> $replacements */
-    public function replaceXml(string $xml, array $replacements): string
+    private function replaceXml(string $xml, array $replacements): string
     {
         $document = new DOMDocument;
         $document->preserveWhiteSpace = true;

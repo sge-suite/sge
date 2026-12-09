@@ -20,7 +20,6 @@ use Illuminate\Validation\Rule;
  * @property string|null $resolution_notes
  * @property bool $missing_from_source
  * @property CarbonImmutable $last_seen_at
- * @property-read HolidayImportRun $importRun
  * @property-read Holiday|null $holiday
  */
 #[Fillable(['source_key', 'holiday_import_run_id', 'holiday_id', 'status', 'payload', 'candidate_ids', 'reason', 'resolution_notes', 'missing_from_source', 'last_seen_at'])]
@@ -36,12 +35,6 @@ class HolidaySource extends Model
     public function holiday(): BelongsTo
     {
         return $this->belongsTo(Holiday::class)->withTrashed();
-    }
-
-    /** @return BelongsTo<HolidayImportRun, $this> */
-    public function importRun(): BelongsTo
-    {
-        return $this->belongsTo(HolidayImportRun::class, 'holiday_import_run_id');
     }
 
     /**

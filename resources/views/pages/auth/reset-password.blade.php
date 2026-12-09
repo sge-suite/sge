@@ -61,5 +61,10 @@
                 </flux:button>
             </div>
         </form>
+
+        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-400">
+            <span>Ou, volte para</span>
+            <flux:link :href="route('login')" wire:navigate>entrar</flux:link>
+        </div>
     </div>
 </x-layouts::auth>

@@ -70,7 +70,7 @@ class InternshipPolicy
         return $this->view($user, $internship)
             && $this->context->selected($user)->type === AffiliationType::InternshipOffice
             && $this->context->selected($user)->campus->deactivated_at === null
-            && ! in_array($internship->status, [InternshipStatus::Completed, InternshipStatus::Cancelled], true);
+            && $internship->status !== InternshipStatus::Cancelled;
     }
 
     public function viewDocuments(User $user, Internship $internship): bool
@@ -180,13 +180,14 @@ class InternshipPolicy
     {
         $internship->loadMissing('course');
 
-        return $this->update($user, $internship) && $internship->course->deactivated_at === null;
+        return $this->update($user, $internship) && $internship->course->deactivated_at === null
+            && $internship->status !== InternshipStatus::Completed;
     }
 
     public function requestCancellation(User $user, Internship $internship): bool
     {
         return $this->view($user, $internship) && $this->context->student($user, writable: true) !== null
-            && ! in_array($internship->status, [InternshipStatus::Completed, InternshipStatus::Cancelled], true);
+            && $internship->status !== InternshipStatus::Cancelled;
     }
 
     public function withdrawCancellation(User $user, Internship $internship): bool

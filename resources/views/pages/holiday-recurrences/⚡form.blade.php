@@ -61,7 +61,7 @@ new #[Title('Recorrência municipal')] class extends Component
                 <flux:input name="ends_year" label="Ano final (opcional)" type="number" min="1900" max="2199" :value="old('ends_year', $holidayRecurrence?->ends_year)" description:trailing="Informe para encerrar a recorrência após esse ano." />
             </div>
             <flux:text>Datas em 29 de fevereiro serão geradas apenas nos anos bissextos.</flux:text>
-            <flux:textarea name="notes" label="Referência ou observação (opcional)">{{ old('notes', $holidayRecurrence?->notes) }}</flux:textarea>
+            <flux:textarea name="notes" label="Referência ou observação (opcional)" maxlength="5000">{{ old('notes', $holidayRecurrence?->notes) }}</flux:textarea>
             <flux:error name="recurrence" />
         </div>
     </form>

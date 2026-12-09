@@ -22,15 +22,4 @@ class InternshipEmailDetails
             'Término previsto' => formatShort($internship->projected_end_date),
         ];
     }
-
-    /** @param array<string, string> $details */
-    public function text(array $details): string
-    {
-        $lines = [];
-        foreach ($details as $label => $value) {
-            $lines[] = $label.': '.$value;
-        }
-
-        return implode("\n", $lines);
-    }
 }
