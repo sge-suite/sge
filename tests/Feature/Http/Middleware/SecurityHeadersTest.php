@@ -5,7 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 it('attaches baseline security headers to web responses', function () {
-    $response = $this->get('/');
+    $response = $this->get('/login');
 
     $response
         ->assertOk()

@@ -34,7 +34,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Spatie\Activitylog\Models\Activity;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', function () {
+    return auth()->check()
+        ? to_route('dashboard')
+        : to_route('login');
+})->name('home');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('affiliations/select', [AffiliationSelectionController::class, 'index'])->name('affiliations.select');
