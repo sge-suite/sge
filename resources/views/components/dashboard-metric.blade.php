@@ -2,7 +2,7 @@
 
 @props(['label', 'value', 'icon', 'description' => null, 'href' => null])
 
-<flux:card {{ $attributes->class(['relative flex min-w-0 items-center justify-between gap-3 p-4', 'hover:bg-zinc-50 focus-within:ring-2 focus-within:ring-brand dark:hover:bg-zinc-700' => $href !== null]) }}>
+<flux:card {{ $attributes->class(['relative flex min-w-0 items-center justify-between gap-3 p-4', 'hover:border-zinc-300 hover:bg-white/95 focus-within:ring-2 focus-within:ring-brand dark:hover:border-zinc-600 dark:hover:bg-zinc-800/90' => $href !== null]) }}>
     <div class="min-w-0">
         <flux:text size="sm">
             @if ($href)
@@ -16,5 +16,7 @@
             <flux:text size="sm" class="mt-1">{{ $description }}</flux:text>
         @endif
     </div>
-    <flux:avatar :icon="$icon" icon-variant="outline" size="lg" class="shrink-0 bg-brand/10 text-brand [&>svg]:opacity-100" />
+    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 bg-brand/10 text-brand dark:border-zinc-700/80">
+        <flux:icon :name="$icon" variant="outline" class="size-5" />
+    </div>
 </flux:card>

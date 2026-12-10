@@ -219,6 +219,7 @@ class InternshipIndicators
                 ],
                 'how_calculated' => [
                     'Cada estágio é colocado na faixa inteira da sua nota (por exemplo, nota 8,5 entra em "8 a <9"; nota 10 entra em "10").',
+                    'As cores das colunas seguem a faixa da nota: verde (9,0 a 10), azul (7,0 a <9,0), âmbar (6,0 a <7,0), vermelho (abaixo de 6,0) e cinza (sem nota).',
                     'Os cards do topo mostram a média geral, a maior nota, a menor nota e quantos concluídos já possuem nota.',
                 ],
                 'period_filter' => 'Usa a data de início previsto do estágio. O filtro de situação não se aplica porque este indicador considera sempre estágios concluídos.',
@@ -235,6 +236,7 @@ class InternshipIndicators
                 ],
                 'how_calculated' => [
                     'Para cada curso, soma as notas finais disponíveis e divide pela quantidade de estágios com nota.',
+                    'As cores das barras seguem a mesma escala da distribuição de notas: verde (média >= 9,0), azul (7,0 a <9,0), âmbar (6,0 a <7,0) e vermelho (abaixo de 6,0).',
                     'Os cards do topo mostram a média geral, a maior nota, a menor nota e o total de avaliados no recorte.',
                 ],
                 'period_filter' => 'Usa a data de início previsto do estágio. O filtro de situação não se aplica porque este indicador considera sempre estágios concluídos.',

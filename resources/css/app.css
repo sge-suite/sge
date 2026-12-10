@@ -167,15 +167,44 @@ html {
 }
 
 input:focus[data-flux-control],
+input:focus-within[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent dark:ring-accent;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
 }
 
 input:focus[data-flux-control][data-invalid],
 textarea:focus[data-flux-control][data-invalid],
 select:focus[data-flux-control][data-invalid] {
-    @apply outline-hidden ring-2 ring-red-500 dark:ring-red-400;
+    outline: 2px solid var(--color-red-500);
+    outline-offset: 2px;
+}
+
+.dark input:focus[data-flux-control][data-invalid],
+.dark textarea:focus[data-flux-control][data-invalid],
+.dark select:focus[data-flux-control][data-invalid] {
+    outline-color: var(--color-red-400);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='%2359554f'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px 18px;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+.dark input[type="date"]::-webkit-calendar-picker-indicator {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='%23b8b6b4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'/%3E%3C/svg%3E");
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
 }
 
 /* \[:where(&)\]:size-4 {
@@ -266,7 +295,6 @@ ui-radio {
 :where(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):not([data-flux-control]):not(.select-trigger):focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
-    border-radius: 4px;
 }
 
 [data-flux-table] tbody tr:has(a:focus-visible) {
@@ -307,10 +335,80 @@ ui-radio {
 }
 
 .sge-dot-grid {
-    background-image: radial-gradient(circle, rgb(212 212 216 / 0.65) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgb(113 113 122 / 0.22) 1px, transparent 1px);
     background-size: 22px 22px;
 }
 
 .dark .sge-dot-grid {
-    background-image: radial-gradient(circle, rgb(63 63 70 / 0.45) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgb(161 161 170 / 0.16) 1px, transparent 1px);
+}
+
+/* Superfícies elevadas translúcidas sobre a grade pontilhada */
+:root {
+    --flux-card-radius: 0.75rem;
+}
+
+[data-flux-card][data-flux-card-variant="default"] {
+    background-color: rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(8px);
+}
+
+.dark [data-flux-card][data-flux-card-variant="default"] {
+    background-color: rgb(24 24 27 / 0.82);
+    backdrop-filter: blur(8px);
+}
+
+#main-content [data-flux-callout] {
+    backdrop-filter: blur(8px);
+}
+
+/* Tabelas Flux: superfície elevada com borda sutil e cantos proporcionais (12px) */
+#main-content ui-table-scroll-area {
+    border-radius: 0.75rem;
+    border: 1px solid rgb(24 24 27 / 0.1);
+    background-color: rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(8px);
+}
+
+.dark #main-content ui-table-scroll-area {
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(24 24 27 / 0.82);
+}
+
+#main-content [data-flux-card] ui-table-scroll-area {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    backdrop-filter: none;
+}
+
+#main-content [data-flux-table] thead {
+    background-color: rgb(244 244 245 / 0.65);
+}
+
+.dark #main-content [data-flux-table] thead {
+    background-color: rgb(39 39 42 / 0.55);
+}
+
+/* Alternador de tema sem flash antes da hidratação do Alpine */
+[data-theme-toggle] [data-theme-icon] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+html[data-theme="light"] [data-theme-toggle] [data-theme-icon="light"],
+html[data-theme="dark"] [data-theme-toggle] [data-theme-icon="dark"],
+html[data-theme="system"] [data-theme-toggle] [data-theme-icon="system"],
+html:not([data-theme]) [data-theme-toggle] [data-theme-icon="system"] {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Inputs, selects e textareas sólidos (sem transparência sobre o fundo pontilhado) */
+:where(input[data-flux-control]:not([type='checkbox'], [type='radio']), textarea[data-flux-control], select[data-flux-control], .select-trigger) {
+    background-color: var(--color-white);
+}
+
+.dark :where(input[data-flux-control]:not([type='checkbox'], [type='radio']), textarea[data-flux-control], select[data-flux-control], .select-trigger) {
+    background-color: #2c2b2b;
 }

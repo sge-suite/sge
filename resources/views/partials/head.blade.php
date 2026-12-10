@@ -14,4 +14,7 @@
 @fonts
 
 @fluxAppearance
+<script>
+    document.documentElement.dataset.theme = window.localStorage.getItem('flux.appearance') || 'system';
+</script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

@@ -8,7 +8,6 @@
                 <flux:navlist.item :href="route('personal-data.edit')" wire:navigate>Dados pessoais</flux:navlist.item>
             @endcan
             <flux:navlist.item :href="route('security.edit')" wire:navigate>Segurança</flux:navlist.item>
-            <flux:navlist.item :href="route('appearance.edit')" wire:navigate>Aparência</flux:navlist.item>
         </flux:navlist>
     </div>
 

@@ -309,7 +309,7 @@ new class extends Component
             x-on:keydown.tab.prevent="moveGroup($event.shiftKey ? -1 : 1)"
             x-on:keydown.enter.prevent="selectActive()"
         >
-            <div class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-700">
+            <div class="flex items-center gap-3 border-b border-zinc-200 p-3 ps-4 dark:border-zinc-700">
                 <flux:icon.magnifying-glass variant="mini" class="shrink-0 text-zinc-400" />
                 <input
                     x-ref="searchInput"

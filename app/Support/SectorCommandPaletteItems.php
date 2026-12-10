@@ -260,14 +260,6 @@ final class SectorCommandPaletteItems
             'cog-6-tooth',
         );
         $items[] = $this->item(
-            'page-appearance',
-            'Páginas',
-            'Aparência',
-            ['tema', 'escuro', 'claro', 'sistema', 'dark', 'light', 'mode', 'visual', 'cores', 'interface'],
-            route('appearance.edit'),
-            'sun',
-        );
-        $items[] = $this->item(
             'page-security',
             'Páginas',
             'Segurança',

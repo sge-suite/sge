@@ -10,7 +10,10 @@
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-100/80 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate.hover />
-                <flux:sidebar.collapse class="lg:hidden" />
+                <div class="ms-auto flex items-center gap-1.5">
+                    <x-theme-toggle />
+                    <flux:sidebar.collapse class="lg:hidden" />
+                </div>
             </flux:sidebar.header>
 
             @if ($isInternshipOffice)
@@ -18,7 +21,7 @@
                     type="button"
                     x-data="{ isMac: Boolean(window.__sgeIsMac) }"
                     x-on:click="$dispatch('sge:open-command-palette')"
-                    class="hidden w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-500 shadow-2xs hover:border-zinc-300 hover:text-zinc-700 lg:flex dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
+                    class="hidden w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white p-1.5 ps-2.5 text-xs text-zinc-500 shadow-2xs hover:border-zinc-300 hover:text-zinc-700 lg:flex dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-200"
                 >
                     <span class="flex items-center gap-2">
                         <flux:icon.magnifying-glass variant="micro" />
@@ -137,7 +140,8 @@
         <flux:header class="h-auto! min-h-16 gap-3 border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 lg:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
-            <div class="ms-auto shrink-0 lg:hidden">
+            <div class="ms-auto flex shrink-0 items-center gap-2 lg:hidden">
+                <x-theme-toggle />
                 <flux:dropdown position="top" align="end">
                     <flux:profile
                         :initials="auth()->user()->initials()"
