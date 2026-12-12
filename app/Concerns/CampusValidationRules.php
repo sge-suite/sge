@@ -23,6 +23,7 @@ trait CampusValidationRules
             'legal_representative_position' => ['required', 'string', 'max:255'],
             'insurance_company_name' => ['required', 'string', 'max:255'],
             'insurance_policy_number' => ['required', 'string', 'max:255'],
+            'min_start_lead_days' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
             'deactivated_at' => ['nullable', 'date'],
         ];
     }

@@ -15,6 +15,11 @@
         <flux:input wire:model.blur="values.personal_data.birth_date" label="Data de nascimento" error:name="personal_data.birth_date" type="date" :max="now()->toDateString()" autocomplete="bday" required />
         <flux:input wire:model="values.personal_data.phone" label="Telefone com DDD" error:name="personal_data.phone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" maxlength="20" required />
     </div>
+    @if ($this->isUnderMinimumAgeToday && $this->minimumAgeEligibleDate !== null)
+        <flux:callout icon="information-circle" heading="Idade mínima para início do estágio">
+            <flux:callout.text>Você ainda não completou 16 anos. É possível preencher e enviar a solicitação normalmente, desde que a data de início do estágio seja a partir de {{ formatShort($this->minimumAgeEligibleDate) }}.</flux:callout.text>
+        </flux:callout>
+    @endif
     <flux:separator />
     <section class="space-y-4" aria-labelledby="personal-address-heading">
         <flux:heading id="personal-address-heading" level="3">Endereço atual</flux:heading>
@@ -92,7 +97,7 @@
         @if ($partyMatchMessage)
             <flux:text size="sm">Se a unidade correta não estiver na lista, procure o Setor de Estágio para conferir os cadastros desse documento.</flux:text>
         @else
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:text size="sm">Não encontrou a empresa, pessoa ou unidade onde fará o estágio?</flux:text>
             <flux:button variant="outline" wire:click="completeRegistration('granting_party')" wire:loading.attr="disabled">Não encontrei a concedente</flux:button>
         </div>
@@ -177,7 +182,7 @@
         </x-select>
         @if (! $choices['selectedSupervisor'] && ! $this->searchFailed('supervisors'))
         @if ($choices['supervisors']->count() === 20)<flux:text size="sm">Exibimos até 20 resultados. Refine a busca pelo nome ou CPF.</flux:text>@endif
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:text size="sm">Não encontrou quem acompanhará suas atividades?</flux:text>
             <flux:button variant="outline" wire:click="completeRegistration('supervisor')" wire:loading.attr="disabled">Não encontrei o supervisor</flux:button>
         </div>
@@ -241,7 +246,7 @@
             <flux:text size="sm">Um novo comprovante preserva os envios anteriores. Confira o status de cada arquivo abaixo.</flux:text>
         @endcan
         @foreach ($request->emancipationEvidences as $item)
-            <div wire:key="evidence-{{ $item->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
+            <div wire:key="evidence-{{ $item->id }}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900">
                 <div class="min-w-0 space-y-2"><flux:badge>{{ $item->status->label() }}</flux:badge><flux:text size="sm">Envio de {{ formatDateTime($item->created_at) }}</flux:text>@if($item->return_reason)<flux:text class="text-red-600! dark:text-red-400!">{{ $item->return_reason }}</flux:text>@endif</div>
                 <flux:button variant="outline" icon="document" :href="route('internship-requests.evidence', $item)" target="_blank" rel="noopener">Ver comprovante</flux:button>
             </div>
@@ -272,8 +277,15 @@
     @endif
     @if (in_array('planned_start_date', $this->editableSections, true))
         <flux:separator />
-        <flux:input wire:model.live="values.planned_start_date" type="date" label="Data proposta para iniciar" :min="now(config('app.timezone'))->addDays(7)->toDateString()" error:name="planned_start_date" required />
-        <flux:text size="sm">Escolha um dia com horas na jornada, sem feriado ou pausa, com pelo menos sete dias corridos após o envio. O início depende da liberação pelo Setor após a documentação.</flux:text>
+        @if ($this->isUnderMinimumAgeToday && $this->minimumAgeEligibleDate !== null)
+            <flux:callout icon="information-circle" heading="Idade mínima para início do estágio">
+                <flux:callout.text>Você ainda não completou 16 anos. Você pode enviar esta solicitação normalmente, mas a data de início do estágio só é permitida a partir de {{ formatShort($this->minimumAgeEligibleDate) }}.</flux:callout.text>
+            </flux:callout>
+        @endif
+        @php($leadTime = app(\App\Support\InternshipStartLeadTime::class))
+        @php($requestCampus = $personal['owner']->campus ?? null)
+        <flux:input wire:model.live="values.planned_start_date" type="date" label="Data proposta para iniciar" :min="$leadTime->earliestStartDate(campus: $requestCampus)->toDateString()" error:name="planned_start_date" required />
+        <flux:text size="sm">{{ $leadTime->helperText(campus: $requestCampus) }}</flux:text>
     @endif
     @if (in_array('schedule', $this->editableSections, true))
         <flux:separator />
@@ -281,7 +293,7 @@
             <div><flux:heading level="3" id="planned-pauses-heading">Pausas previstas (opcional)</flux:heading><flux:text class="mt-2">Já sabe de algum período sem atividades, como férias ou recesso da concedente? Adicione as datas e o motivo. Todos os dias do período, incluindo o início e o fim, ficarão fora da contagem de horas.</flux:text></div>
             @if (empty($values['planned_pauses']))<flux:text size="sm">Nenhuma pausa prevista. Se não houver interrupções combinadas, continue sem adicionar um período.</flux:text>@endif
             @foreach ($values['planned_pauses'] ?? [] as $key => $pause)
-                <div wire:key="planned-pause-{{ $key }}" class="space-y-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                <div wire:key="planned-pause-{{ $key }}" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
                     <div class="flex items-center justify-between gap-3"><flux:heading level="4">Pausa {{ $loop->iteration }}</flux:heading><flux:button type="button" variant="ghost" size="sm" icon="x-mark" wire:click="removePlannedPause('{{ $key }}')" :aria-label="'Remover pausa '.$loop->iteration">Remover</flux:button></div>
                     <div class="grid items-start gap-5 sm:grid-cols-2">
                         <flux:input wire:model.live="values.planned_pauses.{{ $key }}.starts_at" type="date" label="Início da pausa" :min="$values['planned_start_date'] ?: null" error:name="planned_pauses.{{ $key }}.starts_at" required />

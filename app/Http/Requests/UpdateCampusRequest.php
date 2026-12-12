@@ -28,7 +28,7 @@ class UpdateCampusRequest extends CampusFormRequest
         $canEditCnpj = $this->user()?->can('updateCnpj', $campus) ?? false;
         $rules = [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'address' => ['sometimes', 'array:city_id,street,number,neighborhood,zip_code', 'min:1'],
+            'address' => ['sometimes', 'array:city_id,street,number,complement,neighborhood,zip_code', 'min:1'],
             ...$this->addressRules(partial: true),
             'phone' => ['sometimes', 'required', 'string', 'max:255', $this->phoneRule(), ...$this->uniqueCampusValueWhenChanged('phone', $campus)],
             'internship_office_email' => ['sometimes', 'required', 'string', 'email', 'max:254'],
@@ -36,6 +36,7 @@ class UpdateCampusRequest extends CampusFormRequest
             'legal_representative_position' => ['sometimes', 'required', 'string', 'max:255'],
             'insurance_company_name' => ['sometimes', 'required', 'string', 'max:255'],
             'insurance_policy_number' => ['sometimes', 'required', 'string', 'max:255'],
+            'min_start_lead_days' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
         ];
 
         if ($canEditCnpj) {
@@ -55,7 +56,7 @@ class UpdateCampusRequest extends CampusFormRequest
     {
         /** @var Campus $campus */
         $campus = $this->route('campus');
-        $allowedKeys = ['name', 'address', 'phone', 'internship_office_email', 'legal_representative_name', 'legal_representative_position', 'insurance_company_name', 'insurance_policy_number'];
+        $allowedKeys = ['name', 'address', 'phone', 'internship_office_email', 'legal_representative_name', 'legal_representative_position', 'insurance_company_name', 'insurance_policy_number', 'min_start_lead_days'];
 
         if ($this->user()?->can('updateCnpj', $campus)) {
             $allowedKeys = [

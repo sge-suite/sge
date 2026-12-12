@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('legal_representative_position');
             $table->string('insurance_company_name');
             $table->string('insurance_policy_number');
+            $table->unsignedInteger('min_start_lead_days')->default(7);
             $table->timestamp('deactivated_at')->nullable()->index();
             $table->timestamps();
         });

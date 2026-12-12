@@ -33,6 +33,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $legal_representative_position
  * @property string $insurance_company_name
  * @property string $insurance_policy_number
+ * @property int $min_start_lead_days
  * @property Carbon|null $deactivated_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -50,6 +51,7 @@ use Spatie\Activitylog\Support\LogOptions;
     'legal_representative_position',
     'insurance_company_name',
     'insurance_policy_number',
+    'min_start_lead_days',
     'deactivated_at',
 ])]
 class Campus extends Model
@@ -78,6 +80,7 @@ class Campus extends Model
             'legal_representative_position' => 'string',
             'insurance_company_name' => 'string',
             'insurance_policy_number' => 'string',
+            'min_start_lead_days' => 'integer',
             'deactivated_at' => 'datetime',
         ];
     }

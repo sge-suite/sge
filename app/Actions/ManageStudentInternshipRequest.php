@@ -20,9 +20,11 @@ use App\Models\InternshipType;
 use App\Models\SupervisorRegistrationRequest;
 use App\Models\User;
 use App\Support\InternshipEndDateCalculator;
+use App\Support\InternshipMinimumAge;
 use App\Support\InternshipRegistrationLookup;
 use App\Support\InternshipRequestPersonalData;
 use App\Support\InternshipRequestSnapshots;
+use App\Support\InternshipStartLeadTime;
 use App\Support\StudentInternshipContext;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -202,7 +204,7 @@ class ManageStudentInternshipRequest
                 if ($pending instanceof GrantingPartyRegistrationRequest) {
                     $hidden = ['field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number'];
                     $hidden = [...$hidden, ...($pending->document_type === PartyDocumentType::CNPJ
-                        ? ['street', 'number', 'neighborhood', 'zip_code'] : ['representative_name', 'representative_role'])];
+                        ? ['street', 'number', 'complement', 'neighborhood', 'zip_code'] : ['representative_name', 'representative_role'])];
                     foreach ($hidden as $field) {
                         $pending->{$field} = null;
                     }
@@ -304,13 +306,15 @@ class ManageStudentInternshipRequest
         $periods = $full || in_array('internship', $sections, true)
             ? ($type->allowed_academic_periods ?? [])
             : ($request->internship_type_snapshot['rules']['allowed_academic_periods'] ?? $type->allowed_academic_periods ?? []);
+        $leadTime = app(InternshipStartLeadTime::class);
+        $campus = $owner->campus()->first();
         Validator::make(['advisor_affiliation_id' => $request->advisor_affiliation_id, 'internship_type_id' => $type?->id, 'student_year_semester' => $request->student_year_semester, 'activities' => $request->activities, 'internship_sector' => $request->internship_sector,
             'planned_start_date' => $request->planned_start_date?->toDateString(), 'weekly_hours' => $request->weekly_hours], [
                 'student_year_semester' => ['required', Rule::in($periods)],
                 'advisor_affiliation_id' => ['required'], 'internship_type_id' => ['required'], 'activities' => ['required'], 'internship_sector' => ['required'],
-                'planned_start_date' => ['required', 'date', 'after_or_equal:'.now(config('app.timezone'))->addDays(7)->toDateString()],
+                'planned_start_date' => ['required', 'date', 'after_or_equal:'.$leadTime->earliestStartDate(campus: $campus)->toDateString()],
                 'weekly_hours' => ['required', 'array', 'required_array_keys:'.implode(',', InternshipEndDateCalculator::DAYS)],
-            ], ['planned_start_date.after_or_equal' => 'A data de início deve respeitar sete dias corridos após o envio.',
+            ], ['planned_start_date.after_or_equal' => $leadTime->validationMessage(campus: $campus),
                 'student_year_semester.in' => 'Selecione um ano ou semestre permitido para este tipo de estágio.'], $this->internshipFieldLabels())->validate();
         foreach (['grantingPartyRegistrationRequest' => 'granting_party_proposal', 'supervisorRegistrationRequest' => 'supervisor_proposal'] as $relation => $prefix) {
             $pending = $request->{$relation}()->first();
@@ -337,10 +341,10 @@ class ManageStudentInternshipRequest
             $party = $request->grantingParty()->with('address')->first();
             $pending = $request->grantingPartyRegistrationRequest()->first();
             $reportedChanges = $request->granting_party_snapshot['reported_changes'] ?? null;
-            $request->granting_party_snapshot = $party === null ? ($pending?->only(['document_type', 'document_number', 'name', 'representative_name', 'representative_role', 'phone', 'email', 'city_id', 'city', 'uf', 'street', 'number', 'neighborhood', 'zip_code', 'field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number']) ?? []) + ['source_registration_request_id' => $pending?->id] : $this->snapshots->party($party);
+            $request->granting_party_snapshot = $party === null ? ($pending?->only(['document_type', 'document_number', 'name', 'representative_name', 'representative_role', 'phone', 'email', 'city_id', 'city', 'uf', 'street', 'number', 'complement', 'neighborhood', 'zip_code', 'field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number']) ?? []) + ['source_registration_request_id' => $pending?->id] : $this->snapshots->party($party);
             $request->granting_party_snapshot = array_replace($request->granting_party_snapshot, ['reported_changes' => $reportedChanges]);
             $request->workplace_address_id = $party === null
-                ? ($pending?->document_type === PartyDocumentType::CPF ? Address::create($pending->only(['city_id', 'street', 'number', 'neighborhood', 'zip_code']))->id : null)
+                ? ($pending?->document_type === PartyDocumentType::CPF ? Address::create($pending->only(['city_id', 'street', 'number', 'complement', 'neighborhood', 'zip_code']))->id : null)
                 : app(CopyAddress::class)->handle($party->address)->id;
         }
         if ($full || in_array('supervisor', $sections, true)) {
@@ -359,6 +363,7 @@ class ManageStudentInternshipRequest
         Validator::make(['supervisor_phone' => $request->supervisor_snapshot['phone'] ?? null, 'supervisor_email' => $request->supervisor_snapshot['email'] ?? null],
             ['supervisor_phone' => ['required'], 'supervisor_email' => ['required', 'email']], attributes: ['supervisor_phone' => 'telefone do supervisor', 'supervisor_email' => 'e-mail do supervisor'])->validate();
         $birth = $request->student_snapshot['birth_date'] ?? null;
+        app(InternshipMinimumAge::class)->validate(is_string($birth) ? $birth : null, $request->planned_start_date);
         $adult = DateHelper::isAdult($birth);
         if ($adult === null || $adult !== ($request->legal_capacity_declaration === LegalCapacityDeclaration::Adult)) {
             throw ValidationException::withMessages(['legal_capacity_declaration' => 'Confira a capacidade civil e a data de nascimento nos dados pessoais.']);

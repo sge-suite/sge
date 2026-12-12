@@ -33,7 +33,8 @@ class StoreCampusRequest extends CampusFormRequest
             'legal_representative_position' => ['required', 'string', 'max:255'],
             'insurance_company_name' => ['required', 'string', 'max:255'],
             'insurance_policy_number' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'array:city_id,street,number,neighborhood,zip_code'],
+            'min_start_lead_days' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
+            'address' => ['required', 'array:city_id,street,number,complement,neighborhood,zip_code'],
             ...$this->addressRules(),
         ];
     }
@@ -47,7 +48,7 @@ class StoreCampusRequest extends CampusFormRequest
             $this->rejectUnexpectedKeys($validator, [
                 'name', 'cnpj', 'phone', 'internship_office_email', 'legal_representative_name',
                 'legal_representative_position', 'insurance_company_name',
-                'insurance_policy_number', 'address',
+                'insurance_policy_number', 'min_start_lead_days', 'address',
             ]);
         }];
     }

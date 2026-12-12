@@ -291,7 +291,7 @@ new #[Title('Solicitação de estágio')] class extends Component
         $this->values['granting_party_change_note'] = $request->granting_party_snapshot['reported_changes'] ?? '';
         $this->partyCityId = $request->grantingParty?->address?->city_id ?? '';
         $party = $request->grantingPartyRegistrationRequest;
-        $partyFields = ['document_type', 'document_number', 'name', 'street', 'number', 'neighborhood', 'uf', 'zip_code', 'representative_name', 'representative_role', 'phone', 'email', 'field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number'];
+        $partyFields = ['document_type', 'document_number', 'name', 'street', 'number', 'complement', 'neighborhood', 'uf', 'zip_code', 'representative_name', 'representative_role', 'phone', 'email', 'field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number'];
         $this->values['granting_party_proposal'] = array_replace(array_fill_keys($partyFields, ''), $party?->only($partyFields) ?? []);
         foreach ($this->values['granting_party_proposal'] as $field => $value) {
             if ($value instanceof BackedEnum) {
@@ -325,12 +325,31 @@ new #[Title('Solicitação de estágio')] class extends Component
             $this->editableSections === [] ? $this->record->terms_accepted_at : null);
     }
 
+    #[Computed]
+    public function minimumAgeEligibleDate(): ?string
+    {
+        $birth = $this->values['personal_data']['birth_date'] ?? null;
+
+        return app(\App\Support\InternshipMinimumAge::class)
+            ->eligibleFrom(is_string($birth) ? $birth : null)
+            ?->toDateString();
+    }
+
+    #[Computed]
+    public function isUnderMinimumAgeToday(): bool
+    {
+        $birth = $this->values['personal_data']['birth_date'] ?? null;
+
+        return app(\App\Support\InternshipMinimumAge::class)
+            ->isUnderMinimumAgeToday(is_string($birth) ? $birth : null);
+    }
+
     private function syncLegalCapacity(): void
     {
         if (! in_array('legal_capacity', $this->editableSections, true) && ! in_array('personal_data', $this->editableSections, true)) {
             return;
         }
-        unset($this->isAdult);
+        unset($this->isAdult, $this->minimumAgeEligibleDate, $this->isUnderMinimumAgeToday);
         if ($this->isAdult === true) {
             $this->values['legal_capacity_declaration'] = 'adult';
         } elseif (($this->values['legal_capacity_declaration'] ?? '') === 'adult') {
@@ -386,7 +405,7 @@ new #[Title('Solicitação de estágio')] class extends Component
         if ($key === 'granting_party_proposal.document_type') {
             $this->values['granting_party_proposal']['document_number'] = '';
             $hidden = ['field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number'];
-            $hidden = [...$hidden, ...($value === 'cnpj' ? ['street', 'number', 'neighborhood', 'zip_code'] : ['representative_name', 'representative_role'])];
+            $hidden = [...$hidden, ...($value === 'cnpj' ? ['street', 'number', 'complement', 'neighborhood', 'zip_code'] : ['representative_name', 'representative_role'])];
             foreach ($hidden as $field) {
                 $this->values['granting_party_proposal'][$field] = '';
             }
@@ -730,10 +749,12 @@ new #[Title('Solicitação de estágio')] class extends Component
         foreach ($required as $field) {
             $completeRules[$field] = ['required', ...array_filter($rules[$field] ?? ($rules['weekly_hours.*'] ?? []), fn (mixed $rule): bool => ! in_array($rule, ['sometimes', 'nullable'], true))];
         }
+        $leadTime = app(\App\Support\InternshipStartLeadTime::class);
+        $campus = $this->personal['owner']?->campus;
         if ($section === 'schedule' && in_array('planned_start_date', $editable, true)) {
-            $completeRules['planned_start_date'][] = 'after_or_equal:'.now(config('app.timezone'))->addDays(7)->toDateString();
+            $completeRules['planned_start_date'][] = 'after_or_equal:'.$leadTime->earliestStartDate(campus: $campus)->toDateString();
         }
-        Validator::make($data, $completeRules, ['planned_start_date.after_or_equal' => 'Escolha uma data com pelo menos sete dias corridos de antecedência.'], $this->internshipFieldLabels())->validate();
+        Validator::make($data, $completeRules, ['planned_start_date.after_or_equal' => $leadTime->validationMessage(campus: $campus)], $this->internshipFieldLabels())->validate();
         if ($section === 'granting_party' && ($data['granting_party_mode'] ?? null) !== 'pending' && $this->choices['selectedParty'] === null) {
             throw ValidationException::withMessages(['granting_party_id' => 'Escolha uma concedente ativa do seu campus.']);
         }
@@ -753,6 +774,10 @@ new #[Title('Solicitação de estágio')] class extends Component
                 throw ValidationException::withMessages(['weekly_hours' => 'Informe uma carga positiva e respeite os limites diários e semanais do tipo de estágio.']);
             }
             app(InternshipPlannedPauses::class)->validate($data['planned_pauses'] ?? [], $data['planned_start_date'] ?? null, complete: true);
+            if (in_array('planned_start_date', $editable, true)) {
+                $birth = $this->values['personal_data']['birth_date'] ?? null;
+                app(\App\Support\InternshipMinimumAge::class)->validate(is_string($birth) ? $birth : null, $data['planned_start_date'] ?? null);
+            }
             $candidate = clone $this->record;
             $candidate->fill(Arr::only($data, ['planned_start_date', 'weekly_hours', 'planned_pauses']));
             app(ProjectInternshipRequestEndDate::class)->validateStartDate($candidate);
@@ -948,7 +973,7 @@ new #[Title('Solicitação de estágio')] class extends Component
                 <div class="mt-4 space-y-3">
                     @foreach ($correction->affected_sections as $section)
                         @if (filled($correction->section_messages[$section] ?? null))
-                            <div wire:key="correction-reason-{{ $section }}" class="rounded-lg border border-red-300 bg-white/70 p-4 dark:border-red-900 dark:bg-zinc-950/40">
+                            <div wire:key="correction-reason-{{ $section }}" class="rounded-lg border border-red-300 bg-white p-4 dark:border-red-900 dark:bg-zinc-900">
                                 <flux:heading level="4" size="base">{{ \App\Models\InternshipRequestCorrection::sectionLabel($section) }}</flux:heading>
                                 <flux:text class="mt-2 whitespace-pre-line text-base!">{{ $correction->section_messages[$section] }}</flux:text>
                             </div>
@@ -958,7 +983,7 @@ new #[Title('Solicitação de estágio')] class extends Component
                         <flux:callout.text class="mt-3 whitespace-pre-line text-base!">{{ $correction->message }}</flux:callout.text>
                     @endif
                     @if (filled($correction->general_message))
-                        <div class="rounded-lg border border-red-300 bg-white/70 p-4 dark:border-red-900 dark:bg-zinc-950/40">
+                        <div class="rounded-lg border border-red-300 bg-white p-4 dark:border-red-900 dark:bg-zinc-900">
                             <flux:heading level="4" size="base">Orientação geral do Setor</flux:heading>
                             <flux:text class="mt-2 whitespace-pre-line text-base!">{{ $correction->general_message }}</flux:text>
                         </div>

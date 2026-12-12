@@ -65,6 +65,10 @@ abstract class CampusFormRequest extends FormRequest
             'legal_representative_position.required' => 'Informe o cargo do representante legal.',
             'insurance_company_name.required' => 'Informe a seguradora.',
             'insurance_policy_number.required' => 'Informe o número da apólice.',
+            'min_start_lead_days.required' => 'Informe o prazo mínimo para início do estágio.',
+            'min_start_lead_days.integer' => 'O prazo mínimo para início deve ser um número inteiro de dias.',
+            'min_start_lead_days.min' => 'O prazo mínimo para início não pode ser negativo.',
+            'min_start_lead_days.max' => 'O prazo mínimo para início não pode ultrapassar :max dias.',
             'address.zip_code.required' => 'Informe o CEP.',
             'address.zip_code.required_with' => 'Informe o CEP.',
             'address.city_id.required' => 'Selecione a cidade do campus.',
@@ -92,9 +96,11 @@ abstract class CampusFormRequest extends FormRequest
             'legal_representative_position' => 'cargo do representante legal',
             'insurance_company_name' => 'seguradora',
             'insurance_policy_number' => 'número da apólice',
+            'min_start_lead_days' => 'prazo mínimo para início do estágio',
             'address.city_id' => 'cidade',
             'address.street' => 'logradouro',
             'address.number' => 'número do endereço',
+            'address.complement' => 'complemento',
             'address.neighborhood' => 'bairro',
             'address.zip_code' => 'CEP',
             'current_password' => 'senha atual',
@@ -127,7 +133,7 @@ abstract class CampusFormRequest extends FormRequest
             return;
         }
 
-        $allowedAddressKeys = ['city_id', 'street', 'number', 'neighborhood', 'zip_code'];
+        $allowedAddressKeys = ['city_id', 'street', 'number', 'complement', 'neighborhood', 'zip_code'];
 
         foreach (array_diff(array_keys($input['address']), $allowedAddressKeys) as $key) {
             $validator->errors()->add("address.{$key}", 'O endereço contém um campo não permitido.');
@@ -154,6 +160,7 @@ abstract class CampusFormRequest extends FormRequest
             'address.city_id' => ['bail', ...$presence, 'integer', 'exists:cities,id'],
             'address.street' => [...$presence, 'string', 'max:255'],
             'address.number' => [...$presence, 'string', 'max:255'],
+            'address.complement' => ['nullable', 'string', 'max:255'],
             'address.neighborhood' => [...$presence, 'string', 'max:255'],
             'address.zip_code' => ['bail', ...$presence, 'string', new FormatoCep],
         ];

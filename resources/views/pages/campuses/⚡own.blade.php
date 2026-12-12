@@ -76,7 +76,7 @@ new #[Title('Meu campus')] class extends Component
         <flux:callout icon="information-circle" heading="Campus somente para leitura">O campus está desativado. Seus dados podem ser consultados, mas não podem ser alterados.</flux:callout>
     @endif
     <div class="grid gap-8 lg:grid-cols-2">
-        <section aria-labelledby="campus-contact-heading" class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
+        <section aria-labelledby="campus-contact-heading" class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading id="campus-contact-heading" size="lg" level="2">Dados institucionais</flux:heading>
             <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">CNPJ</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ BrazilianDocumentHelper::formatCnpj($campus->cnpj) }}</dd></div>
@@ -84,27 +84,28 @@ new #[Title('Meu campus')] class extends Component
                 <div class="sm:col-span-2"><dt class="text-sm text-zinc-500 dark:text-zinc-400">E-mail institucional do Setor de Estágio</dt><dd class="mt-1 wrap-break-word text-sm text-zinc-900 dark:text-white">{{ $campus->internship_office_email }}</dd></div>
             </dl>
         </section>
-        <section aria-labelledby="campus-address-heading" class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
+        <section aria-labelledby="campus-address-heading" class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading id="campus-address-heading" size="lg" level="2">Endereço</flux:heading>
             <div class="mt-5 space-y-1 text-sm text-zinc-900 dark:text-white">
-                <p>{{ $campus->address->street }}, {{ $campus->address->number }}</p>
+                <p>{{ $campus->address->streetLine() }}</p>
                 <p>{{ $campus->address->neighborhood }}</p>
                 <p>{{ $campus->address->city->name }} / {{ $campus->address->city->state->value }}</p>
                 <p class="text-zinc-500 dark:text-zinc-400">CEP: {{ BrazilianAddressHelper::formatCep($campus->address->zip_code) }}</p>
             </div>
         </section>
-        <section aria-labelledby="campus-representative-heading" class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
+        <section aria-labelledby="campus-representative-heading" class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading id="campus-representative-heading" size="lg" level="2">Representante legal</flux:heading>
             <dl class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Nome</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $campus->legal_representative_name ?: 'Não informado' }}</dd></div>
                 <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Cargo</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $campus->legal_representative_position ?: 'Não informado' }}</dd></div>
             </dl>
         </section>
-        <section aria-labelledby="campus-insurance-heading" class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
+        <section aria-labelledby="campus-insurance-heading" class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading id="campus-insurance-heading" size="lg" level="2">Seguro</flux:heading>
             <dl class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Seguradora</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $campus->insurance_company_name ?: 'Não informada' }}</dd></div>
                 <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Apólice</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $campus->insurance_policy_number ?: 'Não informada' }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-sm text-zinc-500 dark:text-zinc-400">Prazo mínimo para início do estágio</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $campus->min_start_lead_days }} {{ $campus->min_start_lead_days === 1 ? 'dia corrido' : 'dias corridos' }}</dd></div>
             </dl>
         </section>
     </div>
