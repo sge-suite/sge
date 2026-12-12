@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Actions\AdministrativeAffiliationTransaction;
 use App\Actions\CreateAdministrativeAffiliation;
 use App\Enums\AffiliationType;
+use App\Helpers\DigitsHelper;
 use App\Models\User;
 use App\Rules\RegistrationNumberBelongsToUser;
 use Illuminate\Console\Attributes\Description;
@@ -119,16 +120,17 @@ class CreateAdmin extends Command
     private function askCpf(AdministrativeAffiliationTransaction $transaction): string
     {
         return text(
-            'CPF (11 dígitos, somente números)',
+            'CPF (11 dígitos)',
             required: true,
             validate: function (string $value) use ($transaction): ?string {
-                $error = $this->validationError('cpf', $value, ['bail', 'required', 'string', 'regex:/^[0-9]{11}$/', new Cpf]);
+                $cpf = DigitsHelper::only($value);
+                $error = $this->validationError('cpf', $cpf, ['bail', 'required', 'string', 'regex:/^[0-9]{11}$/', new Cpf]);
 
                 if ($error !== null) {
                     return $error;
                 }
 
-                $user = User::query()->where('cpf', $value)->first();
+                $user = User::query()->where('cpf', $cpf)->first();
 
                 if ($user !== null) {
                     try {
@@ -140,6 +142,7 @@ class CreateAdmin extends Command
 
                 return null;
             },
+            transform: static fn (string $value): string => DigitsHelper::only($value),
         );
     }
 
