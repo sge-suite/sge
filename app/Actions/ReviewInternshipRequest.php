@@ -15,6 +15,7 @@ use App\Models\Internship;
 use App\Models\InternshipRequest;
 use App\Models\SupervisorQualification;
 use App\Models\User;
+use App\Support\InternshipMinimumAge;
 use App\Support\InternshipRequestSnapshots;
 use App\Support\StudentInternshipContext;
 use Illuminate\Support\Facades\DB;
@@ -190,6 +191,9 @@ class ReviewInternshipRequest
                             }
                         }
                     }
+                    $studentBirthDate = $attributes['student_snapshot']['birth_date'] ?? $stage->student_snapshot['birth_date'] ?? $owner->user?->personalData?->birth_date?->toDateString();
+                    $effectiveStartDate = $attributes['planned_start_date'] ?? $stage->planned_start_date;
+                    app(InternshipMinimumAge::class)->validate(is_string($studentBirthDate) ? $studentBirthDate : null, $effectiveStartDate);
                     if ($stage->exists) {
                         $projection = clone $stage;
                         $projection->fill($attributes);

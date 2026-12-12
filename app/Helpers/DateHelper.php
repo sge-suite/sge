@@ -77,22 +77,58 @@ final class DateHelper
 
     public static function isAdult(?string $birthDate, ?DateTimeInterface $onDate = null): ?bool
     {
+        return self::hasMinimumAgeOn($birthDate, $onDate ?? CarbonImmutable::now(config('app.timezone')), 18);
+    }
+
+    public static function minimumAgeDate(?string $birthDate, int $minimumAge = 16): ?CarbonImmutable
+    {
         if (blank($birthDate)) {
             return null;
         }
 
         $timezone = config('app.timezone');
-        $reference = ($onDate === null ? CarbonImmutable::now($timezone) : CarbonImmutable::instance($onDate)->setTimezone($timezone))->startOfDay();
+
         try {
             $birth = CarbonImmutable::createFromFormat('!Y-m-d', $birthDate, $timezone);
         } catch (InvalidFormatException) {
             return null;
         }
-        if ($birth === null || $birth->toDateString() !== $birthDate || $birth->isAfter($reference)) {
+
+        if ($birth === null || $birth->toDateString() !== $birthDate) {
             return null;
         }
 
-        return $birth->addYears(18)->lessThanOrEqualTo($reference);
+        return $birth->addYears($minimumAge)->startOfDay();
+    }
+
+    public static function hasMinimumAgeOn(?string $birthDate, string|DateTimeInterface|null $onDate, int $minimumAge = 16): ?bool
+    {
+        $minimumDate = self::minimumAgeDate($birthDate, $minimumAge);
+
+        if ($minimumDate === null || blank($onDate)) {
+            return null;
+        }
+
+        $timezone = config('app.timezone');
+
+        try {
+            $reference = $onDate instanceof DateTimeInterface
+                ? CarbonImmutable::instance($onDate)->setTimezone($timezone)->startOfDay()
+                : CarbonImmutable::createFromFormat('!Y-m-d', $onDate, $timezone)?->startOfDay();
+        } catch (InvalidFormatException) {
+            return null;
+        }
+
+        if ($reference === null) {
+            return null;
+        }
+
+        $birth = CarbonImmutable::createFromFormat('!Y-m-d', (string) $birthDate, $timezone);
+        if ($birth === null || $birth->isAfter($reference)) {
+            return null;
+        }
+
+        return $minimumDate->lessThanOrEqualTo($reference);
     }
 
     private static function parse(string|DateTimeInterface $date): Carbon
