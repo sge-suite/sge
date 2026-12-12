@@ -29,6 +29,9 @@
         remoteTimer: null,
         open: false,
         upwards: false,
+        panelStyle: '',
+        listMaxHeight: '15rem',
+        repositionHandler: null,
         activeValue: '',
         missing: false,
         errorCleared: false,
@@ -82,8 +85,52 @@
         destroy() {
             clearTimeout(this.remoteTimer);
             this.remoteSequence++;
+            this.detachPositionListeners();
+            try { this.$refs.panel?.hidePopover?.(); } catch {}
             this.optionsObserver?.disconnect();
             this.labelResizeObserver?.disconnect();
+        },
+
+        positionPanel() {
+            const trigger = this.$refs.trigger;
+            if (!trigger) return;
+            const rect = trigger.getBoundingClientRect();
+            const gap = 4;
+            const margin = 12;
+            const viewportHeight = window.innerHeight;
+            const viewportWidth = window.innerWidth;
+            const spaceBelow = Math.max(0, viewportHeight - rect.bottom - margin - gap);
+            const spaceAbove = Math.max(0, rect.top - margin - gap);
+            const searchHeight = this.$refs.search ? this.$refs.search.offsetHeight + 8 : 0;
+            this.upwards = spaceBelow < 260 && spaceAbove > spaceBelow;
+            const available = this.upwards ? spaceAbove : spaceBelow;
+            const maxList = Math.max(120, Math.min(280, available - searchHeight - 12));
+            this.listMaxHeight = `${maxList}px`;
+            const width = Math.min(rect.width, viewportWidth - 16);
+            const left = Math.max(8, Math.min(rect.left, viewportWidth - width - 8));
+            if (this.upwards) {
+                const bottom = Math.max(margin, viewportHeight - rect.top + gap);
+                this.panelStyle = `position: fixed; left: ${left}px; width: ${width}px; bottom: ${bottom}px; top: auto;`;
+            } else {
+                const top = Math.max(margin, rect.bottom + gap);
+                this.panelStyle = `position: fixed; left: ${left}px; width: ${width}px; top: ${top}px; bottom: auto;`;
+            }
+        },
+
+        attachPositionListeners() {
+            this.detachPositionListeners();
+            this.repositionHandler = () => {
+                if (this.open) this.positionPanel();
+            };
+            window.addEventListener('resize', this.repositionHandler, { passive: true });
+            window.addEventListener('scroll', this.repositionHandler, { passive: true, capture: true });
+        },
+
+        detachPositionListeners() {
+            if (!this.repositionHandler) return;
+            window.removeEventListener('resize', this.repositionHandler);
+            window.removeEventListener('scroll', this.repositionHandler, { capture: true });
+            this.repositionHandler = null;
         },
 
         syncNativeValue() {
@@ -184,11 +231,17 @@
 
         show(focusTrigger = false) {
             if (this.$refs.trigger.disabled) return;
-            this.upwards = this.$refs.trigger.getBoundingClientRect().bottom + 320 > window.innerHeight
-                && this.$refs.trigger.getBoundingClientRect().top > 320;
+            this.positionPanel();
             this.open = true;
             if (this.searchSource) this.queueRemoteSearch();
             this.$nextTick(() => {
+                try {
+                    if (this.$refs.panel && typeof this.$refs.panel.showPopover === 'function' && !this.$refs.panel.matches(':popover-open')) {
+                        this.$refs.panel.showPopover();
+                    }
+                } catch {}
+                this.positionPanel();
+                this.attachPositionListeners();
                 const options = this.options();
                 const selected = options.find(option => option.dataset.value === String(this.value));
                 this.activeValue = selected?.dataset.value ?? '';
@@ -196,6 +249,7 @@
                     ? this.$refs.trigger
                     : (this.$refs.search?.querySelector('input') ?? this.listElement());
                 requestAnimationFrame(() => {
+                    this.positionPanel();
                     focusTarget.focus({ preventScroll: true });
                     const list = this.listElement();
                     if (selected && list) {
@@ -208,6 +262,12 @@
         },
 
         close(refocus = true) {
+            this.detachPositionListeners();
+            try {
+                if (this.$refs.panel && typeof this.$refs.panel.hidePopover === 'function' && this.$refs.panel.matches(':popover-open')) {
+                    this.$refs.panel.hidePopover();
+                }
+            } catch {}
             this.open = false;
             if (refocus) this.$refs.trigger.focus();
         },
@@ -360,9 +420,9 @@
             </button>
             <flux:tooltip.content x-text="label()"></flux:tooltip.content>
         </flux:tooltip>
-        <div x-cloak x-show="open" x-transition.opacity.duration.100ms
-            x-bind:class="upwards ? 'bottom-full mb-1' : 'top-full mt-1'"
-            class="select-panel absolute inset-x-0 z-30 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-600 dark:bg-zinc-700 motion-reduce:transition-none">
+        <div x-ref="panel" popover="manual" x-cloak x-show="open" x-transition.opacity.duration.100ms
+            x-bind:style="panelStyle"
+            class="select-panel z-50 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-zinc-600 dark:bg-zinc-700 motion-reduce:transition-none">
             @if ($searchable || $searchSource || isset($search))
                 <div x-ref="search" wire:key="{{ $selectId }}-search" class="select-search border-b border-zinc-200/80 px-1 py-1 dark:border-zinc-600" x-on:input="activeValue = ''">
                     @isset($search)
@@ -388,7 +448,7 @@
                 </div>
             @endif
             <div id="{{ $selectId }}-list" x-ref="list" data-select-list role="listbox" aria-label="{{ $label }}" tabindex="-1"
-                x-bind:aria-activedescendant="activeId()" class="select-options max-h-60 overflow-y-auto p-1 outline-hidden">
+                x-bind:aria-activedescendant="activeId()" x-bind:style="'max-height: ' + listMaxHeight" class="select-options overflow-y-auto p-1 outline-hidden">
                 @if ($groups !== [])
                     @foreach ($groups as $groupLabel => $groupOptions)
                         <div
