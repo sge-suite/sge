@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ManageInternship;
 use App\Actions\PreviewInternshipCalendar;
 use App\Actions\UpdateInternshipData;
 use App\Concerns\InteractsWithAddressLookup;
@@ -15,6 +16,7 @@ use App\Support\InternshipPlannedPauses;
 use App\Support\InternshipRequestSnapshots;
 use App\Support\StudentInternshipContext;
 use App\Support\SelectOptionSource;
+use Flux\Flux;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -72,7 +74,14 @@ new #[Title('Editar estágio')] class extends Component
     #[Locked] public bool $hasProjectionChanges = false;
     /** @var array<string, mixed>|null */
     #[Locked] public ?array $calendarResult = null;
+    #[Locked] public ?int $pauseId = null;
+    #[Locked] public ?int $pauseToRemove = null;
     public bool $showCalendar = false;
+    public bool $showPause = false;
+    public bool $showRemoval = false;
+    public string $pauseStart = '';
+    public string $pauseEnd = '';
+    public string $pauseReason = '';
     public string $periodNumber = '';
     public string $periodUnit = 'semester';
 
@@ -97,7 +106,7 @@ new #[Title('Editar estágio')] class extends Component
             'party' => array_replace(array_fill_keys(UpdateInternshipData::PARTY_FIELDS, ''), Arr::only($internship->granting_party_snapshot, UpdateInternshipData::PARTY_FIELDS)),
             'supervisor' => array_replace(['job_role' => '', 'phone' => '', 'email' => ''], Arr::only($internship->supervisor_snapshot, ['job_role', 'phone', 'email'])),
             'supervisor_qualification_id' => $internship->supervisor_snapshot['source_qualification_id'] ?? null,
-            'address' => $address->only(['street', 'number', 'neighborhood', 'zip_code', 'city_id']), 'change_reason' => '',
+            'address' => $address->only(['street', 'number', 'complement', 'neighborhood', 'zip_code', 'city_id']), 'change_reason' => '',
             'calendar_overrides' => app(InternshipCalendarOverrides::class)->values($internship)];
     }
 
@@ -115,7 +124,7 @@ new #[Title('Editar estágio')] class extends Component
     #[Computed]
     public function record(): Internship
     {
-        $internship = Internship::query()->with(['course', 'workplaceAddress.city'])->findOrFail($this->internshipId);
+        $internship = Internship::query()->with(['course', 'workplaceAddress.city', 'pauses' => fn ($query) => $query->orderBy('starts_at')->orderBy('id')])->findOrFail($this->internshipId);
         Gate::authorize('update', $internship);
 
         return $internship;
@@ -184,6 +193,12 @@ new #[Title('Editar estágio')] class extends Component
 
             return;
         }
+        if ($key === 'rules.supervisor_evaluation_weight' && (string) $value === '0') {
+            $this->values['rules']['very_good_value'] = '0';
+            $this->values['rules']['good_value'] = '0';
+            $this->values['rules']['satisfactory_value'] = '0';
+            $this->values['rules']['unsatisfactory_value'] = '0';
+        }
         $selectedId = is_int($value) || is_string($value) ? filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
         if (in_array($key, ['internship_type_id', 'granting_party_id', 'supervisor_affiliation_id'], true) && $selectedId === false) {
             unset($this->choices, $this->typeRules, $this->periodOptions);
@@ -209,7 +224,7 @@ new #[Title('Editar estágio')] class extends Component
                 $this->values['party'] = array_replace(array_fill_keys(UpdateInternshipData::PARTY_FIELDS, ''), Arr::only($snapshot, UpdateInternshipData::PARTY_FIELDS));
                 if (Gate::allows('updateAgreement', $this->record)) {
                     $address = (int) $value === $this->record->granting_party_id ? $this->record->workplaceAddress : $party->address;
-                    $this->values['address'] = $address->only(['street', 'number', 'neighborhood', 'zip_code', 'city_id']);
+                    $this->values['address'] = $address->only(['street', 'number', 'complement', 'neighborhood', 'zip_code', 'city_id']);
                     $this->selectedCityId = $address->city_id;
                     $this->citySelectionVersion++;
                 }
@@ -353,6 +368,54 @@ new #[Title('Editar estágio')] class extends Component
         $this->updateProjection();
     }
 
+    public function openPause(?int $id = null): void
+    {
+        Gate::authorize($id === null ? 'createPause' : 'managePauses', $this->record);
+        $this->resetValidation(['starts_at', 'ends_at', 'reason', 'internship_id', 'projected_end_date']);
+        $this->reset('pauseStart', 'pauseEnd', 'pauseReason');
+        $this->pauseId = $id;
+        if ($id !== null) {
+            $pause = $this->record->pauses()->findOrFail($id);
+            $this->pauseStart = $pause->starts_at->toDateString();
+            $this->pauseEnd = $pause->ends_at->toDateString();
+            $this->pauseReason = $pause->reason;
+        }
+        $this->showPause = true;
+    }
+
+    public function savePause(ManageInternship $manage): void
+    {
+        $updated = $manage->handle(Auth::user(), $this->record, $this->affiliationId, 'save_pause', [
+            'starts_at' => $this->pauseStart, 'ends_at' => $this->pauseEnd, 'reason' => trim($this->pauseReason),
+        ], $this->pauseId);
+        $this->expectedUpdatedAt = $updated->getRawOriginal('updated_at');
+        $this->showPause = false;
+        unset($this->record);
+        $this->updateProjection();
+        Flux::toast('Pausa salva. A situação e a previsão de término foram atualizadas.', variant: 'success');
+    }
+
+    public function confirmRemoval(int $id): void
+    {
+        Gate::authorize('managePauses', $this->record);
+        $this->record->pauses()->findOrFail($id);
+        $this->pauseToRemove = $id;
+        $this->resetValidation('projected_end_date');
+        $this->showRemoval = true;
+    }
+
+    public function removePause(ManageInternship $manage): void
+    {
+        abort_if($this->pauseToRemove === null, 422);
+        $updated = $manage->handle(Auth::user(), $this->record, $this->affiliationId, 'remove_pause', recordId: $this->pauseToRemove);
+        $this->expectedUpdatedAt = $updated->getRawOriginal('updated_at');
+        $this->showRemoval = false;
+        $this->pauseToRemove = null;
+        unset($this->record);
+        $this->updateProjection();
+        Flux::toast('Pausa removida. A situação e a previsão de término foram atualizadas.', variant: 'success');
+    }
+
     public function save(UpdateInternshipData $update): void
     {
         $this->values['address']['city_id'] = $this->selectedCityId;
@@ -391,7 +454,7 @@ new #[Title('Editar estágio')] class extends Component
             </div>
         </div>
         <flux:error name="internship" />
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-student-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-student-heading">
             <flux:heading id="edit-student-heading" size="lg" level="2">Discente</flux:heading>
             <div class="mt-5 grid items-start gap-5 sm:grid-cols-2">
                 <flux:input label="Discente" :value="$record->student_snapshot['name']" readonly />
@@ -400,7 +463,7 @@ new #[Title('Editar estágio')] class extends Component
                 <x-select wire:model="values.student_year_semester" :value="$values['student_year_semester']" label="Ano ou semestre" :options="$this->periodOptions" :error="$errors->first('student_year_semester')" placeholder="Selecione o ano ou semestre" required />
             </div>
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-data-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-data-heading">
             <flux:heading id="edit-data-heading" size="lg" level="2">Dados do estágio</flux:heading>
             <div class="mt-5 grid items-start gap-5 sm:grid-cols-2">
                 <x-select search-source="types" wire:model.live="values.internship_type_id" :value="$values['internship_type_id']" label="Tipo de estágio" :options="$choices['types']" :error="$errors->first('internship_type_id')" :disabled="! $canEditAgreement" searchable required />
@@ -408,9 +471,9 @@ new #[Title('Editar estágio')] class extends Component
                 <x-select search-source="advisors" wire:model.live="values.advisor_affiliation_id" :value="$values['advisor_affiliation_id']" label="Orientador" :options="$choices['advisors']" :error="$errors->first('advisor_affiliation_id')" searchable required />
                 <flux:input wire:model="values.co_advisor_name" error:name="co_advisor_name" label="Co-orientador (opcional)" maxlength="255" />
                 <flux:input wire:model="values.internship_sector" error:name="internship_sector" label="Setor ou área de atuação" maxlength="255" />
-                <flux:input wire:model="values.planned_start_date" error:name="planned_start_date" label="Início planejado" type="date" description:trailing="Escolha um dia com horas na jornada, sem feriado, pausa ou bloqueio de expediente." :readonly="! $canEditAgreement" required />
+                <flux:input wire:model.live="values.planned_start_date" error:name="planned_start_date" label="Início planejado" type="date" description:trailing="Escolha um dia com horas na jornada, sem feriado, pausa ou bloqueio de expediente." :readonly="! $canEditAgreement" required />
                 <flux:input label="Término previsto" :value="$hasProjectionChanges ? ($previewEndDate ? formatShort($previewEndDate) : 'Prévia pendente') : formatShort($record->projected_end_date)" description:trailing="Consulte o calendário para conferir a prévia. O término é atualizado ao salvar as alterações." readonly />
-                <flux:input wire:model="values.rules.required_hours" error:name="rules.required_hours" label="Carga horária exigida (horas)" type="number" min="1" step="1" required />
+                <flux:input wire:model.live.debounce.400ms="values.rules.required_hours" error:name="rules.required_hours" label="Carga horária exigida (horas)" type="number" min="1" step="1" required />
             </div>
             <div class="mt-5 space-y-3">
                 <flux:button type="button" variant="outline" icon="calendar-days" wire:click="previewCalendar" wire:loading.attr="disabled" wire:target="previewCalendar">Ver calendário do estágio</flux:button>
@@ -422,14 +485,14 @@ new #[Title('Editar estágio')] class extends Component
                         <div class="grid items-start gap-5 md:grid-cols-3">
                             <flux:input wire:model="values.rules.max_daily_hours" error:name="rules.max_daily_hours" label="Limite diário (horas)" type="number" min="6" max="24" step="1" required />
                             <flux:input wire:model="values.rules.max_weekly_hours" error:name="rules.max_weekly_hours" label="Limite semanal (horas)" type="number" min="30" max="40" step="1" required />
-                            <flux:input wire:model="values.rules.safety_margin_days" error:name="rules.safety_margin_days" label="Margem de segurança (dias corridos)" type="number" min="0" step="1" required />
+                            <flux:input wire:model.live.debounce.400ms="values.rules.safety_margin_days" error:name="rules.safety_margin_days" label="Margem de segurança (dias corridos)" type="number" min="0" step="1" required />
                         </div>
                         <div class="space-y-4">
-                            <div><flux:heading level="3">Pesos da avaliação</flux:heading><flux:text class="mt-1">A soma dos três pesos deve ser exatamente 10.</flux:text></div>
+                            <div><flux:heading level="3">Pesos da avaliação</flux:heading><flux:text class="mt-1">Informe pesos inteiros de 0 a 10. A soma dos três pesos deve ser exatamente 10. Peso 0 dispensa o componente na nota final.</flux:text></div>
                             <div class="grid items-start gap-5 md:grid-cols-3">
-                                <flux:input wire:model.live.debounce.400ms="values.rules.supervisor_evaluation_weight" error:name="rules.supervisor_evaluation_weight" label="Avaliação do supervisor" type="number" min="1" step="1" required />
-                                <flux:input wire:model="values.rules.report_weight" error:name="rules.report_weight" label="Relatório" type="number" min="1" step="1" required />
-                                <flux:input wire:model="values.rules.presentation_weight" error:name="rules.presentation_weight" label="Apresentação" type="number" min="1" step="1" required />
+                                <flux:input wire:model.live.debounce.400ms="values.rules.supervisor_evaluation_weight" error:name="rules.supervisor_evaluation_weight" label="Avaliação do supervisor" type="number" min="0" max="10" step="1" required />
+                                <flux:input wire:model="values.rules.report_weight" error:name="rules.report_weight" label="Relatório" type="number" min="0" max="10" step="1" required />
+                                <flux:input wire:model="values.rules.presentation_weight" error:name="rules.presentation_weight" label="Apresentação" type="number" min="0" max="10" step="1" required />
                             </div>
                         </div>
                         <div class="space-y-4">
@@ -457,7 +520,7 @@ new #[Title('Editar estágio')] class extends Component
                             <flux:error name="rules.allowed_academic_periods" />
                             <div class="flex flex-wrap gap-3">
                                 @forelse ($values['rules']['allowed_academic_periods'] ?? [] as $index => $period)
-                                    <div wire:key="internship-period-{{ $index }}-{{ $period }}" class="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 dark:border-zinc-700">
+                                    <div wire:key="internship-period-{{ $index }}-{{ $period }}" class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900">
                                         <span class="text-sm">{{ $period }}</span>
                                         <flux:button type="button" size="xs" variant="ghost" icon="x-mark" :aria-label="'Remover '.$period" wire:click="removeAcademicPeriod({{ $index }})" />
                                         <flux:error name="rules.allowed_academic_periods.{{ $index }}" />
@@ -472,7 +535,7 @@ new #[Title('Editar estágio')] class extends Component
             </div>
             <div class="mt-5"><flux:textarea wire:model="values.activities" error:name="activities" label="Atividades" maxlength="20000" rows="4" required /></div>
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-party-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-party-heading">
             <flux:heading id="edit-party-heading" size="lg" level="2">Parte concedente</flux:heading>
             <flux:text class="mt-1">Os dados abaixo pertencem a este estágio. O cadastro da concedente permanece preservado.</flux:text>
             <div class="mt-5 grid items-start gap-5 sm:grid-cols-2">
@@ -489,7 +552,7 @@ new #[Title('Editar estágio')] class extends Component
                 <flux:input wire:model="values.party.credentialing_process_number" error:name="party.credentialing_process_number" label="Processo de credenciamento" maxlength="100" />
             </div>
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-workplace-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-workplace-heading">
             <flux:heading id="edit-workplace-heading" size="lg" level="2">Local de estágio</flux:heading>
             @if ($canEditAgreement)
                 <x-address.form-fields :values="$values['address']" :selected-city-id="$selectedCityId" :campus-id="$record->course->campus_id" :selection-key="'internship-workplace-'.$citySelectionVersion" :city-message="$cityLookupMessage" :cep-lookup-changes="$this->cepLookupPreviewChanges()" />
@@ -499,11 +562,12 @@ new #[Title('Editar estágio')] class extends Component
                     <flux:input wire:model="values.address.zip_code" error:name="address.zip_code" label="CEP" maxlength="10" required />
                     <flux:input wire:model="values.address.street" error:name="address.street" label="Logradouro" maxlength="255" required />
                     <flux:input wire:model="values.address.number" error:name="address.number" label="Número" maxlength="255" required />
+                    <flux:input wire:model="values.address.complement" error:name="address.complement" label="Complemento (opcional)" maxlength="255" placeholder="Apto, sala, bloco…" />
                     <flux:input wire:model="values.address.neighborhood" error:name="address.neighborhood" label="Bairro" maxlength="255" required />
                 </div>
             @endif
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-supervisor-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-supervisor-heading">
             <flux:heading id="edit-supervisor-heading" size="lg" level="2">Supervisor</flux:heading>
             <div class="mt-5 grid items-start gap-5 sm:grid-cols-2">
                 <x-select search-source="supervisors" wire:model.live="values.supervisor_affiliation_id" :value="$values['supervisor_affiliation_id']" label="Supervisor" :options="$choices['supervisors']" :error="$errors->first('supervisor_affiliation_id')" searchable required />
@@ -516,23 +580,23 @@ new #[Title('Editar estágio')] class extends Component
                 <div class="mt-5"><flux:textarea wire:model="values.change_reason" error:name="change_reason" label="Motivo da substituição de orientador ou supervisor" maxlength="1000" rows="2" required /></div>
             @endif
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-schedule-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-schedule-heading">
             <flux:heading id="edit-schedule-heading" size="lg" level="2">Jornada semanal</flux:heading>
             <flux:text class="mt-1">Limites deste estágio: {{ $typeRules['max_daily_hours'] ?? '—' }} h por dia e {{ $typeRules['max_weekly_hours'] ?? '—' }} h por semana. Margem de {{ $typeRules['safety_margin_days'] ?? '—' }} dias corridos.</flux:text>
-            @if (! $canEditAgreement)<flux:text class="mt-2">A jornada formalizada é preservada. As pausas podem ser gerenciadas nos detalhes do estágio.</flux:text>@endif
+            @if (! $canEditAgreement)<flux:text class="mt-2">A jornada formalizada é preservada. Pausas adicionais podem ser registradas abaixo.</flux:text>@endif
             <div class="mt-5 grid items-start gap-5 sm:grid-cols-4 lg:grid-cols-7">
                 @foreach (['sunday' => 'Domingo', 'monday' => 'Segunda', 'tuesday' => 'Terça', 'wednesday' => 'Quarta', 'thursday' => 'Quinta', 'friday' => 'Sexta', 'saturday' => 'Sábado'] as $day => $label)
-                    <div wire:key="edit-hours-{{ $day }}"><flux:input wire:model="values.weekly_hours.{{ $day }}" error:name="weekly_hours.{{ $day }}" :label="$label" type="number" min="0" :max="$typeRules['max_daily_hours'] ?? 24" :readonly="! $canEditAgreement" required /></div>
+                    <div wire:key="edit-hours-{{ $day }}"><flux:input wire:model.live.debounce.400ms="values.weekly_hours.{{ $day }}" error:name="weekly_hours.{{ $day }}" :label="$label" type="number" min="0" :max="$typeRules['max_daily_hours'] ?? 24" :readonly="! $canEditAgreement" required /></div>
                 @endforeach
             </div>
             <flux:error name="weekly_hours" />
             <div class="mt-6 space-y-4">
                 <flux:heading level="3">Pausas previstas na abertura</flux:heading>
                 @foreach ($values['planned_pauses'] as $index => $pause)
-                    <div wire:key="edit-planned-pause-{{ $index }}" class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                    <div wire:key="edit-planned-pause-{{ $index }}" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                         <div class="grid items-start gap-5 sm:grid-cols-2">
-                            <flux:input wire:model="values.planned_pauses.{{ $index }}.starts_at" error:name="planned_pauses.{{ $index }}.starts_at" type="date" label="Início da pausa" :readonly="! $canEditAgreement" required />
-                            <flux:input wire:model="values.planned_pauses.{{ $index }}.ends_at" error:name="planned_pauses.{{ $index }}.ends_at" type="date" label="Fim da pausa" :readonly="! $canEditAgreement" required />
+                            <flux:input wire:model.live="values.planned_pauses.{{ $index }}.starts_at" error:name="planned_pauses.{{ $index }}.starts_at" type="date" label="Início da pausa" :readonly="! $canEditAgreement" required />
+                            <flux:input wire:model.live="values.planned_pauses.{{ $index }}.ends_at" error:name="planned_pauses.{{ $index }}.ends_at" type="date" label="Fim da pausa" :readonly="! $canEditAgreement" required />
                             <div class="sm:col-span-2"><flux:textarea wire:model="values.planned_pauses.{{ $index }}.reason" error:name="planned_pauses.{{ $index }}.reason" label="Motivo" maxlength="1000" rows="2" :readonly="! $canEditAgreement" required /></div>
                         </div>
                         @if ($canEditAgreement)<flux:button type="button" variant="outline" icon="trash" wire:click="removePlannedPause({{ $index }})">Remover pausa prevista</flux:button>@endif
@@ -542,8 +606,24 @@ new #[Title('Editar estágio')] class extends Component
                 <flux:error name="planned_pauses" />
                 @if ($canEditAgreement)<flux:button type="button" variant="outline" icon="plus" wire:click="addPlannedPause" :disabled="count($values['planned_pauses']) >= InternshipPlannedPauses::MAX_PERIODS">Adicionar pausa prevista</flux:button>@endif
             </div>
+            @if (auth()->user()->can('createPause', $record) || $record->pauses->isNotEmpty())
+                <div class="mt-6 space-y-4 border-t border-zinc-200 pt-6 dark:border-zinc-700">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <flux:heading level="3">Pausas registradas</flux:heading>
+                        @can('createPause', $record)<flux:button type="button" variant="outline" icon="plus" wire:click="openPause">Registrar pausa</flux:button>@endcan
+                    </div>
+                    @forelse ($record->pauses as $pause)
+                        <div wire:key="edit-registered-pause-{{ $pause->id }}" class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+                            <div><flux:heading level="4">{{ formatShort($pause->starts_at) }} a {{ formatShort($pause->ends_at) }}</flux:heading><flux:text class="mt-1 whitespace-pre-line">{{ $pause->reason }}</flux:text></div>
+                            @can('managePauses', $record)<div class="flex flex-wrap gap-2"><flux:button type="button" size="sm" icon="pencil-square" wire:click="openPause({{ $pause->id }})">Editar</flux:button><flux:button type="button" size="sm" variant="danger" icon="trash" wire:click="confirmRemoval({{ $pause->id }})">Remover</flux:button></div>@endcan
+                        </div>
+                    @empty
+                        <flux:text>Nenhuma pausa adicional registrada.</flux:text>
+                    @endforelse
+                </div>
+            @endif
         </section>
-        <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-overrides-heading">
+        <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-overrides-heading">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <flux:heading id="edit-overrides-heading" size="lg" level="2">Exceções do calendário</flux:heading>
                 @can('manageCalendar', $record)<flux:button type="button" variant="outline" icon="plus" wire:click="addCalendarOverride" :disabled="count($values['calendar_overrides']) >= 3661">Adicionar exceção</flux:button>@endcan
@@ -551,13 +631,13 @@ new #[Title('Editar estágio')] class extends Component
             <flux:text>Libere ou bloqueie uma data deste estágio. A liberação respeita a jornada e as pausas. Registre recessos e fechamentos como pausas. As exceções entram na prévia do calendário e são gravadas junto com Salvar alterações.</flux:text>
             <flux:error name="calendar_overrides" />
             @forelse ($values['calendar_overrides'] as $index => $override)
-                <div wire:key="edit-override-{{ $override['id'] ?? 'new-'.$index }}" class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                <div wire:key="edit-override-{{ $override['id'] ?? 'new-'.$index }}" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                     <div class="grid items-start gap-5 sm:grid-cols-2">
-                        <flux:input wire:model="values.calendar_overrides.{{ $index }}.date" error:name="calendar_overrides.{{ $index }}.date" type="date" label="Data da exceção" :readonly="! $canManageCalendar" required />
+                        <flux:input wire:model.live="values.calendar_overrides.{{ $index }}.date" error:name="calendar_overrides.{{ $index }}.date" type="date" label="Data da exceção" :readonly="! $canManageCalendar" required />
                         <flux:field>
                             <flux:label>Expediente</flux:label>
                             <div class="flex min-h-10 items-center">
-                                <flux:checkbox wire:model="values.calendar_overrides.{{ $index }}.is_working_day" error:name="calendar_overrides.{{ $index }}.is_working_day" label="Liberar expediente nesta data" :disabled="! $canManageCalendar" />
+                                <flux:checkbox wire:model.live="values.calendar_overrides.{{ $index }}.is_working_day" error:name="calendar_overrides.{{ $index }}.is_working_day" label="Liberar expediente nesta data" :disabled="! $canManageCalendar" />
                             </div>
                         </flux:field>
                         <flux:text class="sm:col-span-2">Desmarcado: bloquear expediente. Marcado: liberar o feriado, mantendo a jornada e as pausas.</flux:text>
@@ -572,7 +652,7 @@ new #[Title('Editar estágio')] class extends Component
                 <flux:text>Nenhuma exceção registrada.</flux:text>
             @endforelse
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-remuneration-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-remuneration-heading">
             <flux:heading id="edit-remuneration-heading" size="lg" level="2">Remuneração</flux:heading>
             <div class="mt-5"><flux:switch align="left" wire:model.live="values.is_remunerated" error:name="is_remunerated" label="Estágio remunerado" /></div>
             @if ($values['is_remunerated'])
@@ -582,7 +662,7 @@ new #[Title('Editar estágio')] class extends Component
                 </div>
             @endif
         </section>
-        <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="edit-observations-heading">
+        <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="edit-observations-heading">
             <flux:heading id="edit-observations-heading" size="lg" level="2">Observações</flux:heading>
             <div class="mt-5"><flux:textarea wire:model="values.observations" error:name="observations" label="Observações do estágio" maxlength="10000" rows="4" /></div>
         </section>
@@ -592,4 +672,19 @@ new #[Title('Editar estágio')] class extends Component
         </div>
     </form>
     <x-internship-calendar-preview wire:model.self="showCalendar" :result="$calendarResult" :editing="true" />
+    <flux:modal wire:model.self="showPause" class="md:w-lg">
+        <form wire:submit="savePause" class="flex flex-col gap-6" data-unsaved-changes="dialog-savePause" data-unsaved-models='["pauseStart", "pauseEnd", "pauseReason"]' data-unsaved-actions='["savePause"]'>
+            <flux:heading size="lg" level="2">{{ $pauseId === null ? 'Registrar pausa' : 'Editar pausa' }}</flux:heading>
+            <flux:input type="date" wire:model="pauseStart" label="Início da pausa" required /><flux:error name="starts_at" />
+            <flux:input type="date" wire:model="pauseEnd" label="Último dia da pausa" required /><flux:error name="ends_at" />
+            <flux:textarea wire:model="pauseReason" label="Motivo" maxlength="1000" required /><flux:error name="reason" /><flux:error name="internship_id" /><flux:error name="projected_end_date" />
+            <div class="flex flex-wrap justify-end gap-3"><flux:button type="button" variant="outline" wire:click="$set('showPause', false)">Cancelar</flux:button><flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="savePause">Salvar pausa</flux:button></div>
+        </form>
+    </flux:modal>
+    <flux:modal wire:model.self="showRemoval" class="md:w-md">
+        <form wire:submit="removePause" class="flex flex-col gap-6">
+            <flux:heading size="lg" level="2">Remover pausa</flux:heading><flux:text>O período voltará a contar conforme a jornada e o calendário. A remoção permanecerá no histórico.</flux:text><flux:error name="projected_end_date" />
+            <div class="flex flex-wrap justify-end gap-3"><flux:button type="button" variant="outline" wire:click="$set('showRemoval', false)">Cancelar</flux:button><flux:button type="submit" variant="danger" icon="trash" wire:loading.attr="disabled" wire:target="removePause">Remover pausa</flux:button></div>
+        </form>
+    </flux:modal>
 </div>

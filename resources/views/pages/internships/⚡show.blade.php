@@ -29,18 +29,14 @@ new #[Title('Detalhes do estágio')] class extends Component
 
     #[Locked] public int $internshipId;
     #[Locked] public int $affiliationId;
-    #[Locked] public ?int $pauseId = null;
-    #[Locked] public ?int $pauseToRemove = null;
-    public bool $showPause = false;
-    public bool $showRemoval = false;
     public bool $showCalendar = false;
+    public bool $showRecalculate = false;
+    public string $calcStartDate = '';
+    public string $remainingHours = '';
     /** @var array<string, mixed>|null */
     #[Locked] public ?array $calendarResult = null;
     public ?string $reportGrade = null;
     public ?string $presentationGrade = null;
-    public string $pauseStart = '';
-    public string $pauseEnd = '';
-    public string $pauseReason = '';
 
     public function mount(Internship $internship, StudentInternshipContext $context): void
     {
@@ -129,46 +125,26 @@ new #[Title('Detalhes do estágio')] class extends Component
         Flux::toast('Avaliação solicitada. O aviso ao supervisor foi enfileirado para envio por e-mail.', variant: 'success');
     }
 
-    public function openPause(?int $id = null): void
+    public function openRecalculate(): void
     {
-        Gate::authorize($id === null ? 'createPause' : 'managePauses', $this->record);
+        Gate::authorize('manageCalendar', $this->record);
+        $this->resetValidation(['calc_start_date', 'remaining_hours', 'projected_end_date']);
+        $this->calcStartDate = now(config('app.timezone'))->toDateString();
+        $this->remainingHours = '';
+        $this->showRecalculate = true;
+    }
+
+    public function recalculateRemaining(ManageInternship $manage): void
+    {
+        Gate::authorize('manageCalendar', $this->record);
+        $internship = $manage->handle(Auth::user(), $this->record, $this->affiliationId, 'recalculate_remaining', [
+            'calc_start_date' => $this->calcStartDate,
+            'remaining_hours' => $this->remainingHours,
+        ]);
+        $this->showRecalculate = false;
+        unset($this->record, $this->activityHistory);
         $this->resetValidation();
-        $this->reset('pauseStart', 'pauseEnd', 'pauseReason');
-        $this->pauseId = $id;
-        if ($id !== null) {
-            $pause = $this->record->pauses()->findOrFail($id);
-            $this->pauseStart = $pause->starts_at->toDateString();
-            $this->pauseEnd = $pause->ends_at->toDateString();
-            $this->pauseReason = $pause->reason;
-        }
-        $this->showPause = true;
-    }
-
-    public function savePause(ManageInternship $manage): void
-    {
-        $manage->handle(Auth::user(), $this->record, $this->affiliationId, 'save_pause', [
-            'starts_at' => $this->pauseStart, 'ends_at' => $this->pauseEnd, 'reason' => trim($this->pauseReason),
-        ], $this->pauseId);
-        $this->showPause = false;
-        $this->saved('Pausa salva. A situação e a previsão de término foram atualizadas.');
-    }
-
-    public function confirmRemoval(int $id): void
-    {
-        Gate::authorize('managePauses', $this->record);
-        $this->record->pauses()->findOrFail($id);
-        $this->pauseToRemove = $id;
-        $this->resetValidation();
-        $this->showRemoval = true;
-    }
-
-    public function removePause(ManageInternship $manage): void
-    {
-        abort_if($this->pauseToRemove === null, 422);
-        $manage->handle(Auth::user(), $this->record, $this->affiliationId, 'remove_pause', recordId: $this->pauseToRemove);
-        $this->showRemoval = false;
-        $this->pauseToRemove = null;
-        $this->saved('Pausa removida. A situação e a previsão de término foram atualizadas.');
+        Flux::toast('Data de término recalculada para '.formatShort($internship->projected_end_date).'.', variant: 'success');
     }
 
     public function openCalendar(PreviewInternshipCalendar $preview): void
@@ -247,7 +223,7 @@ new #[Title('Detalhes do estágio')] class extends Component
     @endif
     @if ($this->isOffice || $this->isStudent)
     <livewire:internships.lifecycle :internship-id="$internshipId" :key="'internship-lifecycle-'.$internshipId.'-'.$record->status->value" @internship-updated="$refresh" />
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="internship-data-heading">
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="internship-data-heading">
         <flux:heading id="internship-data-heading" size="lg" level="2">Dados do estágio</flux:heading>
         <dl class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Matrícula</dt><dd class="mt-1 text-sm text-zinc-900 dark:text-white">{{ $record->student_snapshot['registration_number'] ?? 'Não informada' }}</dd></div>
@@ -265,27 +241,30 @@ new #[Title('Detalhes do estágio')] class extends Component
         </dl>
         <div><flux:heading level="3">Atividades</flux:heading><flux:text class="mt-2 whitespace-pre-line">{{ $record->activities }}</flux:text></div>
         @if ($record->workplaceAddress)
-            <div><flux:heading level="3">Local de estágio registrado</flux:heading><flux:text class="mt-2">{{ $record->workplaceAddress->street }}, {{ $record->workplaceAddress->number }} · {{ $record->workplaceAddress->city?->name }} / {{ $record->workplaceAddress->city?->state?->value }}</flux:text></div>
+            <div><flux:heading level="3">Local de estágio registrado</flux:heading><flux:text class="mt-2">{{ $record->workplaceAddress->streetLine() }} · {{ $record->workplaceAddress->city?->name }} / {{ $record->workplaceAddress->city?->state?->value }}</flux:text></div>
         @endif
         @if ($this->isOffice)
         <div class="flex flex-wrap gap-3">
             <flux:button icon="calendar-days" wire:click="openCalendar" wire:loading.attr="disabled" wire:target="openCalendar">Ver calendário do estágio</flux:button>
+            @can('manageCalendar', $record)
+                <flux:button icon="calculator" wire:click="openRecalculate" wire:loading.attr="disabled" wire:target="openRecalculate">Recalcular data de término</flux:button>
+            @endcan
         </div>
         <flux:error name="projected_end_date" />
         <flux:error name="city_id" />
         @endif
     </section>
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="schedule-heading">
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="schedule-heading">
         <flux:heading id="schedule-heading" size="lg" level="2">Jornada registrada</flux:heading>
         <flux:text>A jornada inicial e as vigências já formalizadas são preservadas. Pausas suspendem o cômputo de horas.</flux:text>
         <flux:heading level="3">Jornada inicial desde {{ formatShort($record->planned_start_date) }}{{ $record->workSchedules->first()?->starts_on ? ' até '.formatShort($record->workSchedules->first()->starts_on->copy()->subDay()) : '' }}</flux:heading>
         <div class="grid gap-3 sm:grid-cols-4 lg:grid-cols-7">
             @foreach (['sunday' => 'Domingo', 'monday' => 'Segunda', 'tuesday' => 'Terça', 'wednesday' => 'Quarta', 'thursday' => 'Quinta', 'friday' => 'Sexta', 'saturday' => 'Sábado'] as $day => $label)
-                <div wire:key="initial-{{ $day }}" class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"><flux:text>{{ $label }}</flux:text><span class="font-semibold">{{ $record->weekly_hours[$day] }} h</span></div>
+                <div wire:key="initial-{{ $day }}" class="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900"><flux:text>{{ $label }}</flux:text><span class="font-semibold">{{ $record->weekly_hours[$day] }} h</span></div>
             @endforeach
         </div>
         @foreach ($record->workSchedules as $schedule)
-            <div wire:key="schedule-{{ $schedule->id }}" class="space-y-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+            <div wire:key="schedule-{{ $schedule->id }}" class="space-y-2 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
                 <flux:heading level="3">Vigência de {{ formatShort($schedule->starts_on) }} {{ $schedule->ends_on ? 'a '.formatShort($schedule->ends_on) : 'em diante' }}</flux:heading>
                 <flux:text>{{ collect($schedule->weekly_hours)->map(fn ($hours, $day) => ['sunday' => 'Dom', 'monday' => 'Seg', 'tuesday' => 'Ter', 'wednesday' => 'Qua', 'thursday' => 'Qui', 'friday' => 'Sex', 'saturday' => 'Sáb'][$day].': '.$hours.' h')->implode(' · ') }}</flux:text>
                 <flux:text size="sm">Formalizada pelo aditivo nº {{ $schedule->generated_document_id }}.</flux:text>
@@ -293,40 +272,40 @@ new #[Title('Detalhes do estágio')] class extends Component
         @endforeach
     </section>
     @if ($this->isOffice)
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="administrative-heading">
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="administrative-heading">
         <flux:heading id="administrative-heading" size="lg" level="2">Dados administrativos</flux:heading>
         <flux:text class="whitespace-pre-line">{{ $record->observations ?? 'Sem observações.' }}</flux:text>
     </section>
     @endif
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="pauses-heading">
-        <div class="flex flex-wrap items-center justify-between gap-3"><flux:heading id="pauses-heading" size="lg" level="2">Pausas</flux:heading>@can('createPause', $record)<flux:button variant="primary" icon="plus" wire:click="openPause">Registrar pausa</flux:button>@endcan</div>
+    @if (filled($record->planned_pauses) || $record->pauses->isNotEmpty())
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="pauses-heading">
+        <flux:heading id="pauses-heading" size="lg" level="2">Pausas</flux:heading>
         @foreach ($record->planned_pauses ?? [] as $key => $pause)
-            <div wire:key="planned-pause-{{ $key }}" class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700"><flux:badge size="sm">Prevista na abertura</flux:badge><flux:text class="mt-2">{{ formatShort($pause['starts_at']) }} a {{ formatShort($pause['ends_at']) }} · {{ $pause['reason'] }}</flux:text></div>
+            <div wire:key="planned-pause-{{ $key }}" class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"><flux:badge size="sm">Prevista na abertura</flux:badge><flux:text class="mt-2">{{ formatShort($pause['starts_at']) }} a {{ formatShort($pause['ends_at']) }} · {{ $pause['reason'] }}</flux:text></div>
         @endforeach
-        @forelse ($record->pauses as $pause)
-            <div wire:key="pause-{{ $pause->id }}" class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
-                <div><flux:heading level="3">{{ formatShort($pause->starts_at) }} a {{ formatShort($pause->ends_at) }}</flux:heading><flux:text class="mt-2 whitespace-pre-line">{{ $pause->reason }}</flux:text></div>
-                @can('managePauses', $record)<div class="flex flex-wrap gap-2"><flux:button size="sm" icon="pencil-square" wire:click="openPause({{ $pause->id }})">Editar</flux:button><flux:button size="sm" variant="danger" icon="trash" wire:click="confirmRemoval({{ $pause->id }})">Remover</flux:button></div>@endcan
+        @foreach ($record->pauses as $pause)
+            <div wire:key="pause-{{ $pause->id }}" class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
+                <flux:heading level="3">{{ formatShort($pause->starts_at) }} a {{ formatShort($pause->ends_at) }}</flux:heading>
+                <flux:text class="mt-2 whitespace-pre-line">{{ $pause->reason }}</flux:text>
             </div>
-        @empty
-            <flux:text>Nenhuma pausa adicional registrada.</flux:text>
-        @endforelse
+        @endforeach
     </section>
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="overrides-heading">
+    @endif
+    @if ($record->calendarOverrides->isNotEmpty())
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="overrides-heading">
         <flux:heading id="overrides-heading" size="lg" level="2">Exceções do calendário</flux:heading>
-        @forelse ($record->calendarOverrides as $override)
-            <div wire:key="override-{{ $override->id }}" class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+        @foreach ($record->calendarOverrides as $override)
+            <div wire:key="override-{{ $override->id }}" class="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
                 <div><flux:heading level="3">{{ formatShort($override->date) }} · {{ $override->is_working_day ? 'Expediente liberado' : 'Expediente bloqueado' }}</flux:heading><flux:text class="mt-2 whitespace-pre-line">{{ $override->reason }}</flux:text></div>
             </div>
-        @empty
-            <flux:text>Nenhuma exceção registrada.</flux:text>
-        @endforelse
+        @endforeach
     </section>
+    @endif
     @elseif (! $this->isTeachingDirection)
         <x-internships.academic-details :internship="$record" :weights="$this->gradeWeights" />
         @include('pages.internships.partials.grades', ['internship' => $record, 'weights' => $this->gradeWeights])
     @else
-        <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="summary-heading">
+        <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="summary-heading">
             <flux:heading id="summary-heading" size="lg" level="2">Acompanhamento do estágio</flux:heading>
             <dl class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ([
@@ -355,10 +334,10 @@ new #[Title('Detalhes do estágio')] class extends Component
         <livewire:internships.calculation-history :internship-id="$internshipId" :key="'calculation-history-'.$internshipId" />
     @endcan
     @if ($this->isOffice)
-        <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="evaluations-heading">
+        <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="evaluations-heading">
             <flux:heading id="evaluations-heading" size="lg" level="2">Avaliações do supervisor</flux:heading>
             @forelse ($record->supervisorEvaluations as $evaluation)
-                <div wire:key="internship-evaluation-{{ $evaluation->id }}" class="space-y-5 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                <div wire:key="internship-evaluation-{{ $evaluation->id }}" class="space-y-5 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                     <x-internships.supervisor-evaluation :internship="$record" :evaluation="$evaluation" :weights="$this->gradeWeights" />
                     @can('view', $evaluation)
                         <flux:button :href="route('supervisor-evaluations.show', $evaluation)" wire:navigate>Consultar avaliação</flux:button>
@@ -371,7 +350,7 @@ new #[Title('Detalhes do estágio')] class extends Component
     @else
         @can('viewSupervisorEvaluation', $record)
             @if ($record->currentSupervisorEvaluation?->status === \App\Enums\EvaluationStatus::Approved && $record->currentSupervisorEvaluation->internship_id === $record->id)
-                <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="evaluations-heading">
+                <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="evaluations-heading">
                     <flux:heading id="evaluations-heading" size="lg" level="2">Avaliação do supervisor</flux:heading>
                     <x-internships.supervisor-evaluation :internship="$record" :evaluation="$record->currentSupervisorEvaluation" :weights="$this->gradeWeights" />
                 </section>
@@ -383,20 +362,22 @@ new #[Title('Detalhes do estágio')] class extends Component
     @endcan
     @if ($this->isOffice)
     <x-internship-calendar-preview wire:model.self="showCalendar" :result="$calendarResult" />
-    <flux:modal wire:model.self="showPause" class="md:w-lg">
-        <form wire:submit="savePause" class="flex flex-col gap-6" data-unsaved-changes="dialog-savePause" data-unsaved-models='["pauseStart", "pauseEnd", "pauseReason"]' data-unsaved-actions='["savePause"]'>
-            <flux:heading size="lg" level="2">{{ $pauseId === null ? 'Registrar pausa' : 'Editar pausa' }}</flux:heading>
-            <flux:input type="date" wire:model="pauseStart" label="Início da pausa" required /><flux:error name="starts_at" />
-            <flux:input type="date" wire:model="pauseEnd" label="Último dia da pausa" required /><flux:error name="ends_at" />
-            <flux:textarea wire:model="pauseReason" label="Motivo" maxlength="1000" required /><flux:error name="reason" /><flux:error name="internship_id" /><flux:error name="projected_end_date" />
-            <div class="flex flex-wrap justify-end gap-3"><flux:button type="button" variant="outline" wire:click="$set('showPause', false)">Cancelar</flux:button><flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="savePause">Salvar pausa</flux:button></div>
+    @can('manageCalendar', $record)
+    <flux:modal wire:model.self="showRecalculate" class="md:w-lg">
+        <form wire:submit="recalculateRemaining" class="flex flex-col gap-6">
+            <div>
+                <flux:heading size="lg" level="2">Recalcular data de término</flux:heading>
+                <flux:text class="mt-2">Informe quantas horas faltam e quando começa o novo período. O cálculo considera somente esse novo período, respeitando a jornada vigente, feriados, pausas e exceções do calendário.</flux:text>
+            </div>
+            <flux:input type="date" wire:model="calcStartDate" label="Início do novo período" required error:name="calc_start_date" />
+            <flux:input type="number" wire:model="remainingHours" label="Horas restantes" min="1" :max="(int) ($record->internship_type_snapshot['rules']['required_hours'] ?? $record->internshipType?->required_hours ?? 0) ?: null" step="1" required error:name="remaining_hours" />
+            <flux:error name="projected_end_date" />
+            <div class="flex flex-wrap justify-end gap-3">
+                <flux:button type="button" variant="outline" wire:click="$set('showRecalculate', false)">Cancelar</flux:button>
+                <flux:button type="submit" variant="primary" icon="calculator" wire:loading.attr="disabled" wire:target="recalculateRemaining">Recalcular e atualizar</flux:button>
+            </div>
         </form>
     </flux:modal>
-    <flux:modal wire:model.self="showRemoval" class="md:w-md">
-        <form wire:submit="removePause" class="flex flex-col gap-6">
-            <flux:heading size="lg" level="2">Remover pausa</flux:heading><flux:text>O período voltará a contar conforme a jornada e o calendário. A remoção permanecerá no histórico.</flux:text><flux:error name="projected_end_date" />
-            <div class="flex flex-wrap justify-end gap-3"><flux:button type="button" variant="outline" wire:click="$set('showRemoval', false)">Cancelar</flux:button><flux:button type="submit" variant="danger" icon="trash" wire:loading.attr="disabled" wire:target="removePause">Remover pausa</flux:button></div>
-        </form>
-    </flux:modal>
+    @endcan
     @endif
 </div>

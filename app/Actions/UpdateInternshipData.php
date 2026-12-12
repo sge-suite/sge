@@ -17,6 +17,7 @@ use App\Models\SupervisorQualification;
 use App\Models\User;
 use App\Support\InternshipCalendarOverrides;
 use App\Support\InternshipEndDateCalculator;
+use App\Support\InternshipMinimumAge;
 use App\Support\InternshipPlannedPauses;
 use App\Support\InternshipRequestSnapshots;
 use App\Support\StudentInternshipContext;
@@ -89,7 +90,7 @@ class UpdateInternshipData
             'is_remunerated' => ['required', 'boolean'],
             'grant_value' => [Rule::requiredIf((bool) ($data['is_remunerated'] ?? false)), 'nullable', 'numeric', 'gt:0', 'max:99999999.99', 'decimal:0,2'],
             'transportation_allowance' => ['nullable', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
-            'address' => ['required', 'array:city_id,street,number,neighborhood,zip_code'],
+            'address' => ['required', 'array:city_id,street,number,complement,neighborhood,zip_code'],
             'party' => ['required', 'array:'.implode(',', self::PARTY_FIELDS)],
             'supervisor' => ['required', 'array:job_role,phone,email'],
             'supervisor.job_role' => ['required', 'string', 'max:255'],
@@ -111,7 +112,7 @@ class UpdateInternshipData
             $rules[$field] = ['prohibited'];
         }
         $values = Validator::make($data, $rules, attributes: $this->internshipFieldLabels() + [
-            'address.city_id' => 'cidade', 'address.street' => 'logradouro', 'address.number' => 'número',
+            'address.city_id' => 'cidade', 'address.street' => 'logradouro', 'address.number' => 'número', 'address.complement' => 'complemento',
             'address.neighborhood' => 'bairro', 'address.zip_code' => 'CEP', 'party.name' => 'nome da concedente',
             'party.email' => 'e-mail da concedente', 'party.phone' => 'telefone da concedente',
             'supervisor.job_role' => 'cargo do supervisor', 'supervisor.phone' => 'telefone do supervisor', 'supervisor.email' => 'e-mail do supervisor',
@@ -190,10 +191,17 @@ class UpdateInternshipData
         }
         $oldAcademicPeriod = $internship->student_snapshot['student_year_semester'] ?? null;
         $internship->student_snapshot = array_replace($internship->student_snapshot, ['student_year_semester' => $values['student_year_semester']]);
+        $studentBirthDate = $internship->student_snapshot['birth_date'] ?? $internship->studentAffiliation?->user?->personalData?->birth_date?->toDateString();
+        app(InternshipMinimumAge::class)->validate(is_string($studentBirthDate) ? $studentBirthDate : null, $values['planned_start_date']);
         $this->plannedPauses->validate($values['planned_pauses'] ?? [], $values['planned_start_date'], complete: true);
         if (($values['planned_pauses'] ?? []) === [] && $internship->planned_pauses === null) {
             $values['planned_pauses'] = null;
         }
+        $originalStartDate = $internship->planned_start_date?->toDateString();
+        $originalWeeklyHours = $internship->weekly_hours;
+        $originalPlannedPauses = $internship->planned_pauses ?? [];
+        $originalRequiredHours = $internship->internship_type_snapshot['rules']['required_hours'] ?? null;
+        $originalSafetyMarginDays = $internship->internship_type_snapshot['rules']['safety_margin_days'] ?? null;
         $calendarChanged = (int) $values['address']['city_id'] !== $address->city_id;
         $addressData = $values['address'];
         $addressData['city_id'] = (int) $addressData['city_id'];
@@ -218,7 +226,12 @@ class UpdateInternshipData
             }
             $overridesChanged = $this->overrides->sync($internship, $overrides);
         }
-        if ($recalculate || $calendarChanged || $overridesChanged || $internship->isDirty(['internship_type_snapshot', 'planned_start_date', 'weekly_hours', 'planned_pauses'])) {
+        $scheduleFactorsChanged = $internship->planned_start_date?->toDateString() !== $originalStartDate
+            || $internship->weekly_hours != $originalWeeklyHours
+            || ($internship->planned_pauses ?? []) != $originalPlannedPauses
+            || ($internship->internship_type_snapshot['rules']['required_hours'] ?? null) != $originalRequiredHours
+            || ($internship->internship_type_snapshot['rules']['safety_margin_days'] ?? null) != $originalSafetyMarginDays;
+        if ($recalculate || $calendarChanged || $overridesChanged || $scheduleFactorsChanged || $internship->isDirty(['internship_type_snapshot', 'planned_start_date', 'weekly_hours', 'planned_pauses'])) {
             $internship->endDateCalculation = $this->project->details($internship,
                 validateStartDate: Gate::forUser($actor)->allows('updateAgreement', $internship));
             $internship->projected_end_date = $internship->endDateCalculation['projected_end_date'];

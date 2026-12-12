@@ -19,14 +19,14 @@ class ManageInternship
 {
     public function __construct(private StudentInternshipContext $context, private CauserResolver $causerResolver, private ProjectInternshipEndDate $project, private SyncInternshipExecutionStatus $sync) {}
 
-    /** @param array{observations?: ?string, starts_at?: string, ends_at?: string, reason?: string, date?: string, is_working_day?: bool} $data */
+    /** @param array{observations?: ?string, starts_at?: string, ends_at?: string, reason?: string, date?: string, is_working_day?: bool, calc_start_date?: string, remaining_hours?: int|string} $data */
     public function handle(User $actor, Internship $target, int $expectedAffiliationId, string $operation, array $data = [], ?int $recordId = null): Internship
     {
         $ability = match ($operation) {
             'update' => 'update',
             'save_pause' => $recordId === null ? 'createPause' : 'managePauses',
             'remove_pause' => 'managePauses',
-            'save_override', 'recalculate' => 'manageCalendar',
+            'save_override', 'recalculate', 'recalculate_remaining' => 'manageCalendar',
             default => abort(404),
         };
         Gate::forUser($actor)->authorize($ability, $target);
@@ -60,6 +60,32 @@ class ManageInternship
                     $pause->fill($values)->save();
                 } elseif ($operation === 'remove_pause') {
                     $internship->pauses()->lockForUpdate()->findOrFail($recordId)->delete();
+                } elseif ($operation === 'recalculate_remaining') {
+                    $requiredHours = (int) ($internship->internship_type_snapshot['rules']['required_hours'] ?? $internship->internshipType?->required_hours ?? 0);
+                    $values = Validator::make($data, [
+                        'calc_start_date' => ['required', 'date_format:Y-m-d'],
+                        'remaining_hours' => ['required', 'integer', 'min:1', ...($requiredHours > 0 ? ['max:'.$requiredHours] : [])],
+                    ], [], [
+                        'calc_start_date' => 'data de início do novo período',
+                        'remaining_hours' => 'horas restantes',
+                    ])->validate();
+                    $startDate = CarbonImmutable::createFromFormat('!Y-m-d', $values['calc_start_date'], config('app.timezone'));
+                    $previousEndDate = $internship->projected_end_date?->toDateString();
+                    $result = $this->project->projectFromDate($internship, $startDate, (int) $values['remaining_hours'], includeCalendar: true);
+                    $internship->projected_end_date = $result['projected_end_date'];
+                    $internship->setUpdatedAt($internship->freshTimestamp());
+                    $internship->save();
+
+                    activity()->performedOn($internship)->event('end_date_recalculated_from_remaining_hours')
+                        ->withProperties([
+                            'calc_start_date' => $values['calc_start_date'],
+                            'remaining_hours' => (int) $values['remaining_hours'],
+                            'previous_projected_end_date' => $previousEndDate,
+                            'new_projected_end_date' => $result['projected_end_date']->toDateString(),
+                        ])
+                        ->log('Data de término recalculada a partir das horas restantes');
+
+                    return $internship;
                 } elseif ($operation === 'save_override') {
                     $values = Validator::make($data, ['date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$internship->planned_start_date->toDateString(),
                         'before_or_equal:'.$internship->planned_start_date->copy()->addYears(10)->toDateString()],

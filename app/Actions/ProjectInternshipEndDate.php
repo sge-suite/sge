@@ -28,6 +28,120 @@ class ProjectInternshipEndDate
     }
 
     /**
+     * Prorroga a data de término previsto pelo saldo exato de horas faltantes a partir do dia seguinte ao término atual,
+     * respeitando a jornada vigente, feriados, exceções e pausas do estágio.
+     */
+    public function extendByHours(Internship $internship, int $additionalHours): CarbonImmutable
+    {
+        $timezone = config('app.timezone');
+        $extensionStart = CarbonImmutable::parse($internship->projected_end_date->toDateString(), $timezone)->addDay()->startOfDay();
+
+        return $this->projectFromDate($internship, $extensionStart, $additionalHours, includeCalendar: false)['projected_end_date'];
+    }
+
+    /**
+     * Calcula a data de término somente para um novo período (a partir de $startDate) com $hours horas restantes,
+     * respeitando a jornada vigente, feriados, exceções e pausas do estágio.
+     *
+     * @return array{completion_date: CarbonImmutable, projected_end_date: CarbonImmutable, credited_hours: int, calendar: list<array{date: string, scheduled_hours: int, credited_hours: int, accumulated_hours: int, kind: string, reason?: string}>, location: string}
+     */
+    public function projectFromDate(Internship $internship, CarbonImmutable $startDate, int $hours, bool $includeCalendar = false): array
+    {
+        if ($hours < 1) {
+            throw ValidationException::withMessages(['remaining_hours' => 'Informe uma quantidade positiva de horas restantes.']);
+        }
+
+        $city = $internship->workplaceAddress()->with('city')->first()?->city;
+        if ($city === null) {
+            throw ValidationException::withMessages(['projected_end_date' => 'O endereço histórico do local de estágio precisa de um município válido.']);
+        }
+
+        HolidayCalendar::lockShared();
+        $timezone = config('app.timezone');
+        $start = $startDate->setTimezone($timezone)->startOfDay();
+        $horizon = $start->addYears(10)->toDateString();
+
+        $blocked = [];
+        foreach ($this->calendar->occurrences($city, $start->toDateString(), $horizon) as $holiday) {
+            $date = $holiday->date->toDateString();
+            $blocked[$date] = isset($blocked[$date]) ? $blocked[$date].'; '.$holiday->name : 'Feriado: '.$holiday->name;
+        }
+        foreach ($internship->calendarOverrides()->whereBetween('date', [$start->toDateString(), $horizon])->get() as $override) {
+            $date = $override->date->toDateString();
+            if ($override->is_working_day) {
+                unset($blocked[$date]);
+            } else {
+                $blocked[$date] = 'Expediente bloqueado: '.$override->reason;
+            }
+        }
+        foreach ($this->plannedPauses->blockedDates($internship->planned_pauses ?? [], $start->toDateString()) as $date) {
+            $blocked[$date] = 'Pausa prevista';
+        }
+        foreach ($internship->pauses()->where('starts_at', '<=', $horizon)->where('ends_at', '>=', $start->toDateString())->get() as $pause) {
+            $end = min($pause->ends_at->toDateString(), $horizon);
+            for ($day = CarbonImmutable::parse(max($pause->starts_at->toDateString(), $start->toDateString()), $timezone); $day->toDateString() <= $end; $day = $day->addDay()) {
+                $blocked[$day->toDateString()] = 'Pausa: '.$pause->reason;
+            }
+        }
+
+        $baseWeeklyHours = $internship->weekly_hours;
+        $futureSchedules = [];
+        foreach ($internship->workSchedules()->orderBy('starts_on')->get() as $schedule) {
+            if ($schedule->starts_on === null) {
+                throw ValidationException::withMessages(['projected_end_date' => 'Uma vigência histórica está sem data de início.']);
+            }
+            $startsOn = $schedule->starts_on->toDateString();
+            $endsOn = $schedule->ends_on?->toDateString();
+            if ($startsOn <= $start->toDateString()) {
+                if ($endsOn === null || $endsOn >= $start->toDateString()) {
+                    $baseWeeklyHours = $schedule->weekly_hours;
+                }
+            } else {
+                $futureSchedules[] = [
+                    'starts_on' => $startsOn,
+                    'ends_on' => $endsOn,
+                    'weekly_hours' => $schedule->weekly_hours,
+                ];
+            }
+        }
+
+        try {
+            $result = $this->calculator->handle($start, $hours, $baseWeeklyHours, array_keys($blocked), 0, $futureSchedules, $includeCalendar);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['projected_end_date' => $exception->getMessage()]);
+        }
+
+        $end = $result['projected_end_date'];
+        foreach (range($start->year, $end->year) as $year) {
+            $runs = HolidayImportRun::query()->where('year', $year)->whereIn('territory', ['national', $city->state->value])
+                ->where('status', 'completed')->whereNotNull('completed_at')->pluck('id');
+            if ($runs->count() !== 2 || HolidaySource::query()->whereIn('holiday_import_run_id', $runs)->where('status', 'pending')->exists()) {
+                throw ValidationException::withMessages(['projected_end_date' => 'O calendário do período precisa estar completo e revisado antes de recalcular o término.']);
+            }
+        }
+
+        foreach ($result['calendar'] as &$day) {
+            $day['reason'] = $blocked[$day['date']] ?? match ($day['kind']) {
+                'work_day' => 'Dia de estágio', 'safety_margin' => 'Margem de segurança',
+                'projected_end' => 'Término previsto', default => 'Sem jornada neste dia',
+            };
+        }
+        unset($day);
+
+        $location = $city->name.' / '.$city->state->value;
+        $internship->calculationSnapshot = $this->history->snapshot([
+            'start' => $start->toDateString(),
+            'required_hours' => $hours,
+            'weekly_hours' => $baseWeeklyHours,
+            'blocked_dates' => array_keys($blocked),
+            'margin_days' => 0,
+            'work_schedules' => $futureSchedules,
+        ], $result, $location, $blocked);
+
+        return [...$result, 'location' => $location];
+    }
+
+    /**
      * @param  list<array{id: ?int, date: string, is_working_day: bool, reason: string}>|null  $overrides
      * @param  list<array{starts_on: string, ends_on: ?string, weekly_hours: array<string, int>}>|null  $workSchedules
      * @return array{completion_date: CarbonImmutable, projected_end_date: CarbonImmutable, credited_hours: int, calendar: list<array{date: string, scheduled_hours: int, credited_hours: int, accumulated_hours: int, kind: string, reason?: string}>}
