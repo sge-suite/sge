@@ -218,7 +218,7 @@ new #[Title('Importar partes concedentes')] class extends Component
                 <x-select wire:model.live="filter" label="Mostrar linhas" :value="$filter"
                     :options="['all' => 'Todas', 'ready' => 'Válidas', 'duplicate' => 'Com documento repetido', 'pending' => 'Pendentes', 'imported' => 'Importadas', 'ignored' => 'Ignoradas', 'error' => 'Com erro']" />
             </div>
-            <x-import-actions :status="$import['status']" :errors="$this->counts['error']">
+            <x-import-actions :status="$import['status']" :error-count="$this->counts['error']">
                 Confirmar importação de {{ $this->selectedCount }} {{ $this->selectedCount === 1 ? 'linha' : 'linhas' }}
             </x-import-actions>
         </div>

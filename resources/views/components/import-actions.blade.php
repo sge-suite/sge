@@ -1,7 +1,7 @@
-@props(['status', 'errors' => 0, 'confirmDisabled' => false])
+@props(['status', 'errorCount' => 0, 'confirmDisabled' => false])
 
 <div {{ $attributes->class(['flex flex-wrap items-center gap-3']) }}>
-    @if ($errors > 0)
+    @if ($errorCount > 0)
         <flux:button icon="arrow-down-tray" variant="outline" wire:click="downloadErrors" x-bind:disabled="processing">Baixar CSV de erros</flux:button>
     @endif
     @if ($status === 'preview')

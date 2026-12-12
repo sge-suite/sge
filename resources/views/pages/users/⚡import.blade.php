@@ -218,7 +218,7 @@ new #[Title('Importar usuários e vínculos')] class extends Component
                 <x-select wire:model.live="filter" label="Mostrar linhas" :value="$filter"
                     :options="['all' => 'Todas', 'ready' => 'Válidas', 'decision' => 'Precisam de decisão', 'pending' => 'Pendentes', 'imported' => 'Importadas', 'ignored' => 'Ignoradas', 'error' => 'Grupos com erro']" />
             </div>
-            <x-import-actions :status="$import['status']" :errors="$counts['error']" :confirm-disabled="$counts['eligible_people'] === 0" />
+            <x-import-actions :status="$import['status']" :error-count="$counts['error']" :confirm-disabled="$counts['eligible_people'] === 0" />
         </div>
         @if ($import['status'] === 'preview')
             <flux:callout>
