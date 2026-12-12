@@ -105,7 +105,7 @@ new #[Title('Segurança')] class extends Component {
 
     <x-pages::settings.layout heading="Segurança" subheading="Gerencie a senha e o e-mail de acesso à sua conta" :wide="true">
         <div class="grid gap-10 xl:grid-cols-2 xl:gap-12">
-            <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="password-settings-heading">
+            <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="password-settings-heading">
                 <flux:heading id="password-settings-heading" level="2" size="lg">Alterar senha</flux:heading>
                 <flux:text class="mt-2">Use uma senha diferente da atual para proteger sua conta.</flux:text>
 
@@ -155,7 +155,7 @@ new #[Title('Segurança')] class extends Component {
                 </form>
             </section>
 
-            <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="email-settings-heading">
+            <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="email-settings-heading">
                 <flux:heading id="email-settings-heading" level="2" size="lg">Alterar e-mail da conta</flux:heading>
                 <flux:text class="mt-2">
                     O novo endereço será usado para entrar e recuperar a senha. Os e-mails dos seus vínculos não mudam.

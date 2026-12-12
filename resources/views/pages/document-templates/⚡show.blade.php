@@ -301,7 +301,7 @@ new #[Title('Versões do template DOCX')] class extends Component
             <flux:callout.text>O campus está desativado. Templates e versões podem ser consultados, mas não podem ser alterados.</flux:callout.text>
         </flux:callout>
     @endif
-    <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="template-details-heading">
+    <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="template-details-heading">
         <flux:heading id="template-details-heading" size="lg" level="2">Dados do template</flux:heading>
         <dl class="mt-5 grid gap-6 md:grid-cols-2">
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Descrição</dt><dd class="mt-1 whitespace-pre-line text-sm">{{ $template->description ?: 'Não informada' }}</dd></div>
@@ -312,7 +312,7 @@ new #[Title('Versões do template DOCX')] class extends Component
         <flux:text class="mt-5">A validação ocorre no upload. Um arquivo recusado preserva a versão vigente. Você pode tornar outra versão vigente sem excluir arquivos. As emissões são feitas na tela do estágio. Templates e versões utilizados não podem ser excluídos; cada emissão pode ser reproduzida com seus dados originais.</flux:text>
     </section>
     @can('upload', $template)
-        <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="template-upload-heading">
+        <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="template-upload-heading">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div><flux:heading id="template-upload-heading" size="lg" level="2">Enviar nova versão</flux:heading><flux:text class="mt-1">Cada arquivo diferente cria uma versão. Revise o guia antes de enviar.</flux:text></div>
                 <flux:button variant="outline" :href="route('document-templates.guide')" wire:navigate>Guia de variáveis</flux:button>
@@ -375,7 +375,7 @@ new #[Title('Versões do template DOCX')] class extends Component
                     </flux:table.rows>
                 </flux:table>
             @else
-                <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+                <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:icon.document class="mx-auto mb-4 size-8 text-zinc-400" />
                     <flux:heading size="lg">Nenhuma versão recebida</flux:heading>
                     <flux:text class="mt-2">As versões enviadas aparecerão aqui com o resultado da inspeção.</flux:text>
@@ -384,13 +384,13 @@ new #[Title('Versões do template DOCX')] class extends Component
         </x-loading-overlay>
     </section>
     @can('update', $template)
-        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 p-5 sm:flex-row sm:items-center dark:border-zinc-700" aria-labelledby="template-availability-heading">
+        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="template-availability-heading">
             <div><flux:heading id="template-availability-heading" level="2">Disponibilidade do template</flux:heading><flux:text class="mt-1 max-w-xl">{{ $template->deactivated_at === null ? 'A desativação impede novos envios, preservando o histórico.' : 'A reativação permite novos envios no campus ativo.' }}</flux:text></div>
             <flux:button :variant="$template->deactivated_at === null ? 'danger' : 'primary'" wire:click="$set('showAvailability', true)">{{ $template->deactivated_at === null ? 'Desativar template' : 'Reativar template' }}</flux:button>
         </section>
     @endcan
     @can('delete', $template)
-        <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 p-5 sm:flex-row sm:items-center dark:border-red-900" aria-labelledby="template-deletion-heading">
+        <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 bg-white p-5 sm:flex-row sm:items-center dark:border-red-900 dark:bg-zinc-900" aria-labelledby="template-deletion-heading">
             <div><flux:heading id="template-deletion-heading" level="2">Excluir template</flux:heading><flux:text class="mt-1 max-w-xl">O template e seus arquivos serão excluídos se nenhuma versão tiver sido usada por documentos. O histórico de auditoria será preservado.</flux:text></div>
             <flux:button variant="danger" icon="trash" wire:click="prepareTemplateDeletion">Excluir template</flux:button>
         </section>

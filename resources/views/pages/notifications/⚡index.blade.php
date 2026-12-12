@@ -142,7 +142,7 @@ new #[Title('Notificações')] class extends Component
                     </flux:table.rows>
                 </flux:table>
             @else
-                <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+                <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:icon.bell class="mx-auto mb-4 size-8 text-zinc-400" />
                     <flux:heading size="lg">{{ $status === 'all' ? 'Nenhuma notificação' : 'Nenhuma notificação neste filtro' }}</flux:heading>
                     <flux:text class="mt-2">{{ $status === 'all' ? 'Os avisos destinados ao vínculo selecionado aparecerão aqui.' : 'Selecione Todas para consultar os demais avisos do vínculo.' }}</flux:text>

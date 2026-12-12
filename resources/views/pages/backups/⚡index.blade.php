@@ -187,7 +187,7 @@ new #[Title('Backups')] class extends Component
             Não foi possível acessar o disco configurado (<code class="font-mono text-xs">{{ $summary['disk'] }}</code>). Verifique as permissões e a configuração de armazenamento.
         </flux:callout>
     @elseif ($backupCount === 0)
-        <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+        <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
             <flux:icon.archive-box class="mx-auto mb-4 size-8 text-zinc-400" />
             <flux:heading size="lg">Nenhum backup encontrado</flux:heading>
             <flux:text class="mt-2">Gere um backup manual acima ou aguarde a execução automática agendada para as 01:30.</flux:text>

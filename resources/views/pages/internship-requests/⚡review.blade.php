@@ -341,10 +341,10 @@ new #[Title('Análise da solicitação de estágio')] class extends Component
     @if ($this->canDecide)
         <x-operation-requirements :items="$this->acceptanceRequirements" title="Antes de aceitar e formalizar" id="acceptance-requirements" :attempted="$acceptanceAttempted" />
     @endif
-    <div id="request-data" class="space-y-6 rounded-xl border border-zinc-200 p-6 text-base dark:border-zinc-700">@include('pages.internship-requests.partials.review')</div>
+    <div id="request-data" class="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 text-base dark:border-zinc-700 dark:bg-zinc-900">@include('pages.internship-requests.partials.review')</div>
     @foreach (['granting_party' => $request->grantingPartyRegistrationRequest, 'supervisor' => $request->supervisorRegistrationRequest] as $kind => $proposal)
         @if ($proposal)
-            <section id="registration-{{ $kind }}" wire:key="registration-{{ $kind }}" class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700" data-unsaved-changes="registration-{{ $kind }}" data-unsaved-models='@json([$kind === "granting_party" ? "partyId" : "supervisorId"])' data-unsaved-actions='["registration"]' data-unsaved-enabled="{{ $this->canDecide && ($kind === 'granting_party' ? $pendingParty : $pendingSupervisor) && in_array($proposal->status->value, ['submitted', 'under_review'], true) ? 'true' : 'false' }}">
+            <section id="registration-{{ $kind }}" wire:key="registration-{{ $kind }}" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900" data-unsaved-changes="registration-{{ $kind }}" data-unsaved-models='@json([$kind === "granting_party" ? "partyId" : "supervisorId"])' data-unsaved-actions='["registration"]' data-unsaved-enabled="{{ $this->canDecide && ($kind === 'granting_party' ? $pendingParty : $pendingSupervisor) && in_array($proposal->status->value, ['submitted', 'under_review'], true) ? 'true' : 'false' }}">
                 <flux:heading level="2">Pedido de cadastro: {{ $kind === 'granting_party' ? 'concedente' : 'supervisor' }} · {{ $proposal->status->label() }}</flux:heading>
                 <flux:text size="lg">Revise a proposta acima. Se necessário, crie o cadastro pela gestão existente e depois associe-o aqui. A associação exige um cadastro ativo do mesmo campus.</flux:text>
                 @if ($kind === 'granting_party')
@@ -361,7 +361,7 @@ new #[Title('Análise da solicitação de estágio')] class extends Component
                         <div wire:key="review-selected-party-{{ $selectedParty->id }}" role="status" class="space-y-3 rounded-xl border border-brand/30 bg-brand/5 p-4">
                             <flux:heading level="3">Confira a unidade selecionada · nº {{ $selectedParty->id }}</flux:heading>
                             <dl class="grid gap-3 text-sm sm:grid-cols-2">
-                                @foreach (['Concedente' => $selectedParty->name, 'CPF/CNPJ' => \App\Helpers\BrazilianDocumentHelper::formatCpfCnpj($selectedParty->document_number), 'Cidade/UF' => $selectedParty->address?->city?->name.($selectedParty->address?->city ? '/'.$selectedParty->address->city->state->value : ''), 'Endereço' => $selectedParty->address?->street.', '.$selectedParty->address?->number.' · '.$selectedParty->address?->neighborhood] as $label => $value)
+                                @foreach (['Concedente' => $selectedParty->name, 'CPF/CNPJ' => \App\Helpers\BrazilianDocumentHelper::formatCpfCnpj($selectedParty->document_number), 'Cidade/UF' => $selectedParty->address?->city?->name.($selectedParty->address?->city ? '/'.$selectedParty->address->city->state->value : ''), 'Endereço' => $selectedParty->address?->streetLine().' · '.$selectedParty->address?->neighborhood] as $label => $value)
                                     <div wire:key="review-party-detail-{{ $loop->index }}"><dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt><dd class="mt-1 wrap-anywhere text-zinc-900 dark:text-white">{{ filled($value) ? $value : 'Não informado' }}</dd></div>
                                 @endforeach
                             </dl>
@@ -391,7 +391,7 @@ new #[Title('Análise da solicitação de estágio')] class extends Component
         @endif
     @endforeach
     @foreach ($request->emancipationEvidences as $evidence)
-        <section id="review-evidence-{{ $evidence->id }}" wire:key="review-evidence-{{ $evidence->id }}" class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700" data-unsaved-changes="evidence-review-{{ $evidence->id }}" data-unsaved-models='["evidenceReason"]' data-unsaved-actions='["evidence"]' data-unsaved-enabled="{{ $loop->first && $this->canDecide && $evidence->status->value === 'submitted' ? 'true' : 'false' }}">
+        <section id="review-evidence-{{ $evidence->id }}" wire:key="review-evidence-{{ $evidence->id }}" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900" data-unsaved-changes="evidence-review-{{ $evidence->id }}" data-unsaved-models='["evidenceReason"]' data-unsaved-actions='["evidence"]' data-unsaved-enabled="{{ $loop->first && $this->canDecide && $evidence->status->value === 'submitted' ? 'true' : 'false' }}">
             <flux:heading level="2">Comprovante de emancipação · {{ $evidence->status->label() }}</flux:heading>
             <flux:button :href="route('internship-requests.evidence', $evidence)" target="_blank" rel="noopener">Abrir comprovante privado</flux:button>
             @if ($this->canDecide && $loop->first && $evidence->status->value === 'submitted')
@@ -401,7 +401,7 @@ new #[Title('Análise da solicitação de estágio')] class extends Component
         </section>
     @endforeach
     @if ($this->canDecide)
-    <section id="review-decision" class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700" data-unsaved-changes="request-review" data-unsaved-models='["message", "sections", "sectionMessages", "advisorId", "supervisorQualificationId"]' data-unsaved-actions='["decide"]' data-unsaved-enabled="true">
+    <section id="review-decision" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900" data-unsaved-changes="request-review" data-unsaved-models='["message", "sections", "sectionMessages", "advisorId", "supervisorQualificationId"]' data-unsaved-actions='["decide"]' data-unsaved-enabled="true">
         <flux:heading level="2">Decisão do Setor de Estágio</flux:heading>
         <flux:text>Confira o orientador e a qualificação do supervisor antes de aceitar e formalizar.</flux:text>
         <x-select id="review-advisor" search-source="advisors" wire:model.live="advisorId" :value="$advisorId ?? ''" label="Orientador" placeholder="Selecione" :options="$this->choices['advisors']" :invalid="$errors->has('advisorId') || $errors->has('advisor_affiliation_id')" :error="$errors->first('advisorId') ?: $errors->first('advisor_affiliation_id')" searchable />

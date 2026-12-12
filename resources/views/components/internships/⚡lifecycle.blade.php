@@ -136,7 +136,7 @@ new class extends Component
     }
 }; ?>
 
-<section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="lifecycle-heading">
+<section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="lifecycle-heading">
     <flux:heading id="lifecycle-heading" size="lg" level="2">Situação e encerramento</flux:heading>
     <flux:text>As operações abaixo conferem os requisitos, registram a decisão no histórico e enviam os avisos correspondentes.</flux:text>
     @can('release', $this->internship)
@@ -165,7 +165,7 @@ new class extends Component
         @endif
     </div>
     @foreach ($this->cancellations as $cancellation)
-        <div wire:key="cancellation-{{ $cancellation->id }}" class="space-y-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+        <div wire:key="cancellation-{{ $cancellation->id }}" class="space-y-2 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex flex-wrap items-center gap-3"><flux:heading level="3">Cancelamento nº {{ $cancellation->id }}</flux:heading><flux:badge size="sm">{{ $cancellation->status->label() }}</flux:badge></div>
             <flux:text class="whitespace-pre-line">{{ $cancellation->reason }}</flux:text>
             @if ($cancellation->decision_reason)<flux:text class="whitespace-pre-line">Decisão do Setor: {{ $cancellation->decision_reason }}</flux:text>@endif

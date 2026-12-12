@@ -3,7 +3,7 @@
 @php($panelId = 'accordion-'.\Illuminate\Support\Str::uuid())
 
 <div
-    {{ $attributes->class('t-acc rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/50') }}
+    {{ $attributes->class('t-acc rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900') }}
     data-open="{{ $open ? 'true' : 'false' }}"
     x-data="{
         open: @js($open),

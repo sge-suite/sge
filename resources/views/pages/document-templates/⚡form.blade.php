@@ -131,7 +131,7 @@ new #[Title('Cadastro de template DOCX')] class extends Component
                 <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="file,save">{{ $templateId ? 'Salvar alterações' : 'Cadastrar template' }}</flux:button>
             </div>
         </div>
-        <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="template-data-heading">
+        <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="template-data-heading">
             <flux:heading id="template-data-heading" size="lg" level="2">Dados do template</flux:heading>
             <div class="grid items-start gap-6 md:grid-cols-2">
                 <flux:input label="Nome" wire:model="name" maxlength="255" required />
@@ -157,7 +157,7 @@ new #[Title('Cadastro de template DOCX')] class extends Component
             <flux:text>Após a primeira emissão, o template e a versão utilizada não poderão ser excluídos. Correções no arquivo devem ser enviadas como nova versão.</flux:text>
         </section>
         @if ($templateId === null)
-            <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="template-file-heading">
+            <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="template-file-heading">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <flux:heading id="template-file-heading" size="lg" level="2">Arquivo do template</flux:heading>

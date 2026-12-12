@@ -125,22 +125,26 @@ html {
     }
 
     ::-webkit-scrollbar {
-        width: 4px;
-        height: 4px;
+        width: 12px;
+        height: 12px;
     }
 
     ::-webkit-scrollbar-track {
-        margin: 0.5rem;
+        margin: 0.25rem;
         background: transparent;
     }
 
     ::-webkit-scrollbar-thumb {
+        border: 4px solid transparent;
         border-radius: 999px;
-        background: var(--scrollbar-thumb);
+        background-color: var(--scrollbar-thumb);
+        background-clip: padding-box;
     }
 
-    ::-webkit-scrollbar-thumb:hover {
-        background: var(--scrollbar-thumb-hover);
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+        border-width: 2px;
+        background-color: var(--scrollbar-thumb-hover);
     }
 
     ::-webkit-scrollbar-button {
@@ -335,59 +339,78 @@ ui-radio {
 }
 
 .sge-dot-grid {
-    background-image: radial-gradient(circle, rgb(113 113 122 / 0.22) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgb(113 113 122 / 0.11) 1px, transparent 1px);
     background-size: 22px 22px;
 }
 
 .dark .sge-dot-grid {
-    background-image: radial-gradient(circle, rgb(161 161 170 / 0.16) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgb(161 161 170 / 0.09) 1px, transparent 1px);
 }
 
-/* Superfícies elevadas translúcidas sobre a grade pontilhada */
+/* Superfícies sólidas sobre a grade pontilhada */
 :root {
     --flux-card-radius: 0.75rem;
 }
 
 [data-flux-card][data-flux-card-variant="default"] {
-    background-color: rgb(255 255 255 / 0.85);
-    backdrop-filter: blur(8px);
+    background-color: var(--color-white);
 }
 
 .dark [data-flux-card][data-flux-card-variant="default"] {
-    background-color: rgb(24 24 27 / 0.82);
-    backdrop-filter: blur(8px);
+    background-color: var(--color-zinc-900);
 }
 
-#main-content [data-flux-callout] {
-    backdrop-filter: blur(8px);
-}
-
-/* Tabelas Flux: superfície elevada com borda sutil e cantos proporcionais (12px) */
+/* Tabelas Flux: superfície sólida com borda sutil e cantos proporcionais (12px) */
 #main-content ui-table-scroll-area {
     border-radius: 0.75rem;
     border: 1px solid rgb(24 24 27 / 0.1);
-    background-color: rgb(255 255 255 / 0.85);
-    backdrop-filter: blur(8px);
+    background-color: var(--color-white);
 }
 
 .dark #main-content ui-table-scroll-area {
     border-color: rgb(255 255 255 / 0.1);
-    background-color: rgb(24 24 27 / 0.82);
+    background-color: var(--color-zinc-900);
 }
 
-#main-content [data-flux-card] ui-table-scroll-area {
+#main-content :is([data-flux-card], .sge-surface) ui-table-scroll-area {
     border: 0;
     border-radius: 0;
     background-color: transparent;
-    backdrop-filter: none;
 }
 
 #main-content [data-flux-table] thead {
-    background-color: rgb(244 244 245 / 0.65);
+    background-color: rgb(244 244 245 / 0.55);
 }
 
 .dark #main-content [data-flux-table] thead {
-    background-color: rgb(39 39 42 / 0.55);
+    background-color: rgb(39 39 42 / 0.45);
+}
+
+/* Tabelas dentro de cards: integradas ao card, sem faixa de cabeçalho pesada */
+#main-content :is([data-flux-card], .sge-surface) [data-flux-table] thead {
+    background-color: transparent;
+    border-bottom: 1px solid rgb(24 24 27 / 0.08);
+}
+
+.dark #main-content :is([data-flux-card], .sge-surface) [data-flux-table] thead {
+    border-bottom-color: rgb(255 255 255 / 0.08);
+}
+
+#main-content :is([data-flux-card], .sge-surface) [data-flux-table] thead th {
+    color: var(--color-zinc-500);
+    font-weight: 500;
+}
+
+.dark #main-content :is([data-flux-card], .sge-surface) [data-flux-table] thead th {
+    color: var(--color-zinc-400);
+}
+
+#main-content :is([data-flux-card], .sge-surface:not(.overflow-hidden)) [data-flux-table] :is(th, td):first-child {
+    padding-inline-start: 0;
+}
+
+#main-content :is([data-flux-card], .sge-surface:not(.overflow-hidden)) [data-flux-table] :is(th, td):last-child {
+    padding-inline-end: 0;
 }
 
 /* Alternador de tema sem flash antes da hidratação do Alpine */
@@ -411,4 +434,22 @@ html:not([data-theme]) [data-theme-toggle] [data-theme-icon="system"] {
 
 .dark :where(input[data-flux-control]:not([type='checkbox'], [type='radio']), textarea[data-flux-control], select[data-flux-control], .select-trigger) {
     background-color: #2c2b2b;
+}
+
+/* Popout do x-select no Top Layer (escapa de overflow/transform em modais <dialog>) */
+.select-panel[popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    overflow: hidden;
+}
+
+/* Remove margem fantasma de space-y-* quando os últimos filhos estão ocultos (ex.: <flux:error> vazio ou [hidden]) */
+:is(section, div, form)[class*="space-y-"] > :is([data-flux-error].hidden, [hidden]) {
+    margin-block: 0;
+}
+
+:is(section, div, form)[class*="space-y-"] > :not(.hidden, [hidden]):not(:has(~ :not(.hidden, [hidden]))) {
+    margin-block-end: 0;
 }

@@ -76,6 +76,16 @@ new class extends Component
         $this->values['allowed_academic_periods'] = is_array($periods) ? array_values($periods) : [];
     }
 
+    public function updatedValues(mixed $value, string $key): void
+    {
+        if ($key === 'supervisor_evaluation_weight' && (string) $value === '0') {
+            $this->values['very_good_value'] = 0;
+            $this->values['good_value'] = 0;
+            $this->values['satisfactory_value'] = 0;
+            $this->values['unsatisfactory_value'] = 0;
+        }
+    }
+
     public function addAcademicPeriod(): void
     {
         $this->validate(['periodNumber' => ['required', 'integer', 'min:1', 'max:99'],
@@ -120,7 +130,7 @@ new class extends Component
 }; ?>
 
 <div class="space-y-8">
-    <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-data-heading">
+    <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-data-heading">
         <flux:heading id="type-data-heading" size="lg" level="2">Dados do tipo de estágio</flux:heading>
         <div class="grid items-start gap-6 md:grid-cols-2">
             <flux:input name="name" :value="$values['name']" wire:model="values.name" label="Nome" required maxlength="255" :invalid="$errors->has('name')" />
@@ -134,7 +144,7 @@ new class extends Component
             </flux:callout>
         @endif
     </section>
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-periods-heading">
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-periods-heading">
         <flux:heading id="type-periods-heading" size="lg" level="2">Anos ou semestres permitidos</flux:heading>
         <flux:text>Adicione os períodos do curso em que o discente pode solicitar este estágio. Por exemplo: 3º ano ou 5º e 6º semestres. No formulário, ele escolherá uma das opções cadastradas aqui.</flux:text>
         <div class="grid items-start gap-5 sm:grid-cols-3">
@@ -145,7 +155,7 @@ new class extends Component
         <flux:error name="allowed_academic_periods" />
         <div class="flex flex-wrap gap-3">
             @forelse ($values['allowed_academic_periods'] as $index => $period)
-                <div wire:key="academic-period-{{ $index }}-{{ $period }}" class="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 dark:border-zinc-700">
+                <div wire:key="academic-period-{{ $index }}-{{ $period }}" class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900">
                     <input type="hidden" name="allowed_academic_periods[]" value="{{ $period }}" />
                     <span class="text-sm">{{ $period }}</span>
                     <flux:button type="button" size="xs" variant="ghost" icon="x-mark" :aria-label="'Remover '.$period" wire:click="removeAcademicPeriod({{ $index }})" />
@@ -156,18 +166,18 @@ new class extends Component
             @endforelse
         </div>
     </section>
-    <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-weights-heading">
+    <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-weights-heading">
         <div>
             <flux:heading id="type-weights-heading" size="lg" level="2">Pesos da avaliação</flux:heading>
-            <flux:text class="mt-2">Informe pesos inteiros positivos. A soma dos três pesos deve ser exatamente 10.</flux:text>
+            <flux:text class="mt-2">Informe pesos inteiros de 0 a 10. A soma dos três pesos deve ser exatamente 10. Peso 0 dispensa o componente na nota final.</flux:text>
         </div>
         <div class="grid items-start gap-6 md:grid-cols-3">
-            <flux:input name="supervisor_evaluation_weight" :value="$values['supervisor_evaluation_weight']" wire:model.live="values.supervisor_evaluation_weight" label="Avaliação do supervisor" type="number" min="1" step="1" required :invalid="$errors->has('supervisor_evaluation_weight')" />
-            <flux:input name="report_weight" :value="$values['report_weight']" wire:model="values.report_weight" label="Relatório" type="number" min="1" step="1" required :invalid="$errors->has('report_weight')" />
-            <flux:input name="presentation_weight" :value="$values['presentation_weight']" wire:model="values.presentation_weight" label="Apresentação" type="number" min="1" step="1" required :invalid="$errors->has('presentation_weight')" />
+            <flux:input name="supervisor_evaluation_weight" :value="$values['supervisor_evaluation_weight']" wire:model.live="values.supervisor_evaluation_weight" label="Avaliação do supervisor" type="number" min="0" max="10" step="1" required :invalid="$errors->has('supervisor_evaluation_weight')" />
+            <flux:input name="report_weight" :value="$values['report_weight']" wire:model="values.report_weight" label="Relatório" type="number" min="0" max="10" step="1" required :invalid="$errors->has('report_weight')" />
+            <flux:input name="presentation_weight" :value="$values['presentation_weight']" wire:model="values.presentation_weight" label="Apresentação" type="number" min="0" max="10" step="1" required :invalid="$errors->has('presentation_weight')" />
         </div>
     </section>
-    <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-concepts-heading">
+    <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-concepts-heading">
         <div>
             <flux:heading id="type-concepts-heading" size="lg" level="2">Conceitos da avaliação</flux:heading>
             <flux:text class="mt-2">Valores não negativos, com até uma casa decimal, em ordem estritamente decrescente. Ótimo é o peso do supervisor.</flux:text>
@@ -185,7 +195,7 @@ new class extends Component
             @endforeach
         </div>
     </section>
-    <section class="space-y-6 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-schedule-heading">
+    <section class="space-y-6 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-schedule-heading">
         <flux:heading id="type-schedule-heading" size="lg" level="2">Jornada e previsão de término</flux:heading>
         <div class="grid items-start gap-6 md:grid-cols-3">
             <flux:input name="max_daily_hours" :value="$values['max_daily_hours']" wire:model="values.max_daily_hours" label="Limite diário (horas)" type="number" min="6" max="24" step="1" required :invalid="$errors->has('max_daily_hours')" />

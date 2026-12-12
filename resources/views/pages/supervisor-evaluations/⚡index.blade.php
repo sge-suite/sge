@@ -126,7 +126,7 @@ new class extends Component
                 </flux:table.rows>
             </flux:table>
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700"><flux:icon.clipboard-document-list class="mx-auto mb-4 size-8 text-zinc-400" />@if ($this->canFilterWorkload && $workload !== 'all')
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900"><flux:icon.clipboard-document-list class="mx-auto mb-4 size-8 text-zinc-400" />@if ($this->canFilterWorkload && $workload !== 'all')
                 <flux:heading size="lg">Nenhuma avaliação encontrada</flux:heading><flux:text class="mt-2">Altere o filtro de carga horária para consultar outras avaliações.</flux:text>
             @else
                 <flux:heading size="lg">Nenhuma avaliação nesta página</flux:heading><flux:text class="mt-2">As avaliações disponíveis para o vínculo selecionado aparecerão aqui.</flux:text>

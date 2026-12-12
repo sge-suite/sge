@@ -349,7 +349,7 @@ new #[Title('Feriados')] class extends Component
                 </flux:table.rows>
             </flux:table>
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
                 <flux:icon.tent-tree class="mx-auto mb-4 size-8 text-zinc-400" />
                 @if ($holidays->total() > 0)
                     <flux:heading size="lg">Nenhum feriado nesta página</flux:heading>
@@ -372,7 +372,7 @@ new #[Title('Feriados')] class extends Component
         @endif
     </x-loading-overlay>
     @if ($this->pendingSources->isNotEmpty())
-        <section class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+        <section class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading level="2">Feriados que precisam de revisão</flux:heading>
             <flux:text>A fonte enviou dados que precisam de uma decisão antes de entrar no calendário.</flux:text>
             @foreach ($this->pendingSources as $source)

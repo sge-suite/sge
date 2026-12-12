@@ -10,7 +10,7 @@
     @endif
     @foreach ($qualifications as $key => $qualification)
         @php($academic = ($qualification['type'] ?? '') === \App\Enums\SupervisorQualificationType::Academic->value)
-        <div wire:key="qualification-{{ $key }}" class="space-y-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+        <div wire:key="qualification-{{ $key }}" class="space-y-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex items-center justify-between gap-3">
                 <flux:heading level="3">{{ $academic ? 'Formação acadêmica' : 'Experiência profissional' }}</flux:heading>
                 <flux:button type="button" size="sm" variant="ghost" wire:click="removeSupervisorQualification('{{ $key }}')">Remover</flux:button>

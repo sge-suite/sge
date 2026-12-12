@@ -162,7 +162,7 @@ new #[Title('Campi')] class extends Component
                 </flux:table.rows>
             </flux:table>
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
                 <flux:icon.building-office-2 class="mx-auto mb-4 size-8 text-zinc-400" />
                 @if ($campuses->total() > 0)
                     <flux:heading size="lg">Nenhum campus nesta página</flux:heading>

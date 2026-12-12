@@ -201,7 +201,7 @@ new #[Title('Importar partes concedentes')] class extends Component
 
         <div class="grid grid-cols-2 gap-3 md:grid-cols-5" aria-live="polite">
             @foreach (['ready' => 'Válidas', 'pending' => 'Pendentes', 'imported' => 'Importadas', 'ignored' => 'Ignoradas', 'error' => 'Com erro'] as $status => $label)
-                <div wire:key="import-count-{{ $status }}" class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                <div wire:key="import-count-{{ $status }}" class="rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:text size="sm">{{ $label }}</flux:text>
                     <flux:heading size="xl">{{ $this->counts[$status] }}</flux:heading>
                 </div>

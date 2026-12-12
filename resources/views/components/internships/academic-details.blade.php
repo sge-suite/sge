@@ -43,7 +43,7 @@
             </dl>
         </section>
     @endforeach
-    <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700">
+    <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
         <flux:heading level="2" size="lg">Atividades</flux:heading>
         <flux:text class="whitespace-pre-line">{{ $internship->activities }}</flux:text>
     </section>

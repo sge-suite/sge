@@ -52,7 +52,7 @@
 @endphp
 
 @if ($summary->isEmpty())
-    <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
+    <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900">
         <flux:icon.chart-bar class="mx-auto mb-3 size-8 text-zinc-400" />
         <flux:heading size="lg">Nenhum dado para este indicador</flux:heading>
         <flux:text class="mt-1">{{ $emptyDescription }}</flux:text>
@@ -61,7 +61,7 @@
     <div wire:key="chart-panel-{{ $metric }}-{{ $kind }}" class="space-y-6">
         {{-- KPI Strip específico para médias de notas (barra de cursos) --}}
         @if ($gradeStats !== null && $kind !== 'column')
-            <div class="grid grid-cols-2 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white/85 shadow-xs backdrop-blur-sm sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900/82 dark:shadow-none">
+            <div class="grid grid-cols-2 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white shadow-xs sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900 dark:shadow-none">
                 <div class="flex flex-col gap-0.5 px-4 py-3">
                     <flux:text size="xs">Média geral</flux:text>
                     <div class="flex items-baseline gap-1.5">
@@ -183,7 +183,7 @@
                     <flux:text size="xs" class="mt-3 text-center text-zinc-500">Clique em uma fatia ou linha para ver os estágios</flux:text>
                 </flux:card>
 
-                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white/85 backdrop-blur-sm dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900/82">
+                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900">
                     @foreach ($slices as $slice)
                         @php
                             $canSelect = $selectableGroups && $slice['key'] !== 'missing';
@@ -323,7 +323,7 @@
                     }
                 }"
             >
-                <div class="overflow-hidden rounded-xl border border-zinc-900/10 bg-white/85 shadow-xs backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/82 dark:shadow-none">
+                <div class="overflow-hidden rounded-xl border border-zinc-900/10 bg-white shadow-xs dark:border-white/10 dark:bg-zinc-900 dark:shadow-none">
                     @if ($processingStats !== null)
                         <div class="grid grid-cols-2 divide-y divide-zinc-200 border-b border-zinc-200 bg-zinc-50/60 sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-zinc-700/80 dark:border-zinc-700/80 dark:bg-zinc-900/40">
                             <div class="flex flex-col gap-0.5 px-4 py-3">
@@ -480,7 +480,7 @@
                         type="button"
                         wire:key="line-row-{{ $metric }}-{{ $pt['key'] }}"
                         wire:click="openGroupRecords(@js($pt['key']))"
-                        class="group flex items-center justify-between gap-3 rounded-xl border border-zinc-900/10 bg-white/85 px-4 py-3 text-left backdrop-blur-sm transition-colors hover:border-zinc-300 hover:bg-white/95 dark:border-white/10 dark:bg-zinc-900/82 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/90"
+                        class="group flex items-center justify-between gap-3 rounded-xl border border-zinc-900/10 bg-white px-4 py-3 text-left transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
                     >
                         <div class="min-w-0">
                             <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ $pt['label'] }}</div>
@@ -524,7 +524,7 @@
                     activeCol() { return this.cols.find(c => c.key === this.hovered) ?? null; }
                 }"
             >
-                <div class="overflow-hidden rounded-xl border border-zinc-900/10 bg-white/85 shadow-xs backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/82 dark:shadow-none">
+                <div class="overflow-hidden rounded-xl border border-zinc-900/10 bg-white shadow-xs dark:border-white/10 dark:bg-zinc-900 dark:shadow-none">
                     @if ($gradeStats !== null)
                         <div class="grid grid-cols-2 divide-y divide-zinc-200 border-b border-zinc-200 bg-zinc-50/60 sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-zinc-700/80 dark:border-zinc-700/80 dark:bg-zinc-900/40">
                             <div class="flex flex-col gap-0.5 px-4 py-3">
@@ -620,7 +620,7 @@
                         type="button"
                         wire:key="col-row-{{ $metric }}-{{ $col['key'] }}"
                         wire:click="openGroupRecords(@js($col['key']))"
-                        class="group flex items-center justify-between gap-3 rounded-xl border border-zinc-900/10 bg-white/85 px-4 py-3 text-left backdrop-blur-sm transition-colors hover:border-zinc-300 hover:bg-white/95 dark:border-white/10 dark:bg-zinc-900/82 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/90"
+                        class="group flex items-center justify-between gap-3 rounded-xl border border-zinc-900/10 bg-white px-4 py-3 text-left transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
                     >
                         <div class="flex min-w-0 items-center gap-3">
                             <span class="size-3 shrink-0 rounded-full" style="background-color: {{ $col['color'] }}"></span>
@@ -753,7 +753,7 @@
                     <span class="font-normal text-zinc-500 dark:text-zinc-400">Clique em um curso para consultar os estágios</span>
                 </div>
 
-                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white/85 backdrop-blur-sm dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900/82">
+                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900">
                     @foreach ($summary as $item)
                         @php
                             $label = $resolveLabel((string) $item->group_name);
@@ -803,7 +803,7 @@
                 <div class="flex justify-end">
                     <flux:text size="xs" class="text-zinc-500">Clique em uma linha para consultar os estágios</flux:text>
                 </div>
-                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white/85 backdrop-blur-sm dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900/82">
+                <ul class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-900/10 bg-white dark:divide-zinc-700/80 dark:border-white/10 dark:bg-zinc-900">
                     @foreach ($summary as $item)
                         @php
                             $label = $resolveLabel((string) $item->group_name);

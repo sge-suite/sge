@@ -14,7 +14,7 @@
     </section>
 
     <div class="grid min-w-0 gap-x-10 gap-y-6 xl:grid-cols-2">
-        <section aria-labelledby="affiliations-by-type-heading" class="min-w-0 space-y-3">
+        <section aria-labelledby="affiliations-by-type-heading" class="min-w-0 space-y-3 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                     <flux:heading id="affiliations-by-type-heading" size="lg" level="2">Vínculos por tipo</flux:heading>
@@ -39,7 +39,7 @@
             </div>
         </section>
 
-        <section aria-labelledby="internships-by-status-heading" class="min-w-0 space-y-3">
+        <section aria-labelledby="internships-by-status-heading" class="min-w-0 space-y-3 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                     <flux:heading id="internships-by-status-heading" size="lg" level="2">Estágios por situação</flux:heading>
@@ -63,7 +63,7 @@
     </div>
 
     <div class="grid min-w-0 gap-x-10 gap-y-6 xl:grid-cols-2">
-        <section aria-labelledby="documents-by-status-heading" class="space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-700">
+        <section aria-labelledby="documents-by-status-heading" class="space-y-3 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex flex-wrap items-baseline justify-between gap-3">
                 <div>
                     <flux:heading id="documents-by-status-heading" size="lg" level="2">Documentos por situação</flux:heading>
@@ -85,7 +85,7 @@
             </div>
         </section>
 
-        <section aria-labelledby="pending-dashboard-heading" class="min-w-0 space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-700">
+        <section aria-labelledby="pending-dashboard-heading" class="min-w-0 space-y-3 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div>
                 <flux:heading id="pending-dashboard-heading" size="lg" level="2">Solicitações em análise</flux:heading>
                 <flux:text class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Solicitações enviadas ou em análise.</flux:text>

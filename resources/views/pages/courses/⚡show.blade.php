@@ -165,7 +165,7 @@ new #[Title('Detalhes do curso')] class extends Component
             <flux:callout.text>Desativado em {{ formatDateTime($course->deactivated_at) }}. Os vínculos e registros históricos foram preservados.</flux:callout.text>
         </flux:callout>
     @endif
-    <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="course-coordinators-heading">
+    <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="course-coordinators-heading">
         <flux:heading id="course-coordinators-heading" size="lg" level="2">Coordenação</flux:heading>
         <dl class="mt-5 grid gap-6 md:grid-cols-2">
             <div class="md:col-span-2">
@@ -189,7 +189,7 @@ new #[Title('Detalhes do curso')] class extends Component
         </dl>
     </section>
     @if (auth()->user()->can('deactivate', $course) || auth()->user()->can('reactivate', $course))
-        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 p-5 sm:flex-row sm:items-center dark:border-zinc-700" aria-labelledby="course-availability-heading">
+        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="course-availability-heading">
             <div>
                 <flux:heading id="course-availability-heading" level="2">Disponibilidade do curso</flux:heading>
                 <flux:text class="mt-1 max-w-xl">{{ $course->deactivated_at === null ? 'A desativação impede novas atribuições do curso e preserva os vínculos existentes.' : 'A reativação permite novas atribuições do curso. Os vínculos e registros anteriores são preservados.' }}</flux:text>
@@ -204,7 +204,7 @@ new #[Title('Detalhes do curso')] class extends Component
     @endif
     @can('delete', $course)
         @if (! $course->hasLinkedRecords())
-            <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 p-5 sm:flex-row sm:items-center dark:border-red-900" aria-labelledby="course-deletion-heading">
+            <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 bg-white p-5 sm:flex-row sm:items-center dark:border-red-900 dark:bg-zinc-900" aria-labelledby="course-deletion-heading">
                 <div>
                     <flux:heading id="course-deletion-heading" level="2">Apagar curso</flux:heading>
                     <flux:text class="mt-1 max-w-xl">Apaga permanentemente o curso. A opção fica disponível apenas quando não há vínculos ou registros associados.</flux:text>

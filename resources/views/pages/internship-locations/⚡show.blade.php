@@ -60,7 +60,7 @@ new #[Title('Local de estágio')] class extends Component
         </div>
         <flux:button variant="outline" icon="arrow-left" :href="route('internship-locations.index')" wire:navigate>Voltar</flux:button>
     </div>
-    <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
+    <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
         <flux:heading level="2" size="lg">Cursos com estágio iniciado</flux:heading>
         @if ($location['courses'] === [])
             <flux:text class="mt-2">Sem registro de estágio iniciado neste local.</flux:text>

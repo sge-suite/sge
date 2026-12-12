@@ -172,7 +172,7 @@ new #[Title('Detalhes do envio')] class extends Component
         <div class="min-w-0 space-y-8">
             <section class="min-w-0 space-y-4" aria-labelledby="email-details-heading">
                 <flux:heading id="email-details-heading" size="lg" level="2">Detalhes do envio</flux:heading>
-                <div class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700" data-email-details-card>
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" data-email-details-card>
                     <dl class="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
                         <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Destinatário</dt><dd class="mt-1 break-all">{{ $delivery->recipient_email }}</dd></div>
                         <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Finalidade</dt><dd class="mt-1">{{ $delivery->purpose->label() }}</dd></div>
@@ -188,7 +188,7 @@ new #[Title('Detalhes do envio')] class extends Component
                     <flux:text class="mt-6">“Enviada” indica que o transporte aceitou a mensagem; não confirma recebimento ou leitura.</flux:text>
                 </div>
             </section>
-            <section class="flex flex-col gap-4 rounded-xl border border-zinc-200 p-6 dark:border-zinc-700" aria-labelledby="email-latest-heading" @if ($latest->status === EmailDeliveryAttemptStatus::Queued) wire:poll.10s @endif>
+            <section class="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="email-latest-heading" @if ($latest->status === EmailDeliveryAttemptStatus::Queued) wire:poll.10s @endif>
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <flux:heading id="email-latest-heading" size="lg" level="2">Situação mais recente</flux:heading>
                     <flux:badge :color="match ($latest->status) { EmailDeliveryAttemptStatus::Sent => 'green', EmailDeliveryAttemptStatus::Failed => 'red', default => 'zinc' }">{{ $latest->status->label() }}</flux:badge>

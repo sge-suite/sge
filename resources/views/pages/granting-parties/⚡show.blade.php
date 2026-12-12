@@ -177,16 +177,16 @@ new #[Title('Detalhes da parte concedente')] class extends Component
             <flux:callout.text>Desativada em {{ formatDateTime($grantingParty->deactivated_at) }}. Os vínculos e registros históricos foram preservados.</flux:callout.text>
         </flux:callout>
     @endif
-    <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700">
+    <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
         <flux:heading size="lg">Dados cadastrais</flux:heading>
         <dl class="mt-5 grid gap-6 md:grid-cols-2">
             @foreach (['Documento' => \App\Helpers\BrazilianDocumentHelper::formatCpfCnpj($grantingParty->document_number), 'Representante' => $grantingParty->representative_name, 'Cargo' => $grantingParty->representative_role, 'Telefone' => \App\Helpers\BrazilianContactHelper::formatPhone($grantingParty->phone), 'E-mail' => $grantingParty->email, 'Área de atuação' => $grantingParty->field_of_activity, 'Conselho profissional' => $grantingParty->professional_council, 'Registro no conselho' => $grantingParty->council_registration_number, 'Processo de credenciamento' => $grantingParty->credentialing_process_number] as $label => $value)
                 <div wire:key="detail-{{ $loop->index }}"><dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ $label }}</dt><dd class="mt-1 text-sm">{{ $value ?? 'Não informado' }}</dd></div>
             @endforeach
-            <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Endereço</dt><dd class="mt-1 text-sm">{{ $grantingParty->address->street }}, {{ $grantingParty->address->number }} · {{ $grantingParty->address->neighborhood }} · {{ $grantingParty->address->city->name }} / {{ $grantingParty->address->city->state->value }} · {{ \App\Helpers\BrazilianAddressHelper::formatCep($grantingParty->address->zip_code) }}</dd></div>
+            <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Endereço</dt><dd class="mt-1 text-sm">{{ $grantingParty->address->streetLine() }} · {{ $grantingParty->address->neighborhood }} · {{ $grantingParty->address->city->name }} / {{ $grantingParty->address->city->state->value }} · {{ \App\Helpers\BrazilianAddressHelper::formatCep($grantingParty->address->zip_code) }}</dd></div>
         </dl>
     </section>
-    <section class="flex flex-wrap items-start justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-700">
+    <section class="flex flex-wrap items-start justify-between gap-4 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="min-w-0">
             <flux:heading level="2" size="lg">Cursos com estágio iniciado</flux:heading>
             <flux:text class="mt-2">{{ $this->coursesWithStartedInternships === [] ? 'Sem registro de estágio iniciado nesta concedente.' : implode(', ', $this->coursesWithStartedInternships) }}</flux:text>
@@ -199,7 +199,7 @@ new #[Title('Detalhes da parte concedente')] class extends Component
         <flux:callout heading="Exclusão indisponível"><flux:callout.text>Esta concedente possui registros vinculados. Você pode desativá-la para impedir novas associações.</flux:callout.text></flux:callout>
     @endif
     @if (auth()->user()->can('deactivate', $grantingParty) || auth()->user()->can('reactivate', $grantingParty))
-        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 p-5 sm:flex-row sm:items-center dark:border-zinc-700" aria-labelledby="grantingParty-availability-heading">
+        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="grantingParty-availability-heading">
             <div>
                 <flux:heading id="grantingParty-availability-heading" level="2">Disponibilidade da parte concedente</flux:heading>
                 <flux:text class="mt-1 max-w-xl">{{ $grantingParty->deactivated_at === null ? 'A desativação impede novas atribuições da parte concedente e preserva os vínculos existentes.' : 'A reativação permite novas atribuições da parte concedente. Os vínculos e registros anteriores são preservados.' }}</flux:text>
@@ -214,7 +214,7 @@ new #[Title('Detalhes da parte concedente')] class extends Component
     @endif
     @can('delete', $grantingParty)
         @if (! $grantingParty->hasLinkedRecords())
-            <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 p-5 sm:flex-row sm:items-center dark:border-red-900" aria-labelledby="grantingParty-deletion-heading">
+            <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 bg-white p-5 sm:flex-row sm:items-center dark:border-red-900 dark:bg-zinc-900" aria-labelledby="grantingParty-deletion-heading">
                 <div>
                     <flux:heading id="grantingParty-deletion-heading" level="2">Excluir parte concedente</flux:heading>
                     <flux:text class="mt-1 max-w-xl">Exclui permanentemente a parte concedente e seu endereço, quando não há registros associados. Endereços utilizados por outros registros e a auditoria serão preservados.</flux:text>

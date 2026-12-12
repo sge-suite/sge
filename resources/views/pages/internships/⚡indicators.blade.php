@@ -494,7 +494,7 @@ new #[Title('Indicadores')] class extends Component
                             </div>
                         </div>
                         @if ($records->isEmpty())
-                            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
+                            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
                                 <flux:text>Nenhum registro encontrado neste recorte.</flux:text>
                             </div>
                         @else

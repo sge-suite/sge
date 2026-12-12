@@ -456,7 +456,7 @@ new class extends Component
                 </flux:table.rows>
             </flux:table>
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700"><flux:heading size="lg">Nenhum documento emitido</flux:heading><flux:text class="mt-2">As emissões autorizadas deste estágio aparecerão aqui.</flux:text></div>
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-10 text-center dark:border-zinc-700 dark:bg-zinc-900"><flux:heading size="lg">Nenhum documento emitido</flux:heading><flux:text class="mt-2">As emissões autorizadas deste estágio aparecerão aqui.</flux:text></div>
         @endif
     </x-loading-overlay>
     <flux:modal wire:model.self="showGeneration" class="md:w-lg">
@@ -524,7 +524,7 @@ new class extends Component
                 @if ($this->signatureRecipients === [])<flux:callout variant="warning" heading="Nenhum contato elegível">Confira os vínculos ativos e os e-mails cadastrados das partes deste estágio.</flux:callout>@endif
                 @foreach ($this->signatureRecipients as $key => $recipient)
                     @if (in_array($key, $signatureRecipientKeys, true))
-                        <div wire:key="signature-message-{{ $key }}" class="space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                        <div wire:key="signature-message-{{ $key }}" class="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
                             <flux:heading level="3">{{ $recipient['name'] }} · {{ $recipient['role'] }}</flux:heading>
                             <flux:text size="sm">O aviso identifica o estágio e o documento e informa o local de assinatura. {{ $key === 'granting_party' ? 'A concedente recebe somente e-mail.' : 'Esta pessoa recebe aviso no SGE e por e-mail.' }}</flux:text>
                             <flux:textarea wire:model="signatureMessages.{{ $key }}" label="Mensagem adicional para esta pessoa (opcional)" maxlength="5000" /><flux:error :name="'messages.'.$key" />

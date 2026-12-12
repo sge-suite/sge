@@ -79,7 +79,7 @@
             @foreach (['Nome' => $studentData['name'] ?? null, 'CPF' => \App\Helpers\BrazilianDocumentHelper::formatCpf($studentData['cpf'] ?? null), 'E-mail' => $studentData['email'] ?? null,
                 'Matrícula' => $studentData['registration_number'] ?? null, 'RG e emissor' => ($studentData['rg'] ?? '').' / '.($studentData['rg_issuer'] ?? ''),
                 'Emissão do RG' => formatShort($studentData['rg_issue_date'] ?? null), 'Nascimento' => formatShort($studentData['birth_date'] ?? null), 'Telefone' => filled($studentData['phone'] ?? null) ? formatPhone($studentData['phone']) : null,
-                'Endereço' => $studentAddress === null ? null : $studentAddress->street.', '.$studentAddress->number.' — '.$studentAddress->neighborhood.', '.$studentAddress->city?->name.'/'.$studentAddress->city?->state->value.' · CEP '.formatCep($studentAddress->zip_code)] as $label => $value)
+                'Endereço' => $studentAddress === null ? null : $studentAddress->streetLine().' — '.$studentAddress->neighborhood.', '.$studentAddress->city?->name.'/'.$studentAddress->city?->state->value.' · CEP '.formatCep($studentAddress->zip_code)] as $label => $value)
                 <div wire:key="review-student-{{ $loop->index }}"><dt class="text-sm text-zinc-500">{{ $label }}</dt><dd class="mt-1 break-words text-base font-medium">{{ filled($value) ? $value : 'Não informado' }}</dd></div>
             @endforeach
         </dl>
@@ -114,7 +114,7 @@
                 'Representante' => $partyData['representative_name'] ?? null, 'Cargo do representante' => $partyData['representative_role'] ?? null, 'Telefone' => filled($partyData['phone'] ?? null) ? formatPhone($partyData['phone']) : null,
                 'E-mail' => $partyData['email'] ?? null, 'Área de atuação' => $partyData['field_of_activity'] ?? null, 'Conselho profissional' => $partyData['professional_council'] ?? null,
                 'Registro no conselho' => $partyData['council_registration_number'] ?? null, 'Processo de credenciamento' => $partyData['credentialing_process_number'] ?? null,
-                'Endereço' => $workplaceAddress === null ? (filled($request->grantingPartyRegistrationRequest?->street) ? $request->grantingPartyRegistrationRequest->street.', '.$request->grantingPartyRegistrationRequest->number.' — ' : '').($request->grantingPartyRegistrationRequest?->city ?? '').'/'.($request->grantingPartyRegistrationRequest?->uf?->value ?? '') : $workplaceAddress->street.', '.$workplaceAddress->number.' — '.$workplaceAddress->neighborhood.', '.$workplaceAddress->city->name.'/'.$workplaceAddress->city->state->value.' · CEP '.formatCep($workplaceAddress->zip_code)] as $label => $value)
+                'Endereço' => $workplaceAddress === null ? (filled($request->grantingPartyRegistrationRequest?->street) ? $request->grantingPartyRegistrationRequest->street.', '.$request->grantingPartyRegistrationRequest->number.(filled($request->grantingPartyRegistrationRequest->complement) ? ', '.$request->grantingPartyRegistrationRequest->complement : '').' — ' : '').($request->grantingPartyRegistrationRequest?->city ?? '').'/'.($request->grantingPartyRegistrationRequest?->uf?->value ?? '') : $workplaceAddress->streetLine().' — '.$workplaceAddress->neighborhood.', '.$workplaceAddress->city->name.'/'.$workplaceAddress->city->state->value.' · CEP '.formatCep($workplaceAddress->zip_code)] as $label => $value)
                 <div wire:key="review-party-{{ $loop->index }}"><dt class="text-sm text-zinc-500">{{ $label }}</dt><dd class="mt-1 break-words text-base font-medium">{{ filled($value) ? $value : 'Não informado / não se aplica' }}</dd></div>
             @endforeach
         </dl>
@@ -168,7 +168,7 @@
         <div class="space-y-3">
             <flux:heading level="4">Pausas previstas</flux:heading>
             @forelse ($values['planned_pauses'] ?? [] as $key => $pause)
-                <div wire:key="review-pause-{{ $key }}" class="rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"><flux:text class="font-medium">{{ formatShort($pause['starts_at'] ?? null) }} a {{ formatShort($pause['ends_at'] ?? null) }}</flux:text><flux:text size="sm" class="mt-1 whitespace-pre-line">{{ $pause['reason'] ?? 'Motivo não informado' }}</flux:text></div>
+                <div wire:key="review-pause-{{ $key }}" class="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900"><flux:text class="font-medium">{{ formatShort($pause['starts_at'] ?? null) }} a {{ formatShort($pause['ends_at'] ?? null) }}</flux:text><flux:text size="sm" class="mt-1 whitespace-pre-line">{{ $pause['reason'] ?? 'Motivo não informado' }}</flux:text></div>
             @empty
                 <flux:text size="sm">Nenhuma pausa prevista informada.</flux:text>
             @endforelse

@@ -185,7 +185,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
             <flux:callout.text>Desativado em {{ formatDateTime($internshipType->deactivated_at) }}. Os estágios e seus snapshots foram preservados.</flux:callout.text>
         </flux:callout>
     @endif
-    <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-rules-heading">
+    <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-rules-heading">
         <flux:heading id="type-rules-heading" size="lg" level="2">Regras do tipo de estágio</flux:heading>
         <dl class="mt-5 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             @foreach ([
@@ -205,7 +205,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
             @endforeach
         </dl>
     </section>
-    <section class="border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="type-concepts-heading">
+    <section class="sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="type-concepts-heading">
         <flux:heading id="type-concepts-heading" size="lg" level="2">Conceitos da avaliação</flux:heading>
         <dl class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             @foreach (\App\Enums\EvaluationConcept::cases() as $concept)
@@ -219,7 +219,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
         <flux:text class="mt-5">Ótimo corresponde ao peso da avaliação do supervisor. Alterações neste cadastro preservam as regras congeladas nos estágios formalizados.</flux:text>
     </section>
     @if (auth()->user()->can('deactivate', $internshipType) || auth()->user()->can('reactivate', $internshipType))
-        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 p-5 sm:flex-row sm:items-center dark:border-zinc-700" aria-labelledby="internship-type-availability-heading">
+        <section class="flex flex-col justify-between gap-5 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="internship-type-availability-heading">
             <div>
                 <flux:heading id="internship-type-availability-heading" level="2">Disponibilidade do tipo de estágio</flux:heading>
                 <flux:text class="mt-1 max-w-xl">{{ $internshipType->deactivated_at === null ? 'A desativação impede novos usos do tipo de estágio e preserva os estágios existentes.' : 'A reativação permite novos usos do tipo de estágio. Os estágios e snapshots anteriores são preservados.' }}</flux:text>
@@ -233,7 +233,7 @@ new #[Title('Detalhes do tipo de estágio')] class extends Component
         </section>
     @endif
     @can('delete', $internshipType)
-        <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 p-5 sm:flex-row sm:items-center dark:border-red-900" aria-labelledby="internship-type-deletion-heading">
+        <section class="flex flex-col justify-between gap-5 rounded-xl border border-red-200 bg-white p-5 sm:flex-row sm:items-center dark:border-red-900 dark:bg-zinc-900" aria-labelledby="internship-type-deletion-heading">
             <div>
                 <flux:heading id="internship-type-deletion-heading" level="2">Excluir tipo de estágio</flux:heading>
                 <flux:text class="mt-1 max-w-xl">A exclusão só fica disponível enquanto não houver solicitações ou estágios vinculados.</flux:text>

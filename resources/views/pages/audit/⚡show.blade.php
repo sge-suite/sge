@@ -57,7 +57,7 @@ new #[Title('Detalhes da auditoria')] class extends Component
         <flux:button variant="outline" icon="arrow-left" :href="$returnTo" wire:navigate>Voltar</flux:button>
     </div>
 
-    <section class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700" aria-labelledby="audit-event-heading">
+    <section class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="audit-event-heading">
         <flux:heading id="audit-event-heading" size="lg" level="2">Detalhes da ação</flux:heading>
         <dl class="mt-6 grid gap-5 sm:grid-cols-2">
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Registro afetado</dt><dd class="mt-1 font-medium">@if ($entry['subject_url'])<flux:link :href="$entry['subject_url']" wire:navigate>{{ $entry['subject'] }}</flux:link>@else{{ $entry['subject'] }}@endif</dd></div>

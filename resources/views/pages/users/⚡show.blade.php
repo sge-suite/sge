@@ -137,7 +137,7 @@ new #[Title('Detalhes do usuário')] class extends Component
         <flux:button variant="outline" icon="arrow-left" :href="route('users.index')" wire:navigate>Voltar</flux:button>
     </div>
 
-    <section class="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700" aria-labelledby="account-access-heading">
+    <section class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="account-access-heading">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <flux:heading id="account-access-heading" size="lg" level="2">Dados de acesso</flux:heading>
@@ -226,7 +226,7 @@ new #[Title('Detalhes do usuário')] class extends Component
     </section>
 
     @can('delete', $account)
-        <section class="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-700">
+        <section class="flex flex-wrap items-center justify-between gap-4 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <div><flux:heading level="2">Excluir conta</flux:heading><flux:text class="mt-1">Remove a conta e seus vínculos, somente se não houver registros associados.</flux:text></div>
             <flux:button icon="trash" variant="danger" wire:click="openAccountDeletion">Excluir conta</flux:button>
         </section>

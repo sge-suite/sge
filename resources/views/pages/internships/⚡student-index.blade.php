@@ -63,7 +63,7 @@ new #[Title('Meus estágios')] class extends Component
         @if ($internships->isNotEmpty())
             <x-student-internships-table :$internships :paginated="true" />
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-12 text-center dark:border-zinc-700">
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900">
                 <flux:icon.briefcase class="mx-auto mb-4 size-8 text-zinc-400" />
                 <flux:heading size="lg" level="2">Nenhum estágio registrado</flux:heading>
                 <flux:text class="mt-2">Seu estágio aparecerá aqui após o aceite da solicitação pelo Setor de Estágio.</flux:text>

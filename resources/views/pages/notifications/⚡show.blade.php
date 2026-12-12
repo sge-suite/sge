@@ -86,7 +86,7 @@ new #[Title('Detalhes da notificação')] class extends Component
     </div>
 
     <x-loading-overlay target="markAsRead,markAsUnread" label="Atualizando notificação…" :dim-while-loading="true">
-        <div class="space-y-6 rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">
+        <div class="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <dl class="grid gap-5 sm:grid-cols-3">
                 <div>
                     <dt class="text-sm text-zinc-500 dark:text-zinc-400">Recebida em</dt>

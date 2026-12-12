@@ -196,7 +196,7 @@ new #[Title('Analisar solicitações de estágio')] class extends Component
                 </flux:table.rows>
             </flux:table>
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
                 <flux:icon.document-text class="mx-auto mb-4 size-8 text-zinc-400" />
                 @if ($requests->total() > 0)
                     <flux:heading size="lg">Nenhuma solicitação nesta página</flux:heading>

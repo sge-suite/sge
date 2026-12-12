@@ -259,7 +259,7 @@ new #[Title('Estágios')] class extends Component
         @elseif ($internships->isNotEmpty())
             <x-academic-internships-table :internships="$internships" :paginated="true" :is-office="$affiliationType === AffiliationType::InternshipOffice" />
         @else
-            <div class="rounded-xl border border-dashed border-zinc-300 px-6 py-14 text-center dark:border-zinc-700">
+            <div class="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900">
                 <flux:icon.briefcase class="mx-auto mb-4 size-8 text-zinc-400" />
                 @if ($internships->total() > 0)
                     <flux:heading size="lg">Nenhum estágio nesta página</flux:heading>
