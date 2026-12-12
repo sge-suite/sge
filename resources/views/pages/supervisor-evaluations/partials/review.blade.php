@@ -4,7 +4,7 @@
     <flux:text>Estas são as respostas registradas nesta avaliação.</flux:text>
 @endif
 <div class="space-y-6">
-    <section @class(['space-y-4', 'rounded-xl border border-zinc-200 p-5 dark:border-zinc-700' => ! ($officeView ?? false)])>
+    <section @class(['space-y-4', 'rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900' => ! ($officeView ?? false)])>
         <div class="flex flex-wrap items-center justify-between gap-3"><flux:heading level="3">Carga horária</flux:heading>@if ($editable)<flux:button type="button" size="sm" variant="ghost" icon="pencil-square" wire:click="goTo(0)">Editar</flux:button>@endif</div>
         <dl class="grid gap-5 sm:grid-cols-2">
             <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Carga horária exigida</dt><dd class="mt-1 text-sm">{{ $rules['required_hours'] ?? '—' }} h</dd></div>
@@ -14,7 +14,7 @@
     </section>
     @if ((string) ($values['hours_requirement_met'] ?? '') === '1')
         @if ($officeView ?? false)<flux:separator />@endif
-        <section @class(['space-y-4', 'rounded-xl border border-zinc-200 p-5 dark:border-zinc-700' => ! ($officeView ?? false)])>
+        <section @class(['space-y-4', 'rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900' => ! ($officeView ?? false)])>
             <div class="flex flex-wrap items-center justify-between gap-3"><flux:heading level="3">Formação e atuação</flux:heading>@if ($editable)<flux:button type="button" size="sm" variant="ghost" icon="pencil-square" wire:click="goTo(1)">Editar</flux:button>@endif</div>
             <dl class="grid gap-5 sm:grid-cols-2">
                 <div><dt class="text-sm text-zinc-500 dark:text-zinc-400">Cargo ou função</dt><dd class="mt-1 text-sm">{{ $values['job_role'] ?: 'Não informado' }}</dd></div>
@@ -28,8 +28,23 @@
             </dl>
         </section>
         @if ($officeView ?? false)<flux:separator />@endif
-        <section @class(['space-y-4', 'rounded-xl border border-zinc-200 p-5 dark:border-zinc-700' => ! ($officeView ?? false)])>
+        <section @class(['space-y-4', 'rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900' => ! ($officeView ?? false)])>
+            @php($liveGrade = $this->liveSupervisorGrade)
             <div class="flex flex-wrap items-center justify-between gap-3"><flux:heading level="3">Critérios de avaliação</flux:heading>@if ($editable)<flux:button type="button" size="sm" variant="ghost" icon="pencil-square" wire:click="goTo(2)">Editar</flux:button>@endif</div>
+            <div class="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/60">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <span class="text-sm text-zinc-600 dark:text-zinc-300">{{ $liveGrade['is_zero_weight'] ? 'Nota do supervisor (peso 0)' : 'Média calculada do supervisor' }}</span>
+                    <span class="text-base font-semibold text-zinc-900 dark:text-white">
+                        @if ($liveGrade['is_zero_weight'])
+                            0,0 / 0,0
+                        @elseif ($liveGrade['grade'] !== null)
+                            {{ number_format($liveGrade['grade'], 1, ',', '.') }} / {{ number_format((float) $liveGrade['max_weight'], 1, ',', '.') }}
+                        @else
+                            Pendente
+                        @endif
+                    </span>
+                </div>
+            </div>
             <dl class="grid gap-5 sm:grid-cols-2">
                 @foreach (\App\Models\SupervisorEvaluation::criteria() as $criterion => $label)
                     <div wire:key="review-criterion-{{ $criterion }}"><dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ $label }}</dt><dd class="mt-1 text-sm">{{ $this->conceptOptions[$values[$criterion] ?? ''] ?? 'Não informado' }}</dd></div>
@@ -37,7 +52,7 @@
             </dl>
         </section>
         @if ($officeView ?? false)<flux:separator />@endif
-        <section @class(['space-y-4', 'rounded-xl border border-zinc-200 p-5 dark:border-zinc-700' => ! ($officeView ?? false)])>
+        <section @class(['space-y-4', 'rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900' => ! ($officeView ?? false)])>
             <div class="flex flex-wrap items-center justify-between gap-3"><flux:heading level="3">Comentários</flux:heading>@if ($editable)<flux:button type="button" size="sm" variant="ghost" icon="pencil-square" wire:click="goTo(3)">Editar</flux:button>@endif</div>
             <dl class="space-y-4">
                 @foreach (\App\Models\SupervisorEvaluation::comments() as $field => $label)
