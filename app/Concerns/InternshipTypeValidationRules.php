@@ -23,9 +23,9 @@ trait InternshipTypeValidationRules
             'allowed_academic_periods' => ['required', 'array', 'list', 'min:1', 'max:50'],
             'allowed_academic_periods.*' => ['required', 'string', 'distinct', 'regex:/^[1-9][0-9]?º (ano|semestre)$/u'],
             'required_hours' => ['required', 'integer', 'min:1'],
-            'supervisor_evaluation_weight' => ['required', 'integer', 'min:1'],
-            'report_weight' => ['required', 'integer', 'min:1'],
-            'presentation_weight' => ['required', 'integer', 'min:1'],
+            'supervisor_evaluation_weight' => ['required', 'integer', 'min:0'],
+            'report_weight' => ['required', 'integer', 'min:0'],
+            'presentation_weight' => ['required', 'integer', 'min:0'],
             'very_good_value' => ['required', 'numeric', 'decimal:0,1', 'min:0'],
             'good_value' => ['required', 'numeric', 'decimal:0,1', 'min:0'],
             'satisfactory_value' => ['required', 'numeric', 'decimal:0,1', 'min:0'],
@@ -119,6 +119,19 @@ trait InternshipTypeValidationRules
         }
 
         $supervisorWeight = (int) $attributes['supervisor_evaluation_weight'];
+
+        if ($supervisorWeight === 0) {
+            foreach (EvaluationConcept::cases() as $concept) {
+                $attribute = $concept->internshipTypeValueAttribute();
+
+                if ($attribute !== null && (float) $attributes[$attribute] > 0.0) {
+                    $validator->errors()->add($attribute, "O valor do conceito {$concept->label()} deve ser 0 quando o peso da avaliação do supervisor for 0.");
+                }
+            }
+
+            return;
+        }
+
         /** @var array<string, float> $conceptValues */
         $conceptValues = [];
 

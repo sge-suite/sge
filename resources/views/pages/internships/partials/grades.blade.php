@@ -1,4 +1,4 @@
-<section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700" aria-labelledby="grades-heading">
+<section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900" aria-labelledby="grades-heading">
     <flux:heading id="grades-heading" level="2" size="lg">Notas do estágio</flux:heading>
     @can('viewAdvisorGrades', $internship)
         <dl class="grid gap-5 sm:grid-cols-2">
@@ -14,13 +14,13 @@
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
                         <flux:input type="number" wire:model="reportGrade" label="Nota do relatório" min="0" :max="$weights['report_weight']" step="0.1" :disabled="! $canUpdateGrades || $weights['report_weight'] === 0" />
-                        <flux:text size="sm" class="mt-1">Até {{ $weights['report_weight'] }} ponto(s).</flux:text>
+                        <flux:text size="sm" class="mt-1">{{ $weights['report_weight'] === 0 ? 'Dispensado nesta avaliação (peso 0).' : 'Até '.$weights['report_weight'].' ponto(s).' }}</flux:text>
                         <flux:error name="report_grade" />
                         @if ($internship->report_graded_at)<flux:text size="sm" class="mt-1">Último lançamento: {{ formatDateTime($internship->report_graded_at) }}</flux:text>@endif
                     </div>
                     <div>
                         <flux:input type="number" wire:model="presentationGrade" label="Nota da apresentação" min="0" :max="$weights['presentation_weight']" step="0.1" :disabled="! $canUpdateGrades || $weights['presentation_weight'] === 0" />
-                        <flux:text size="sm" class="mt-1">Até {{ $weights['presentation_weight'] }} ponto(s).</flux:text>
+                        <flux:text size="sm" class="mt-1">{{ $weights['presentation_weight'] === 0 ? 'Dispensado nesta avaliação (peso 0).' : 'Até '.$weights['presentation_weight'].' ponto(s).' }}</flux:text>
                         <flux:error name="presentation_grade" />
                         @if ($internship->presentation_graded_at)<flux:text size="sm" class="mt-1">Último lançamento: {{ formatDateTime($internship->presentation_graded_at) }}</flux:text>@endif
                     </div>
