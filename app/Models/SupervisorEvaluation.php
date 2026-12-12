@@ -31,7 +31,8 @@ use Spatie\Activitylog\Support\LogOptions;
     'initiative', 'attendance', 'discipline', 'sociability', 'cooperation',
     'responsibility', 'considerations', 'suggestions_to_institution',
     'performance_issues', 'other_observations', 'submitted_at', 'reviewed_at',
-    'review_notes', 'cancelled_at', 'cancellation_reason',
+    'reviewed_by_affiliation_id', 'review_notes', 'extended_from_end_date',
+    'extended_to_end_date', 'cancelled_at', 'cancellation_reason',
 ])]
 class SupervisorEvaluation extends Model
 {
@@ -90,6 +91,9 @@ class SupervisorEvaluation extends Model
             'estimated_hours_remaining' => 'integer',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'reviewed_by_affiliation_id' => 'integer',
+            'extended_from_end_date' => 'date',
+            'extended_to_end_date' => 'date',
             'cancelled_at' => 'datetime',
         ];
     }
@@ -104,6 +108,12 @@ class SupervisorEvaluation extends Model
     public function supervisorAffiliation(): BelongsTo
     {
         return $this->belongsTo(Affiliation::class, 'supervisor_affiliation_id');
+    }
+
+    /** @return BelongsTo<Affiliation, $this> */
+    public function reviewedByAffiliation(): BelongsTo
+    {
+        return $this->belongsTo(Affiliation::class, 'reviewed_by_affiliation_id');
     }
 
     public function getActivitylogOptions(): LogOptions
@@ -162,8 +172,8 @@ class SupervisorEvaluation extends Model
 
             $validator = Validator::make($evaluation->getAttributes(), $rules);
             $validator->after(function (LaravelValidator $validator) use ($evaluation, $status): void {
-                if ($status === EvaluationStatus::Approved && $evaluation->hours_requirement_met !== true) {
-                    $validator->errors()->add('hours_requirement_met', 'A carga horária deve estar cumprida para aprovar a avaliação.');
+                if ($status === EvaluationStatus::Approved && $evaluation->hours_requirement_met === null) {
+                    $validator->errors()->add('hours_requirement_met', 'Informe o cumprimento da carga horária para aprovar a avaliação.');
                 }
 
                 if (! $evaluation->exists) {

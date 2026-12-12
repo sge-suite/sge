@@ -26,7 +26,7 @@ class ManageSupervisorEvaluation
 {
     public function __construct(private StudentInternshipContext $context, private CauserResolver $causerResolver,
         private InternshipGradeCalculator $calculator, private ManageInternshipLifecycle $lifecycle,
-        private NotifyInternshipEvaluationResults $results) {}
+        private NotifyInternshipEvaluationResults $results, private ProjectInternshipEndDate $project) {}
 
     /** @param array<string, mixed> $data */
     public function handle(User $actor, Internship $target, int $expectedAffiliationId, string $operation, array $data = [], ?int $evaluationId = null): SupervisorEvaluation
@@ -74,13 +74,61 @@ class ManageSupervisorEvaluation
                     $evaluation->fill(['status' => EvaluationStatus::Cancelled, 'cancelled_at' => now(), 'cancellation_reason' => $reason['cancellation_reason']]);
                 } else {
                     $reason = Validator::make($data, ['review_notes' => [$operation === 'return' ? 'required' : 'nullable', 'string', 'max:5000']])->validate();
-                    $evaluation->fill(['status' => $operation === 'approve' ? EvaluationStatus::Approved : EvaluationStatus::Returned,
-                        'reviewed_at' => now(), 'review_notes' => $reason['review_notes'] ?? null]);
+                    $reviewedAt = now();
+                    $evaluation->fill([
+                        'status' => $operation === 'approve' ? EvaluationStatus::Approved : EvaluationStatus::Returned,
+                        'reviewed_at' => $reviewedAt,
+                        'reviewed_by_affiliation_id' => $selected->id,
+                        'review_notes' => $reason['review_notes'] ?? null,
+                    ]);
                 }
+
+                $extendedFromEndDate = null;
+                $extendedToEndDate = null;
+                if ($operation === 'approve' && $evaluation->hours_requirement_met === false) {
+                    $remainingHours = (int) $evaluation->estimated_hours_remaining;
+                    $extendedFromEndDate = $internship->projected_end_date->toDateString();
+                    $newEndDate = $this->project->extendByHours($internship, $remainingHours);
+                    $extendedToEndDate = $newEndDate->toDateString();
+                    $evaluation->fill([
+                        'extended_from_end_date' => $extendedFromEndDate,
+                        'extended_to_end_date' => $extendedToEndDate,
+                    ]);
+                    $evaluation->save();
+                    $internship->projected_end_date = $newEndDate;
+                    $internship->setUpdatedAt($internship->freshTimestamp());
+                    $internship->save();
+
+                    activity()->performedOn($evaluation)->event('incomplete_hours_accepted')
+                        ->withProperties([
+                            'internship_id' => $internship->id,
+                            'accepted_by_affiliation_id' => $selected->id,
+                            'accepted_by_user_id' => $actor->id,
+                            'accepted_by_name' => $actor->name,
+                            'accepted_at' => $evaluation->reviewed_at->toIso8601String(),
+                            'remaining_hours' => $remainingHours,
+                            'previous_projected_end_date' => $extendedFromEndDate,
+                            'new_projected_end_date' => $extendedToEndDate,
+                            'review_notes' => $evaluation->review_notes,
+                        ])
+                        ->log('Avaliação com carga horária faltante aceita e estágio prorrogado');
+
+                    $this->notify(
+                        $evaluation,
+                        $evaluation->supervisorAffiliation()->firstOrFail(),
+                        'Avaliação de estágio aceita — estágio prorrogado',
+                        $evaluation->review_notes ?? 'O Setor de Estágio aceitou a avaliação com '.$remainingHours.' h faltantes e prorrogou o término previsto para '.formatShort($newEndDate).'.',
+                        internshipCompleted: false,
+                    );
+
+                    return $evaluation;
+                }
+
                 $evaluation->save();
 
                 if ($operation === 'approve') {
                     $current = $internship->supervisorEvaluations()->where('status', EvaluationStatus::Approved)
+                        ->where('hours_requirement_met', true)
                         ->orderByDesc('submitted_at')->orderByDesc('id')->lockForUpdate()->firstOrFail();
                     $internship->currentSupervisorEvaluation()->associate($current);
                     $internship->fill($this->calculator->calculate($internship,

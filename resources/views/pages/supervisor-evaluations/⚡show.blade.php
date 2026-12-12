@@ -8,6 +8,7 @@ use App\Enums\EducationLevel;
 use App\Enums\EvaluationConcept;
 use App\Enums\EvaluationStatus;
 use App\Models\SupervisorEvaluation;
+use App\Support\InternshipGradeCalculator;
 use App\Support\StudentInternshipContext;
 use App\Support\ActivityAccess;
 use App\Support\ActivityHistory;
@@ -80,7 +81,7 @@ new class extends Component
     #[Computed]
     public function record(): SupervisorEvaluation
     {
-        $evaluation = SupervisorEvaluation::query()->with(['internship.course.campus', 'supervisorAffiliation.user'])->findOrFail($this->evaluationId);
+        $evaluation = SupervisorEvaluation::query()->with(['internship.course.campus', 'supervisorAffiliation.user', 'reviewedByAffiliation.user'])->findOrFail($this->evaluationId);
         Gate::authorize('view', $evaluation);
 
         return $evaluation;
@@ -103,7 +104,7 @@ new class extends Component
     {
         Gate::authorize('update', $this->record);
         $this->resumeNotice = '';
-        unset($this->stepStatuses);
+        unset($this->stepStatuses, $this->liveSupervisorGrade);
         $this->resetValidation($key);
         if ($key === 'hours_requirement_met') {
             $this->values['estimated_hours_remaining'] = null;
@@ -206,6 +207,25 @@ new class extends Component
 
             return [$concept->value => $concept->label().' ('.$formatted.')'];
         })->all();
+    }
+
+    /** @return array{grade: ?float, max_weight: int, answered_count: int, total_count: int, is_complete: bool, is_zero_weight: bool} */
+    #[Computed]
+    public function liveSupervisorGrade(): array
+    {
+        $rules = $this->record->internship->internship_type_snapshot['rules'] ?? [];
+        $type = $this->record->internship->internshipType;
+        if (! isset($rules['supervisor_evaluation_weight']) && $type !== null) {
+            $rules = array_replace($rules, [
+                'supervisor_evaluation_weight' => $type->supervisor_evaluation_weight,
+                'very_good_value' => $type->very_good_value,
+                'good_value' => $type->good_value,
+                'satisfactory_value' => $type->satisfactory_value,
+                'unsatisfactory_value' => $type->unsatisfactory_value,
+            ]);
+        }
+
+        return app(InternshipGradeCalculator::class)->previewSupervisorGrade($rules, $this->values);
     }
 
     public function updatedNavigationStep(int $step): void
@@ -398,8 +418,18 @@ new class extends Component
     @if ($evaluation->cancellation_reason)
         <flux:callout heading="Motivo do cancelamento"><flux:callout.text class="whitespace-pre-line">{{ $evaluation->cancellation_reason }}</flux:callout.text></flux:callout>
     @endif
+    @if ($evaluation->status === \App\Enums\EvaluationStatus::Approved && $evaluation->hours_requirement_met === false && $evaluation->extended_to_end_date !== null)
+        <flux:callout icon="information-circle" heading="Avaliação aceita com carga horária faltante — estágio prorrogado">
+            <flux:callout.text>
+                Saldo informado: {{ $evaluation->estimated_hours_remaining }} h. Término previsto prorrogado de {{ formatShort($evaluation->extended_from_end_date) }} para {{ formatShort($evaluation->extended_to_end_date) }}.
+                @if ($evaluation->reviewedByAffiliation?->user)
+                    Aceita por {{ $evaluation->reviewedByAffiliation->user->name }} em {{ formatDateTime($evaluation->reviewed_at) }}.
+                @endif
+            </flux:callout.text>
+        </flux:callout>
+    @endif
     @if ($evaluation->status === \App\Enums\EvaluationStatus::Approved && $internship->current_supervisor_evaluation_id === $evaluation->id && app(StudentInternshipContext::class)->selected(Auth::user())?->type === AffiliationType::InternshipOffice)
-        <section class="space-y-5 border-t border-zinc-200 pt-6 dark:border-zinc-700">
+        <section class="space-y-5 sge-surface rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading size="lg" level="2">Avaliação aprovada vigente</flux:heading>
             <dl class="grid gap-5 sm:grid-cols-2">
                 @php($maxSupervisorWeight = $rules['supervisor_evaluation_weight'] ?? $internship->internshipType?->supervisor_evaluation_weight)
@@ -410,7 +440,7 @@ new class extends Component
     @endif
     @if ($officeView)
         @if ($errors->any())<flux:callout variant="danger" heading="Confira a decisão"><ul>@foreach ($errors->all() as $index => $error)<li wire:key="evaluation-review-error-{{ $index }}">{{ $error }}</li>@endforeach</ul></flux:callout>@endif
-        <div class="space-y-6 rounded-xl border border-zinc-200 p-6 text-base dark:border-zinc-700 [&_dd]:text-base [&_dd]:font-medium">
+        <div class="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 text-base dark:border-zinc-700 dark:bg-zinc-900 [&_dd]:text-base [&_dd]:font-medium">
             <section class="space-y-4" aria-labelledby="evaluation-details-heading">
                 <flux:heading id="evaluation-details-heading" level="2">Dados da avaliação</flux:heading>
                 <dl class="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
@@ -460,12 +490,27 @@ new class extends Component
     @endif
     @can('review', $evaluation)
         @if ($officeView || $step === 4)
-        <section class="space-y-4 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+        <section class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:heading size="lg" level="2">Revisão do Setor de Estágio</flux:heading>
-            @if ($evaluation->hours_requirement_met !== true)<flux:callout variant="warning" heading="Carga horária pendente">Devolva a avaliação com justificativa. Esta resposta não pode ser aprovada.</flux:callout>@endif
-            <flux:textarea wire:model="reviewNotes" label="Justificativa da revisão" maxlength="5000" /><flux:error name="review_notes" /><flux:error name="grade_weights" /><flux:error name="supervisor_evaluation" /><flux:error name="lifecycle" />
-            @if ($evaluation->hours_requirement_met === true)<flux:text>A aprovação recalcula as notas e conclui o estágio, pois a carga horária integral está confirmada.</flux:text>@endif
-            <div class="flex flex-wrap gap-3"><flux:button wire:click="returnEvaluation" wire:loading.attr="disabled">Devolver com justificativa</flux:button>@if ($evaluation->hours_requirement_met === true)<flux:button variant="primary" wire:click="approve" wire:loading.attr="disabled">Aprovar avaliação</flux:button>@endif</div>
+            @if ($evaluation->hours_requirement_met !== true)
+                <flux:callout variant="warning" heading="Carga horária pendente ({{ $evaluation->estimated_hours_remaining }} h faltantes)">
+                    <flux:callout.text>Você pode devolver a avaliação com justificativa (sem alterar a data final) ou aceitá-la para prorrogar automaticamente o término previsto do estágio pelo saldo informado, respeitando jornada semanal e feriados.</flux:callout.text>
+                </flux:callout>
+            @endif
+            <flux:textarea wire:model="reviewNotes" label="Justificativa da revisão" maxlength="5000" /><flux:error name="review_notes" /><flux:error name="grade_weights" /><flux:error name="supervisor_evaluation" /><flux:error name="lifecycle" /><flux:error name="projected_end_date" />
+            @if ($evaluation->hours_requirement_met === true)
+                <flux:text>A aprovação recalcula as notas e conclui o estágio, pois a carga horária integral está confirmada.</flux:text>
+            @else
+                <flux:text>Aceitar com carga faltante prorroga o término previsto do estágio pelo saldo de {{ $evaluation->estimated_hours_remaining }} h e mantém o estágio em andamento.</flux:text>
+            @endif
+            <div class="flex flex-wrap gap-3">
+                <flux:button wire:click="returnEvaluation" wire:loading.attr="disabled">Devolver com justificativa</flux:button>
+                @if ($evaluation->hours_requirement_met === true)
+                    <flux:button variant="primary" wire:click="approve" wire:loading.attr="disabled">Aprovar avaliação</flux:button>
+                @else
+                    <flux:button variant="primary" wire:click="approve" wire:loading.attr="disabled">Aceitar e prorrogar estágio</flux:button>
+                @endif
+            </div>
             <flux:text size="sm" wire:loading wire:target="approve,returnEvaluation">Registrando revisão…</flux:text>
         </section>
         @endif

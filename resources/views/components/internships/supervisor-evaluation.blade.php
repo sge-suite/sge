@@ -27,7 +27,10 @@
                 @if ($evaluation->status === \App\Enums\EvaluationStatus::Approved && $internship->current_supervisor_evaluation_id === $evaluation->id)
                     <flux:text>Nota do supervisor: {{ $internship->supervisor_grade ?? 'Pendente' }} / {{ $weights['supervisor_evaluation_weight'] ?? '—' }}</flux:text>
                 @endif
-                @if ($evaluation->reviewed_at)<flux:text>Analisada em {{ formatDateTime($evaluation->reviewed_at) }}.</flux:text>@endif
+                @if ($evaluation->reviewed_at)<flux:text>Analisada em {{ formatDateTime($evaluation->reviewed_at) }}{{ $evaluation->reviewedByAffiliation?->user ? ' por '.$evaluation->reviewedByAffiliation->user->name : '' }}.</flux:text>@endif
+                @if ($evaluation->status === \App\Enums\EvaluationStatus::Approved && $evaluation->hours_requirement_met === false && $evaluation->extended_to_end_date !== null)
+                    <flux:text>Prorrogação registrada: término previsto alterado de {{ formatShort($evaluation->extended_from_end_date) }} para {{ formatShort($evaluation->extended_to_end_date) }} (saldo de {{ $evaluation->estimated_hours_remaining }} h).</flux:text>
+                @endif
                 @if (filled($evaluation->review_notes))<div><flux:heading level="3">Observações da análise</flux:heading><flux:text class="mt-2 whitespace-pre-line">{{ $evaluation->review_notes }}</flux:text></div>@endif
                 @if (filled($evaluation->cancellation_reason))<div><flux:heading level="3">Motivo do cancelamento</flux:heading><flux:text class="mt-2 whitespace-pre-line">{{ $evaluation->cancellation_reason }}</flux:text></div>@endif
             @endcan

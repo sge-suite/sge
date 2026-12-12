@@ -39,7 +39,10 @@ return new class extends Migration
             $table->text('other_observations')->nullable();
             $table->timestamp('submitted_at')->nullable();
             $table->timestamp('reviewed_at')->nullable();
+            $table->foreignId('reviewed_by_affiliation_id')->nullable()->constrained('affiliations')->nullOnDelete();
             $table->text('review_notes')->nullable();
+            $table->date('extended_from_end_date')->nullable();
+            $table->date('extended_to_end_date')->nullable();
             $table->timestamp('cancelled_at')->nullable();
             $table->text('cancellation_reason')->nullable();
             $table->timestamps();
