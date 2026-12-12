@@ -93,6 +93,7 @@ class InternshipRequestReceipt
     private function address(?Address $address): array
     {
         return ['Logradouro' => $this->value($address?->street), 'Número' => $this->value($address?->number),
+            ...($address !== null && filled($address->complement) ? ['Complemento' => $this->value($address->complement)] : []),
             'Bairro' => $this->value($address?->neighborhood), 'CEP' => BrazilianAddressHelper::formatCep($address?->zip_code),
             'Cidade' => $this->value($address?->city?->name), 'UF' => $this->value($address?->city?->state)];
     }

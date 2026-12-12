@@ -26,13 +26,14 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $city_id
  * @property string $street
  * @property string $number
+ * @property string|null $complement
  * @property string $neighborhood
  * @property string $zip_code
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read City $city
  */
-#[Fillable(['city_id', 'street', 'number', 'neighborhood', 'zip_code'])]
+#[Fillable(['city_id', 'street', 'number', 'complement', 'neighborhood', 'zip_code'])]
 class Address extends Model
 {
     use AddressValidationRules;
@@ -54,9 +55,15 @@ class Address extends Model
             'city_id' => 'integer',
             'street' => 'string',
             'number' => 'string',
+            'complement' => 'string',
             'neighborhood' => 'string',
             'zip_code' => 'string',
         ];
+    }
+
+    public function streetLine(): string
+    {
+        return $this->street.', '.$this->number.(filled($this->complement) ? ', '.$this->complement : '');
     }
 
     /** @return BelongsTo<City, $this> */
@@ -132,6 +139,10 @@ class Address extends Model
             if ($address->exists && $address->isDirty() && ($address->hasRequestReferences()
                 || Internship::query()->where(fn ($query) => $query->where('student_address_id', $address->id)->orWhere('workplace_address_id', $address->id))->exists())) {
                 throw ValidationException::withMessages(['address' => 'Endereços históricos não podem ser alterados. Crie uma nova cópia.']);
+            }
+            if (is_string($address->complement)) {
+                $trimmed = trim($address->complement);
+                $address->complement = $trimmed === '' ? null : $trimmed;
             }
             $attributes = $address->getAttributes();
             $attributes['zip_code'] = BrazilianAddressHelper::cepForValidation($attributes['zip_code'] ?? null);

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('city_id')->index()->constrained()->restrictOnDelete();
             $table->string('street');
             $table->string('number');
+            $table->string('complement')->nullable();
             $table->string('neighborhood');
             $table->string('zip_code');
             $table->timestamps();

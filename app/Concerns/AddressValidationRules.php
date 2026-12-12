@@ -19,6 +19,7 @@ trait AddressValidationRules
             'city_id' => ['bail', 'required', 'integer', Rule::exists(City::class, 'id')],
             'street' => ['required', 'string', 'max:255'],
             'number' => ['required', 'string', 'max:255'],
+            'complement' => ['nullable', 'string', 'max:255'],
             'neighborhood' => ['required', 'string', 'max:255'],
             'zip_code' => ['bail', 'required', 'string', new FormatoCep],
         ];

@@ -123,7 +123,7 @@ class GrantingParty extends Model
             $this->name,
             BrazilianDocumentHelper::formatCpfCnpj($this->document_number),
             $city === null ? 'Cidade não informada' : $city->name.'/'.$city->state->value,
-            filled($this->address?->street) ? $this->address->street.', '.$this->address->number : 'Endereço não informado',
+            filled($this->address?->street) ? $this->address->streetLine() : 'Endereço não informado',
             'Unidade nº '.$this->id,
         ], fn (?string $value): bool => filled($value)));
     }

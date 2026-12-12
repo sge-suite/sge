@@ -32,7 +32,7 @@ abstract class GrantingPartyFormRequest extends FormRequest
             'representative_role' => 'cargo do representante', 'field_of_activity' => 'área de atuação',
             'phone' => 'telefone', 'email' => 'e-mail', 'address' => 'endereço',
             'address.city_id' => 'cidade', 'address.street' => 'logradouro',
-            'address.number' => 'número', 'address.neighborhood' => 'bairro', 'address.zip_code' => 'CEP',
+            'address.number' => 'número', 'address.complement' => 'complemento', 'address.neighborhood' => 'bairro', 'address.zip_code' => 'CEP',
         ];
     }
 

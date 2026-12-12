@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('name')->nullable();
             $table->string('street')->nullable();
             $table->string('number')->nullable();
+            $table->string('complement')->nullable();
             $table->string('neighborhood')->nullable();
             $table->foreignId('city_id')->nullable()->constrained('cities')->restrictOnDelete();
             $table->string('city')->nullable();

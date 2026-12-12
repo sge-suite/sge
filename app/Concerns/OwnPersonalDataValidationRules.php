@@ -47,11 +47,16 @@ trait OwnPersonalDataValidationRules
         }
 
         if ($type === AffiliationType::Student) {
-            $rules['address'] = ['sometimes', 'nullable', 'array:city_id,street,number,neighborhood,zip_code'];
+            $rules['address'] = ['sometimes', 'nullable', 'array:city_id,street,number,complement,neighborhood,zip_code'];
             if (! $partial) {
                 $rules['address'][] = 'required_array_keys:city_id,street,number,neighborhood,zip_code';
             }
             foreach ($this->addressRules() as $field => $fieldRules) {
+                if ($field === 'complement') {
+                    $rules['address.complement'] = ['sometimes', 'nullable', 'string', 'max:255'];
+
+                    continue;
+                }
                 $presence = $partial ? ['sometimes'] : ['exclude_if:address,null', 'required_with:address'];
                 $rules['address.'.$field] = [...$presence, ...array_values(array_filter($fieldRules, fn (mixed $rule): bool => $rule !== 'required'))];
             }
@@ -73,6 +78,9 @@ trait OwnPersonalDataValidationRules
         }
         if (is_array($data['address'] ?? null)) {
             $data['address'] = array_map(fn (mixed $value): mixed => is_string($value) ? trim($value) : $value, $data['address']);
+            if (array_key_exists('complement', $data['address']) && $data['address']['complement'] === '') {
+                $data['address']['complement'] = null;
+            }
             if (array_key_exists('zip_code', $data['address'])) {
                 $data['address']['zip_code'] = BrazilianAddressHelper::cepForValidation($data['address']['zip_code']);
             }
@@ -104,7 +112,7 @@ trait OwnPersonalDataValidationRules
             'birth_date' => 'data de nascimento', 'phone' => 'telefone', 'job_role' => 'cargo/função que atua',
             'training_course' => 'curso de formação', 'education_level' => 'nível', 'experience_time' => 'tempo de experiência na função',
             'address' => 'endereço', 'address.city_id' => 'cidade', 'address.street' => 'logradouro',
-            'address.number' => 'número', 'address.neighborhood' => 'bairro', 'address.zip_code' => 'CEP',
+            'address.number' => 'número', 'address.complement' => 'complemento', 'address.neighborhood' => 'bairro', 'address.zip_code' => 'CEP',
         ] + $this->supervisorQualificationAttributes();
     }
 }

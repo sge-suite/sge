@@ -401,7 +401,7 @@ class AdministrativeActivityPresenter
             ],
             (new GrantingPartyRegistrationRequest)->getMorphClass() => [
                 'campus_id' => 'Campus', 'document_type' => 'Tipo de documento', 'document_number' => 'CPF/CNPJ',
-                'name' => 'Nome / razão social', 'street' => 'Logradouro', 'number' => 'Número', 'neighborhood' => 'Bairro',
+                'name' => 'Nome / razão social', 'street' => 'Logradouro', 'number' => 'Número', 'complement' => 'Complemento', 'neighborhood' => 'Bairro',
                 'zip_code' => 'CEP', 'city_id' => 'Cidade', 'city' => 'Nome da cidade', 'uf' => 'UF',
                 'representative_name' => 'Representante', 'representative_role' => 'Cargo do representante',
                 'phone' => 'Telefone', 'email' => 'E-mail', 'status' => 'Situação', 'granting_party_id' => 'Concedente associada',
@@ -421,7 +421,7 @@ class AdministrativeActivityPresenter
                 'deactivated_at' => 'Desativação',
             ],
             (new Address)->getMorphClass() => [
-                'city_id' => 'Cidade', 'street' => 'Logradouro', 'number' => 'Número', 'neighborhood' => 'Bairro', 'zip_code' => 'CEP',
+                'city_id' => 'Cidade', 'street' => 'Logradouro', 'number' => 'Número', 'complement' => 'Complemento', 'neighborhood' => 'Bairro', 'zip_code' => 'CEP',
             ],
             (new GrantingParty)->getMorphClass() => [
                 'campus_id' => 'Campus', 'document_type' => 'Tipo de documento', 'document_number' => 'CPF/CNPJ',
@@ -569,7 +569,7 @@ class AdministrativeActivityPresenter
             $query->whereKey(array_values($modelIds))->select(match ($model) {
                 Affiliation::class => ['id', 'user_id'],
                 City::class => ['id', 'name', 'state'],
-                Address::class => ['id', 'street', 'number', 'neighborhood', 'city_id'],
+                Address::class => ['id', 'street', 'number', 'complement', 'neighborhood', 'city_id'],
                 default => ['id', 'name'],
             });
             if ($model === Affiliation::class) {
@@ -593,7 +593,7 @@ class AdministrativeActivityPresenter
             foreach ($query->get() as $reference) {
                 $name = match (true) {
                     $reference instanceof Affiliation => $reference->user->name,
-                    $reference instanceof Address => $reference->street.', '.$reference->number.' · '.$reference->neighborhood
+                    $reference instanceof Address => $reference->streetLine().' · '.$reference->neighborhood
                         .' · '.$reference->city->name.'/'.$reference->city->state->value,
                     $reference instanceof City => $reference->name.'/'.$reference->state->value,
                     default => $reference->getAttribute('name'),

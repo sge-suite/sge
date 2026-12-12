@@ -28,7 +28,7 @@ trait InternshipRequestValidationRules
             'weekly_hours' => 'jornada semanal', 'planned_start_date' => 'data de início', 'projected_end_date' => 'previsão de término',
             'is_remunerated' => 'opção de remuneração', 'grant_value' => 'bolsa', 'transportation_allowance' => 'auxílio-transporte',
             'name' => 'nome', 'cpf' => 'CPF', 'phone' => 'telefone', 'email' => 'e-mail', 'document_type' => 'tipo de documento', 'document_number' => 'CPF ou CNPJ',
-            'street' => 'logradouro', 'number' => 'número', 'neighborhood' => 'bairro', 'city_id' => 'cidade', 'city' => 'cidade', 'uf' => 'UF', 'zip_code' => 'CEP',
+            'street' => 'logradouro', 'number' => 'número', 'complement' => 'complemento', 'neighborhood' => 'bairro', 'city_id' => 'cidade', 'city' => 'cidade', 'uf' => 'UF', 'zip_code' => 'CEP',
             'representative_name' => 'representante legal', 'representative_role' => 'cargo do representante', 'field_of_activity' => 'área de atuação',
             'professional_council' => 'conselho profissional', 'council_registration_number' => 'registro no conselho', 'credentialing_process_number' => 'processo de credenciamento',
             'job_role' => 'cargo ou função do supervisor', 'has_academic_background' => 'qualificação do supervisor', 'training_course' => 'curso de formação',
@@ -90,7 +90,7 @@ trait InternshipRequestValidationRules
             'grant_value' => ['sometimes', 'nullable', 'numeric', 'gt:0', 'max:99999999.99', 'decimal:0,2'],
             'transportation_allowance' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
         ];
-        $partyFields = ['document_type', 'document_number', 'name', 'street', 'number', 'neighborhood', 'city_id', 'uf', 'zip_code',
+        $partyFields = ['document_type', 'document_number', 'name', 'street', 'number', 'complement', 'neighborhood', 'city_id', 'uf', 'zip_code',
             'representative_name', 'representative_role', 'phone', 'email', 'field_of_activity', 'professional_council', 'council_registration_number', 'credentialing_process_number'];
         $supervisorFields = ['name', 'cpf', 'phone', 'email', 'job_role', 'has_academic_background', 'training_course', 'education_level', 'experience_time'];
         $professionalFields = ['job_role'];

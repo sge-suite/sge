@@ -11,7 +11,7 @@ class GrantingPartyCsv extends ImportCsv
         'atividade' => 'field_of_activity', 'telefone' => 'phone', 'email' => 'email',
         'conselho_profissional' => 'professional_council', 'registro_conselho' => 'council_registration_number',
         'processo_credenciamento' => 'credentialing_process_number', 'logradouro' => 'address.street',
-        'numero' => 'address.number', 'bairro' => 'address.neighborhood', 'cep' => 'address.zip_code',
+        'numero' => 'address.number', 'complemento' => 'address.complement', 'bairro' => 'address.neighborhood', 'cep' => 'address.zip_code',
         'cidade' => 'city', 'uf' => 'state',
     ];
 

@@ -39,6 +39,11 @@ class InternshipRequestPersonalData
     {
         $rules = ['personal_data' => [$complete ? 'required' : 'sometimes', 'array:rg,rg_issuer,rg_issue_date,birth_date,phone,address']];
         foreach ($this->ownPersonalDataRules(AffiliationType::Student) as $field => $fieldRules) {
+            if ($field === 'address.complement') {
+                $rules['personal_data.'.$field] = ['sometimes', 'nullable', 'string', 'max:255'];
+
+                continue;
+            }
             $fieldRules = array_values(array_filter($fieldRules, fn (mixed $rule): bool => ! in_array($rule, ['sometimes', 'nullable'], true)));
             $rules['personal_data.'.$field] = [$complete ? 'required' : 'sometimes', ...($complete ? [] : ['nullable']), ...$fieldRules];
         }
@@ -82,7 +87,7 @@ class InternshipRequestPersonalData
     {
         $data = $this->normalizeOwnPersonalData($data);
         if (is_array($data['address'] ?? null)
-            && collect(array_keys($this->addressRules()))->contains(fn (string $field): bool => blank($data['address'][$field] ?? null))) {
+            && collect(['city_id', 'street', 'number', 'neighborhood', 'zip_code'])->contains(fn (string $field): bool => blank($data['address'][$field] ?? null))) {
             unset($data['address']);
         }
 

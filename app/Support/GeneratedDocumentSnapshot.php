@@ -94,7 +94,7 @@ class GeneratedDocumentSnapshot
                 };
             }
         }
-        if (preg_match('/^(CAMPUS|DISCENTE|CONCEDENTE)_(ENDERECO|LOGRADOURO|NUMERO|BAIRRO|CIDADE|UF|CEP)$/', $name, $addressMatch) === 1) {
+        if (preg_match('/^(CAMPUS|DISCENTE|CONCEDENTE)_(ENDERECO|LOGRADOURO|NUMERO|COMPLEMENTO|BAIRRO|CIDADE|UF|CEP)$/', $name, $addressMatch) === 1) {
             $address = match ($addressMatch[1]) {
                 'CAMPUS' => $stage->course->campus->address,
                 'DISCENTE' => $stage->studentAddress,
@@ -219,7 +219,11 @@ class GeneratedDocumentSnapshot
                 return null;
             }
 
-            return $address->street.', '.$address->number.' · '.$address->neighborhood.' · '.$city->name.'/'.$this->text($city->state).' · '.BrazilianAddressHelper::formatCep($address->zip_code);
+            return $address->streetLine().' · '.$address->neighborhood.' · '.$city->name.'/'.$this->text($city->state).' · '.BrazilianAddressHelper::formatCep($address->zip_code);
+        }
+
+        if ($field === 'COMPLEMENTO') {
+            return $this->text($address->complement) ?? '';
         }
 
         return $this->text(match ($field) {
@@ -237,6 +241,7 @@ class GeneratedDocumentSnapshot
     private function mayBeEmpty(string $name, Internship $stage): bool
     {
         return ((! $this->needsGuardian($stage)) && (str_starts_with($name, 'RESPONSAVEL_') || $name === 'BLOCO_RESPONSAVEL_LEGAL'))
+            || str_ends_with($name, '_COMPLEMENTO')
             || ($name === 'SUPERVISOR_FORMACAO' && ($stage->supervisor_snapshot['has_academic_background'] ?? null) === false)
             || ($name === 'SUPERVISOR_EXPERIENCIA' && ($stage->supervisor_snapshot['has_academic_background'] ?? null) === true);
     }

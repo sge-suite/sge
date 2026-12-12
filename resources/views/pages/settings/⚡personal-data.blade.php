@@ -58,7 +58,7 @@ new #[Title('Dados pessoais')] class extends Component
             $address = $personalData?->address;
             $this->hasAddress = session()->hasOldInput('address') ? is_array(old('address')) : $address !== null;
             $this->values['address'] = [];
-            foreach (['city_id', 'street', 'number', 'neighborhood', 'zip_code'] as $field) {
+            foreach (['city_id', 'street', 'number', 'complement', 'neighborhood', 'zip_code'] as $field) {
                 $value = $address?->{$field};
                 if ($field === 'zip_code' && $address?->zip_code !== null) {
                     $value = unmask($address->zip_code);

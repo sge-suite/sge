@@ -38,7 +38,7 @@ trait GrantingPartyValidationRules
     protected function grantingPartyFormRules(): array
     {
         $rules = $this->grantingPartyRules();
-        $rules['address'] = ['required', 'array:city_id,street,number,neighborhood,zip_code'];
+        $rules['address'] = ['required', 'array:city_id,street,number,complement,neighborhood,zip_code'];
         foreach ($this->addressRules() as $field => $fieldRules) {
             $rules['address.'.$field] = $fieldRules;
         }

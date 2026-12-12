@@ -34,7 +34,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int|null $granting_party_id
  */
 #[Fillable([
-    'campus_id', 'document_type', 'document_number', 'name', 'street', 'number', 'neighborhood',
+    'campus_id', 'document_type', 'document_number', 'name', 'street', 'number', 'complement', 'neighborhood',
     'city', 'city_id', 'uf', 'zip_code', 'representative_name', 'representative_role',
     'phone', 'email', 'field_of_activity', 'professional_council',
     'council_registration_number', 'credentialing_process_number', 'status',
@@ -96,7 +96,7 @@ class GrantingPartyRegistrationRequest extends Model
             }
 
             foreach ([
-                'document_number', 'name', 'street', 'number', 'neighborhood',
+                'document_number', 'name', 'street', 'number', 'complement', 'neighborhood',
                 'city', 'zip_code', 'representative_name', 'representative_role',
                 'phone', 'email', 'field_of_activity', 'professional_council',
                 'council_registration_number', 'credentialing_process_number',
@@ -145,6 +145,7 @@ class GrantingPartyRegistrationRequest extends Model
                 'name' => [$requiredWhenSubmitted, 'string', 'max:255'],
                 'street' => [$addressPresence, 'string', 'max:255'],
                 'number' => [$addressPresence, 'string', 'max:255'],
+                'complement' => ['nullable', 'string', 'max:255'],
                 'neighborhood' => [$addressPresence, 'string', 'max:255'],
                 'city' => [$requiredWhenSubmitted, 'string', 'max:255'],
                 'city_id' => [$requiredWhenSubmitted, 'integer', Rule::exists(City::class, 'id')->where('state', $attributes['uf'] ?? null)],

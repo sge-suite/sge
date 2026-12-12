@@ -91,7 +91,7 @@ new class extends Component
             $value = old($field, $grantingParty?->{$field});
             $this->values[$field] = $value instanceof BackedEnum ? $value->value : (is_scalar($value) ? $value : '');
         }
-        foreach (['street', 'number', 'neighborhood', 'zip_code'] as $field) {
+        foreach (['street', 'number', 'complement', 'neighborhood', 'zip_code'] as $field) {
             $value = old('address.'.$field, $grantingParty?->address?->{$field});
             $this->values['address'][$field] = is_scalar($value) ? $value : '';
         }
@@ -255,7 +255,7 @@ new class extends Component
             }
         }
 
-        foreach (['street', 'number', 'neighborhood', 'zip_code'] as $field) {
+        foreach (['street', 'number', 'complement', 'neighborhood', 'zip_code'] as $field) {
             if ($this->pendingCompanyLookup['address'][$field] !== '') {
                 $this->values['address'][$field] = $this->pendingCompanyLookup['address'][$field];
             }
@@ -389,7 +389,7 @@ new class extends Component
                             <div class="mt-3">
                                 <div class="grid gap-3 pb-1 lg:grid-cols-2">
                                     @foreach ($lookupPreviewChanges as $change)
-                                        <div wire:key="company-change-{{ $loop->index }}" class="grid gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+                                        <div wire:key="company-change-{{ $loop->index }}" class="grid gap-3 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
                                             <div class="min-w-0">
                                                 <flux:text size="sm">{{ $change['label'] }}</flux:text>
                                                 <flux:text size="xs" class="mt-1">Valor atual</flux:text>

@@ -40,6 +40,7 @@
             <flux:button type="button" size="sm" variant="ghost" wire:click="$set('{{ $model }}.number', 'S/N')">Sem número</flux:button>
         </flux:input.group.suffix>
     </flux:input.group>
+    <flux:input :name="$htmlName.'[complement]'" :error:name="$errorPrefix.'.complement'" :error:message="$fieldError('complement')" label="Complemento (opcional)" wire:model="{{ $model }}.complement" :value="$values['complement'] ?? ''" :invalid="$fieldError('complement') !== ''" maxlength="255" autocomplete="address-line2" placeholder="Apto, sala, bloco…" />
     <flux:input :name="$htmlName.'[neighborhood]'" :error:name="$errorPrefix.'.neighborhood'" :error:message="$fieldError('neighborhood')" label="Bairro" wire:model="{{ $model }}.neighborhood" :value="$values['neighborhood'] ?? ''" :invalid="$fieldError('neighborhood') !== ''" maxlength="255" :required="$required" />
 </div>
 
@@ -68,7 +69,7 @@
                             <div class="mt-3">
                                 <div class="grid gap-3 pb-1 lg:grid-cols-2">
                                     @foreach ($cepLookupPreviewChanges as $change)
-                                        <div wire:key="{{ $selectionKey }}-cep-change-{{ $loop->index }}" class="grid gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+                                        <div wire:key="{{ $selectionKey }}-cep-change-{{ $loop->index }}" class="grid gap-3 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
                                             <div class="min-w-0">
                                                 <flux:text size="sm">{{ $change['label'] }}</flux:text>
                                                 <flux:text size="xs" class="mt-1">Valor atual</flux:text>
