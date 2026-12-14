@@ -39,4 +39,8 @@ return [
         'base_url' => env('BRASIL_API_BASE_URL', 'https://brasilapi.com.br/api'),
     ],
 
+    'ibge' => [
+        'base_url' => env('IBGE_API_BASE_URL', 'https://servicodados.ibge.gov.br/api/v1'),
+    ],
+
 ];
