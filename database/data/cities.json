@@ -406,17 +406,17 @@
     },
     {
         "ibge_code": "2705705",
-        "name": "Olho D'água das Flores",
+        "name": "Olho d'Água das Flores",
         "state": "AL"
     },
     {
         "ibge_code": "2705804",
-        "name": "Olho D'água do Casado",
+        "name": "Olho d'Água do Casado",
         "state": "AL"
     },
     {
         "ibge_code": "2705903",
-        "name": "Olho D'água Grande",
+        "name": "Olho d'Água Grande",
         "state": "AL"
     },
     {
@@ -586,7 +586,7 @@
     },
     {
         "ibge_code": "2709004",
-        "name": "Tanque D'arca",
+        "name": "Tanque d'Arca",
         "state": "AL"
     },
     {
@@ -1591,7 +1591,7 @@
     },
     {
         "ibge_code": "2910057",
-        "name": "Dias D'ávila",
+        "name": "Dias d'Ávila",
         "state": "BA"
     },
     {
@@ -5491,7 +5491,7 @@
     },
     {
         "ibge_code": "5220009",
-        "name": "São João D'aliança",
+        "name": "São João d'Aliança",
         "state": "GO"
     },
     {
@@ -5531,7 +5531,7 @@
     },
     {
         "ibge_code": "5220702",
-        "name": "Sítio D'abadia",
+        "name": "Sítio d'Abadia",
         "state": "GO"
     },
     {
@@ -6020,11 +6020,6 @@
         "state": "MA"
     },
     {
-        "ibge_code": "2104552",
-        "name": "Governador Edison Lobão",
-        "state": "MA"
-    },
-    {
         "ibge_code": "2104602",
         "name": "Governador Eugênio Barros",
         "state": "MA"
@@ -6271,7 +6266,7 @@
     },
     {
         "ibge_code": "2107407",
-        "name": "Olho D'água das Cunhãs",
+        "name": "Olho d'Água das Cunhãs",
         "state": "MA"
     },
     {
@@ -6356,7 +6351,7 @@
     },
     {
         "ibge_code": "2108702",
-        "name": "Pio Xii",
+        "name": "Pio XII",
         "state": "MA"
     },
     {
@@ -6422,6 +6417,11 @@
     {
         "ibge_code": "2109551",
         "name": "Ribamar Fiquene",
+        "state": "MA"
+    },
+    {
+        "ibge_code": "2104552",
+        "name": "Ribeirãozinho do Maranhão",
         "state": "MA"
     },
     {
@@ -6896,7 +6896,7 @@
     },
     {
         "ibge_code": "5103361",
-        "name": "Conquista D'oeste",
+        "name": "Conquista D'Oeste",
         "state": "MT"
     },
     {
@@ -6941,7 +6941,7 @@
     },
     {
         "ibge_code": "5103809",
-        "name": "Figueirópolis D'oeste",
+        "name": "Figueirópolis D'Oeste",
         "state": "MT"
     },
     {
@@ -6956,7 +6956,7 @@
     },
     {
         "ibge_code": "5103957",
-        "name": "Glória D'oeste",
+        "name": "Glória D'Oeste",
         "state": "MT"
     },
     {
@@ -7031,7 +7031,7 @@
     },
     {
         "ibge_code": "5105234",
-        "name": "Lambari D'oeste",
+        "name": "Lambari D'Oeste",
         "state": "MT"
     },
     {
@@ -7056,7 +7056,7 @@
     },
     {
         "ibge_code": "5105622",
-        "name": "Mirassol D'oeste",
+        "name": "Mirassol d'Oeste",
         "state": "MT"
     },
     {
@@ -10461,7 +10461,7 @@
     },
     {
         "ibge_code": "3145455",
-        "name": "Olhos-D'água",
+        "name": "Olhos-d'Água",
         "state": "MG"
     },
     {
@@ -10766,7 +10766,7 @@
     },
     {
         "ibge_code": "3150539",
-        "name": "Pingo-D'água",
+        "name": "Pingo-d'Água",
         "state": "MG"
     },
     {
@@ -11661,7 +11661,7 @@
     },
     {
         "ibge_code": "3162500",
-        "name": "São João Del Rei",
+        "name": "São João del Rei",
         "state": "MG"
     },
     {
@@ -12536,7 +12536,7 @@
     },
     {
         "ibge_code": "1505551",
-        "name": "Pau D'arco",
+        "name": "Pau D'Arco",
         "state": "PA"
     },
     {
@@ -13426,7 +13426,7 @@
     },
     {
         "ibge_code": "2508703",
-        "name": "Mãe D'água",
+        "name": "Mãe d'Água",
         "state": "PB"
     },
     {
@@ -13456,7 +13456,7 @@
     },
     {
         "ibge_code": "2510402",
-        "name": "Olho D'água",
+        "name": "Olho d'Água",
         "state": "PB"
     },
     {
@@ -14406,7 +14406,7 @@
     },
     {
         "ibge_code": "4107157",
-        "name": "Diamante D'oeste",
+        "name": "Diamante D'Oeste",
         "state": "PR"
     },
     {
@@ -14726,7 +14726,7 @@
     },
     {
         "ibge_code": "4111209",
-        "name": "Itapejara D'oeste",
+        "name": "Itapejara d'Oeste",
         "state": "PR"
     },
     {
@@ -15361,7 +15361,7 @@
     },
     {
         "ibge_code": "4119004",
-        "name": "Pérola D'oeste",
+        "name": "Pérola d'Oeste",
         "state": "PR"
     },
     {
@@ -15416,7 +15416,7 @@
     },
     {
         "ibge_code": "4121356",
-        "name": "Rancho Alegre D'oeste",
+        "name": "Rancho Alegre D'Oeste",
         "state": "PR"
     },
     {
@@ -15681,7 +15681,7 @@
     },
     {
         "ibge_code": "4125209",
-        "name": "São Jorge D'oeste",
+        "name": "São Jorge d'Oeste",
         "state": "PR"
     },
     {
@@ -16936,7 +16936,7 @@
     },
     {
         "ibge_code": "2201176",
-        "name": "Barra D'alcântara",
+        "name": "Barra D'Alcântara",
         "state": "PI"
     },
     {
@@ -17506,7 +17506,7 @@
     },
     {
         "ibge_code": "2206654",
-        "name": "Morro Cabeça No Tempo",
+        "name": "Morro Cabeça no Tempo",
         "state": "PI"
     },
     {
@@ -17561,7 +17561,7 @@
     },
     {
         "ibge_code": "2207108",
-        "name": "Olho D'água do Piauí",
+        "name": "Olho D'Água do Piauí",
         "state": "PI"
     },
     {
@@ -17616,7 +17616,7 @@
     },
     {
         "ibge_code": "2207793",
-        "name": "Pau D'arco do Piauí",
+        "name": "Pau D'Arco do Piauí",
         "state": "PI"
     },
     {
@@ -17631,7 +17631,7 @@
     },
     {
         "ibge_code": "2207900",
-        "name": "Pedro Ii",
+        "name": "Pedro II",
         "state": "PI"
     },
     {
@@ -17651,7 +17651,7 @@
     },
     {
         "ibge_code": "2208205",
-        "name": "Pio Ix",
+        "name": "Pio IX",
         "state": "PI"
     },
     {
@@ -18761,7 +18761,7 @@
     },
     {
         "ibge_code": "2406205",
-        "name": "Lagoa D'anta",
+        "name": "Lagoa d'Anta",
         "state": "RN"
     },
     {
@@ -18876,7 +18876,7 @@
     },
     {
         "ibge_code": "2408409",
-        "name": "Olho D'água do Borges",
+        "name": "Olho d'Água do Borges",
         "state": "RN"
     },
     {
@@ -21056,7 +21056,7 @@
     },
     {
         "ibge_code": "4317103",
-        "name": "Sant'ana do Livramento",
+        "name": "Sant'Ana do Livramento",
         "state": "RS"
     },
     {
@@ -21736,7 +21736,7 @@
     },
     {
         "ibge_code": "4323804",
-        "name": "Xangri-Lá",
+        "name": "Xangri-lá",
         "state": "RS"
     },
     {
@@ -21751,7 +21751,7 @@
     },
     {
         "ibge_code": "1100015",
-        "name": "Alta Floresta D'oeste",
+        "name": "Alta Floresta D'Oeste",
         "state": "RO"
     },
     {
@@ -21766,7 +21766,7 @@
     },
     {
         "ibge_code": "1100346",
-        "name": "Alvorada D'oeste",
+        "name": "Alvorada D'Oeste",
         "state": "RO"
     },
     {
@@ -21841,7 +21841,7 @@
     },
     {
         "ibge_code": "1100098",
-        "name": "Espigão D'oeste",
+        "name": "Espigão D'Oeste",
         "state": "RO"
     },
     {
@@ -21871,7 +21871,7 @@
     },
     {
         "ibge_code": "1100130",
-        "name": "Machadinho D'oeste",
+        "name": "Machadinho D'Oeste",
         "state": "RO"
     },
     {
@@ -21891,7 +21891,7 @@
     },
     {
         "ibge_code": "1100148",
-        "name": "Nova Brasilândia D'oeste",
+        "name": "Nova Brasilândia D'Oeste",
         "state": "RO"
     },
     {
@@ -21956,7 +21956,7 @@
     },
     {
         "ibge_code": "1100296",
-        "name": "Santa Luzia D'oeste",
+        "name": "Santa Luzia D'Oeste",
         "state": "RO"
     },
     {
@@ -21966,7 +21966,7 @@
     },
     {
         "ibge_code": "1101484",
-        "name": "São Felipe D'oeste",
+        "name": "São Felipe D'Oeste",
         "state": "RO"
     },
     {
@@ -22596,7 +22596,7 @@
     },
     {
         "ibge_code": "4206702",
-        "name": "Herval D'oeste",
+        "name": "Herval d'Oeste",
         "state": "SC"
     },
     {
@@ -23666,7 +23666,7 @@
     },
     {
         "ibge_code": "3502606",
-        "name": "Aparecida D'oeste",
+        "name": "Aparecida d'Oeste",
         "state": "SP"
     },
     {
@@ -24401,7 +24401,7 @@
     },
     {
         "ibge_code": "3515202",
-        "name": "Estrela D'oeste",
+        "name": "Estrela d'Oeste",
         "state": "SP"
     },
     {
@@ -24536,7 +24536,7 @@
     },
     {
         "ibge_code": "3518008",
-        "name": "Guarani D'oeste",
+        "name": "Guarani d'Oeste",
         "state": "SP"
     },
     {
@@ -25511,7 +25511,7 @@
     },
     {
         "ibge_code": "3535200",
-        "name": "Palmeira D'oeste",
+        "name": "Palmeira d'Oeste",
         "state": "SP"
     },
     {
@@ -26101,12 +26101,12 @@
     },
     {
         "ibge_code": "3545803",
-        "name": "Santa Bárbara D'oeste",
+        "name": "Santa Bárbara d'Oeste",
         "state": "SP"
     },
     {
         "ibge_code": "3546108",
-        "name": "Santa Clara D'oeste",
+        "name": "Santa Clara d'Oeste",
         "state": "SP"
     },
     {
@@ -26166,7 +26166,7 @@
     },
     {
         "ibge_code": "3547403",
-        "name": "Santa Rita D'oeste",
+        "name": "Santa Rita d'Oeste",
         "state": "SP"
     },
     {
@@ -26396,7 +26396,7 @@
     },
     {
         "ibge_code": "3549300",
-        "name": "São João do Pau D'alho",
+        "name": "São João do Pau d'Alho",
         "state": "SP"
     },
     {
@@ -26931,7 +26931,7 @@
     },
     {
         "ibge_code": "2803203",
-        "name": "Itaporanga D'ajuda",
+        "name": "Itaporanga d'Ajuda",
         "state": "SE"
     },
     {
@@ -27626,7 +27626,7 @@
     },
     {
         "ibge_code": "1716307",
-        "name": "Pau D'arco",
+        "name": "Pau D'Arco",
         "state": "TO"
     },
     {
