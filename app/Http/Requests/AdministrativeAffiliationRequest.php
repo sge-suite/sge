@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Concerns\AdministrativeAffiliationValidationRules;
 use App\Concerns\SupervisorProfessionalDataValidationRules;
+use App\Helpers\BrazilianContactHelper;
 use App\Helpers\DigitsHelper;
 use App\Models\Affiliation;
 use App\Models\User;
@@ -46,6 +47,17 @@ abstract class AdministrativeAffiliationRequest extends FormRequest
         foreach (['name', 'email', 'registration_number'] as $field) {
             if (is_string($this->input($field))) {
                 $normalized[$field] = $field === 'email' ? mb_strtolower(trim($this->input($field))) : trim($this->input($field));
+            }
+        }
+        if (is_string($this->input('phone'))) {
+            $phone = trim($this->input('phone'));
+            if ($phone === '') {
+                $normalized['phone'] = null;
+            } else {
+                $digits = DigitsHelper::only($phone);
+                $normalized['phone'] = in_array(strlen($digits), [10, 11], true)
+                    ? BrazilianContactHelper::formatPhone($digits)
+                    : $phone;
             }
         }
         $this->merge($this->normalizeSupervisorProfessionalReference($normalized + $this->all()));
